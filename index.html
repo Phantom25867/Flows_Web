@@ -597,6 +597,241 @@
       font-size: 0.88rem;
     }
 
+    /* Giriş Ekranı (Modal / Tam Odak Kart) */
+    .login-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow-y: auto;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    .login-backdrop.open {
+      display: flex;
+    }
+    .login-shell {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      margin: auto;
+    }
+    .login-brand-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-head);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .login-card {
+      position: relative;
+      width: 100%;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem 1.6rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .login-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .login-close:hover {
+      color: var(--ink);
+      background: var(--surface-3);
+    }
+    .login-heading {
+      margin: 0.25rem 0 0;
+      text-align: center;
+      font-family: var(--font-head);
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+    .provider-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 1rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .provider-btn:hover {
+      background: var(--surface-3);
+      border-color: var(--accent);
+    }
+    .provider-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+    .legal-note {
+      margin: 0;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .legal-note a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .or-sep {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .or-sep::before,
+    .or-sep::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .login-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .login-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .login-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 2.5rem 0 0.85rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+    .login-input.no-icon {
+      padding-right: 0.85rem;
+    }
+    .login-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .eye-btn {
+      position: absolute;
+      right: 0.5rem;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .eye-btn:hover { color: var(--ink); }
+    .login-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+    .forgot-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .login-submit-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 0.55rem;
+      border: none;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .login-submit-btn:hover { opacity: 0.92; }
+    .login-switch {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .login-switch button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-mini-select {
+      align-self: center;
+      min-height: 34px;
+      padding: 0 0.7rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .login-status {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--sage);
+      min-height: 1.1rem;
+    }
+
     @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; }
       .feature-grid, .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -606,7 +841,7 @@
       .compare-grid, .feature-grid, .plans-grid, .footer-grid { grid-template-columns: 1fr; }
       .window-body { grid-template-columns: 1fr; }
       .win-side { display: none; }
-      .win-kpis, .win-panels, .quick-form { grid-template-columns: 1fr; }
+      .win-kpis, .win-panels, .quick-form, .provider-row-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -646,8 +881,8 @@
         <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Tema değiştir" onclick="toggleTheme()">
           <i data-lucide="sun" style="width:15px;height:15px;"></i>
         </button>
-        <a href="#canli-kokpit" class="btn btn-outline btn-sm">Örnek Veri Dene</a>
-        <a href="#canli-kokpit" class="btn btn-accent btn-sm">Hemen Başla</a>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openLoginScreen('login')">Giriş Yap</button>
+        <button type="button" class="btn btn-accent btn-sm" onclick="openLoginScreen('register')">Hemen Başla</button>
       </div>
     </div>
   </header>
@@ -668,16 +903,16 @@
         </p>
 
         <div class="cta-row">
-          <a href="#canli-kokpit" class="btn btn-accent btn-lg" onclick="focusQuickAdd()">
+          <button type="button" class="btn btn-accent btn-lg" onclick="openLoginScreen('register')">
             <span>Ücretsiz Başla</span>
             <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
-          </a>
+          </button>
           <a href="#ozellikler" class="btn btn-outline btn-lg">Özellikleri İncele</a>
         </div>
 
         <div class="trust-checks">
-          <span><i data-lucide="shield-check" style="width:15px;height:15px;color:var(--green);"></i> Üyelik veya kredi kartı gerekmez</span>
-          <span><i data-lucide="lock" style="width:15px;height:15px;color:var(--accent);"></i> Veriler cihazınızda saklanır</span>
+          <span><i data-lucide="shield-check" style="width:15px;height:15px;color:var(--green);"></i> Google, Apple veya E-posta ile giriş</span>
+          <span><i data-lucide="lock" style="width:15px;height:15px;color:var(--accent);"></i> Verileriniz güvenle korunur</span>
           <span><i data-lucide="smartphone" style="width:15px;height:15px;color:var(--amber);"></i> Web & Android uyumlu</span>
         </div>
       </div>
@@ -922,7 +1157,7 @@
               <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Harcanabilir bütçe kokpiti</li>
               <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> CSV ve JSON tam yedekleme</li>
             </ul>
-            <a href="#canli-kokpit" class="btn btn-outline" style="width:100%;">Hemen Kullan</a>
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="openLoginScreen('register')">Hemen Başla</button>
           </div>
 
           <div class="plan-card featured">
@@ -939,7 +1174,7 @@
               <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Otomatik tekrarlayan fatura hatırlatıcıları</li>
               <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Gelişmiş Flows Finans Asistanı</li>
             </ul>
-            <a href="#canli-kokpit" class="btn btn-accent" style="width:100%;">14 Gün Ücretsiz Dene</a>
+            <button type="button" class="btn btn-accent" style="width:100%;" onclick="openLoginScreen('register')">Ücretsiz Başla</button>
           </div>
 
           <div class="plan-card">
@@ -954,7 +1189,7 @@
               <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Ortak kumbara ve kategori limitleri</li>
               <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Kişisel özel hesapları gizleme seçeneği</li>
             </ul>
-            <a href="#iletisim" class="btn btn-outline" style="width:100%;">Bilgi Al</a>
+            <button type="button" class="btn btn-outline" style="width:100%;" onclick="openLoginScreen('register')">Hemen Başla</button>
           </div>
         </div>
       </div>
@@ -969,10 +1204,10 @@
             <p>Kurulum dakikalar değil saniyeler sürer. İlk işleminizi girdiğiniz anda günlük güvenli harcama limitinizi görmeye başlarsınız.</p>
           </div>
           <div style="display:flex;flex-direction:column;gap:0.6rem;min-width:220px;">
-            <a href="#canli-kokpit" class="btn btn-accent btn-lg" onclick="focusQuickAdd()">
-              <span>Hemen Başla</span>
+            <button type="button" class="btn btn-accent btn-lg" onclick="openLoginScreen('register')">
+              <span>Ücretsiz Başla</span>
               <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
-            </a>
+            </button>
             <a href="#ozellikler" class="btn btn-outline">Özellikleri İncele</a>
           </div>
         </div>
@@ -1028,13 +1263,190 @@
     </div>
   </footer>
 
+  <!-- GİRİŞ / KAYIT EKRANI (GOOGLE + APPLE + E-POSTA/PAROLA) -->
+  <div id="flowsLoginScreen" class="login-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginHeadingText">
+    <div class="login-shell">
+      <div class="login-brand-top">
+        <svg class="brand-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="120" height="120" rx="24" fill="#11191d"/>
+          <path d="M32 94 C32 62, 34 38, 42 28 C49 20, 68 20, 92 22 C86 33, 74 36, 54 36 C49 46, 48 68, 48 94 Z" fill="#10b981"/>
+          <path d="M40 60 C54 54, 72 54, 86 58 C80 68, 66 70, 52 70 C47 70, 44 76, 44 94 L34 94 C34 78, 36 65, 40 60 Z" fill="#f08c70"/>
+        </svg>
+        <span>Flows</span>
+      </div>
+
+      <div class="login-card">
+        <button type="button" class="login-close" aria-label="Giriş ekranını kapat" onclick="closeLoginScreen()">✕</button>
+        <h2 id="loginHeadingText" class="login-heading">Giriş Yap</h2>
+
+        <!-- Google + Apple Hesapları -->
+        <button type="button" class="provider-btn" onclick="completeAuth('google')">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29A11.97 11.97 0 0 0 0 12c0 1.93.46 3.75 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Google ile devam et</span>
+        </button>
+
+        <button type="button" class="provider-btn" onclick="completeAuth('apple')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.32 2.99-2.53 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+          <span>Apple ile devam et</span>
+        </button>
+
+        <p class="legal-note">
+          Devam ederek <a href="#iletisim">Kullanım Koşulları</a> ve <a href="#iletisim">Gizlilik Politikası</a> metinlerini kabul etmiş olursunuz.
+        </p>
+
+        <div class="or-sep">VEYA</div>
+
+        <!-- E-posta & Parola Formu -->
+        <form id="loginFormEl" style="display:flex;flex-direction:column;gap:0.85rem;" onsubmit="handleEmailPasswordSubmit(event)">
+          <div class="login-field">
+            <label for="loginEmailInput">E-posta</label>
+            <input
+              type="email"
+              id="loginEmailInput"
+              class="login-input no-icon"
+              placeholder="ornek@email.com"
+              required
+            >
+          </div>
+
+          <div class="login-field">
+            <label for="loginPasswordInput">Parola</label>
+            <div class="login-input-wrap">
+              <input
+                type="password"
+                id="loginPasswordInput"
+                class="login-input"
+                placeholder="••••••••"
+                required
+              >
+              <button type="button" class="eye-btn" aria-label="Parolayı göster veya gizle" onclick="togglePasswordVisibility()">
+                <i data-lucide="eye" id="passwordEyeIcon" style="width:17px;height:17px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="login-meta-row">
+            <label class="remember-label">
+              <input type="checkbox" id="loginRememberCheck" checked>
+              <span>Beni hatırla</span>
+            </label>
+            <button type="button" class="forgot-link" onclick="handleForgotPassword()">Parolamı Unuttum</button>
+          </div>
+
+          <button type="submit" id="loginPrimaryBtn" class="login-submit-btn">Giriş Yap</button>
+        </form>
+
+        <div id="loginStatusMsg" class="login-status" aria-live="polite"></div>
+
+        <div class="login-switch" id="loginSwitchText">
+          Hesabınız yok mu? <button type="button" onclick="toggleAuthMode()">Kayıt Ol</button>
+        </div>
+
+        <select aria-label="Dil seçimi" class="lang-mini-select">
+          <option value="tr" selected>Türkçe</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
   <script>
+    let authMode = "login";
     let demoItems = [
       { title: "Aylık Maaş", amount: 48500, type: "INCOME" },
       { title: "Freelance Proje", amount: 11200, type: "INCOME" },
       { title: "Ev Kirası (Sabit)", amount: 16500, type: "EXPENSE" },
       { title: "Market & Gıda", amount: 2840, type: "EXPENSE" }
     ];
+
+    function openLoginScreen(mode = "login") {
+      authMode = mode;
+      syncAuthModeUI();
+      const screen = document.getElementById("flowsLoginScreen");
+      if (screen) screen.classList.add("open");
+      if (window.lucide) window.lucide.createIcons();
+      setTimeout(() => document.getElementById("loginEmailInput")?.focus(), 60);
+    }
+
+    function closeLoginScreen() {
+      const screen = document.getElementById("flowsLoginScreen");
+      if (screen) screen.classList.remove("open");
+      const status = document.getElementById("loginStatusMsg");
+      if (status) status.textContent = "";
+    }
+
+    function syncAuthModeUI() {
+      const heading = document.getElementById("loginHeadingText");
+      const primaryBtn = document.getElementById("loginPrimaryBtn");
+      const switchWrap = document.getElementById("loginSwitchText");
+      if (authMode === "register") {
+        if (heading) heading.textContent = "Hesap Oluştur";
+        if (primaryBtn) primaryBtn.textContent = "Kayıt Ol ve Başla";
+        if (switchWrap) switchWrap.innerHTML = 'Zaten hesabınız var mı? <button type="button" onclick="toggleAuthMode()">Giriş Yap</button>';
+      } else {
+        if (heading) heading.textContent = "Giriş Yap";
+        if (primaryBtn) primaryBtn.textContent = "Giriş Yap";
+        if (switchWrap) switchWrap.innerHTML = 'Hesabınız yok mu? <button type="button" onclick="toggleAuthMode()">Kayıt Ol</button>';
+      }
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === "login" ? "register" : "login";
+      syncAuthModeUI();
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("loginPasswordInput");
+      if (!input) return;
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function handleForgotPassword() {
+      const email = (document.getElementById("loginEmailInput")?.value || "").trim();
+      const status = document.getElementById("loginStatusMsg");
+      if (!status) return;
+      status.textContent = email
+        ? `${email} adresine parola sıfırlama bağlantısı gönderildi.`
+        : "Lütfen önce e-posta adresinizi girin.";
+    }
+
+    function completeAuth(provider, customEmail = "") {
+      const status = document.getElementById("loginStatusMsg");
+      const labels = {
+        google: "Google hesabı ile bağlanılıyor...",
+        apple: "Apple hesabı ile bağlanılıyor...",
+        email: authMode === "register" ? "Hesabınız oluşturuluyor..." : "Giriş yapılıyor..."
+      };
+      if (status) status.textContent = labels[provider] || "Giriş yapılıyor...";
+
+      try {
+        localStorage.setItem("flows_user_session", JSON.stringify({
+          provider,
+          email: customEmail || (provider === "google" ? "kullanici@gmail.com" : "kullanici@icloud.com"),
+          ts: Date.now()
+        }));
+      } catch (_) {}
+
+      setTimeout(() => {
+        closeLoginScreen();
+        document.getElementById("canli-kokpit")?.scrollIntoView({ behavior: "smooth" });
+      }, 280);
+    }
+
+    function handleEmailPasswordSubmit(e) {
+      e.preventDefault();
+      const email = (document.getElementById("loginEmailInput")?.value || "").trim();
+      const pw = document.getElementById("loginPasswordInput")?.value || "";
+      if (!email || !pw) return;
+      completeAuth("email", email);
+    }
 
     function toggleTheme() {
       const root = document.documentElement;
@@ -1047,10 +1459,6 @@
           : '<i data-lucide="moon" style="width:15px;height:15px;"></i>';
         if (window.lucide) window.lucide.createIcons();
       }
-    }
-
-    function focusQuickAdd() {
-      setTimeout(() => document.getElementById("demoTitle")?.focus(), 300);
     }
 
     function fmtTRY(n) {
@@ -1109,6 +1517,10 @@
       ];
       renderDemo();
     }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLoginScreen();
+    });
 
     document.addEventListener("DOMContentLoaded", () => {
       renderDemo();
