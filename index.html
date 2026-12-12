@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flows — Bütçenizi kontrol altına alın</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1214;
+      --surface-low: #111a1e;
+      --surface: #152024;
+      --surface-high: #1c2a30;
+      --text: #edf3f5;
+      --text-muted: #94a8b0;
+      --outline: #38515c;
+      --outline-soft: #213138;
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --green: #87d69b;
+      --coral: #f08c70;
+      --amber: #e8b954;
+      --error: #f27474;
+      --radius: 0.75rem;
+      --radius-lg: 1rem;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(900px 500px at 82% -10%, rgba(99, 199, 214, 0.14), transparent 60%),
+        radial-gradient(700px 450px at 10% 10%, rgba(16, 185, 129, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      border-bottom: 1px solid var(--outline-soft);
+      background: rgba(12, 18, 20, 0.85);
+      backdrop-filter: blur(10px);
+    }
+    .nav {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-name {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .btn-google:hover:not(:disabled) { background: #f8fafc; }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--outline);
+      color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-high); }
+
+    .hero {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+      padding: 64px 0;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(99, 199, 214, 0.12);
+      border: 1px solid rgba(99, 199, 214, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: clamp(2.25rem, 4vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    .auth-status {
+      margin-top: 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      min-height: 22px;
+    }
+    .auth-status.error { color: var(--error); }
+    .auth-status.ok { color: var(--green); }
+
+    .card {
+      background: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .feature-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1px solid var(--outline-soft);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--outline-soft);
+      padding: 22px 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 40px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand" aria-label="Flows Ana Sayfa">
+        <svg width="40" height="40" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flows logosu">
+          <defs>
+            <linearGradient id="fg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34f5a8" />
+              <stop offset="55%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#63c7d6" />
+            </linearGradient>
+            <linearGradient id="fc1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f08c70" />
+              <stop offset="60%" stop-color="#e87158" />
+              <stop offset="100%" stop-color="#e8b954" />
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="24" fill="#11191d" />
+          <path d="M32 94 C32 62, 34 38, 42 28 C49 20, 68 20, 92 22 C86 33, 74 36, 54 36 C49 46, 48 68, 48 94 Z" fill="url(#fg1)" />
+          <path d="M40 60 C54 54, 72 54, 86 58 C80 68, 66 70, 52 70 C47 70, 44 76, 44 94 L34 94 C34 78, 36 65, 40 60 Z" fill="url(#fc1)" opacity="0.94" />
+          <path d="M45 36 C60 32, 78 33, 94 25 C86 38, 72 43, 52 43 Z" fill="url(#fc1)" opacity="0.72" />
+        </svg>
+        <span class="brand-name">Flows</span>
+      </a>
+      <div class="nav-actions">
+        <button type="button" class="btn btn-primary" id="headerLoginBtn">Uygulamaya Gir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container hero">
+    <div>
+      <div class="eyebrow">Kişisel Finans &amp; Nakit Akışı Kokpiti</div>
+      <h1>Bütçenizi kontrol altına alın.</h1>
+      <p>
+        Gelir ve giderlerinizi tek ekranda takip edin, kategori limitlerinizi belirleyin,
+        birikim kumbaranızı büyütün ve Flows Finans Asistanı ile harcamalarınıza anında yanıt alın.
+      </p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-google" id="googleSignInBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Google ile devam et</span>
+        </button>
+      </div>
+      <div id="authStatus" class="auth-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-family:'Geist Mono',monospace;font-size:0.75rem;color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;">
+        Giriş Yaptığınızda Sizi Bekleyenler
+      </div>
+      <h2 style="font-family:'Instrument Sans',sans-serif;font-size:1.35rem;margin-top:6px;">
+        Tam Ekran Flows Finans Kokpiti
+      </h2>
+      <div class="feature-list">
+        <div class="feature-item">
+          <span class="dot" style="background:var(--green);"></span>
+          <div>
+            <strong>Harcanabilir Bütçe Kokpiti</strong>
+            <div style="font-size:0.85rem;color:var(--text-muted);">Sabit giderler, değişken harcamalar ve günlük güvenli harcama limitiniz.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="dot" style="background:var(--primary);"></span>
+          <div>
+            <strong>Kategori Limitleri &amp; Birikim Kumbarası</strong>
+            <div style="font-size:0.85rem;color:var(--text-muted);">Her gider kategorisine aylık tavan belirleyin, hedef kumbaranızı izleyin.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="dot" style="background:var(--amber);"></span>
+          <div>
+            <strong>Bulut Senkronizasyonu</strong>
+            <div style="font-size:0.85rem;color:var(--text-muted);">Verileriniz Google hesabınıza özel olarak güvenli biçimde saklanır.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Flows. Tüm hakları saklıdır.</span>
+      <div style="display:flex;gap:16px;">
+        <a href="privacy.html">Gizlilik Politikası</a>
+        <a href="terms.html">Kullanım Koşulları</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAd7zAb0luXQJRXuge3tMQn-QKAq7jVraI",
+      authDomain: "flowsbudget.firebaseapp.com",
+      projectId: "flowsbudget",
+      storageBucket: "flowsbudget.firebasestorage.app",
+      messagingSenderId: "844864071535",
+      appId: "1:844864071535:web:4ba6ae2489f69cb1d2be09",
+      measurementId: "G-H4J8Q7L1R9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    // Her girişte hesap seçim ekranını zorunlu açar
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    const statusEl = document.getElementById("authStatus");
+    const googleBtn = document.getElementById("googleSignInBtn");
+    const headerBtn = document.getElementById("headerLoginBtn");
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "auth-status " + type;
+    }
+
+    // Zaten aktif oturum varsa doğrudan uygulamaya yönlendir
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setStatus(`Oturum açık (${user.email}). Uygulamaya yönlendiriliyorsunuz...`, "ok");
+        window.location.replace("app.html");
+      }
+    });
+
+    async function handleGoogleLogin() {
+      googleBtn.disabled = true;
+      headerBtn.disabled = true;
+      setStatus("Google hesap seçim penceresi açılıyor...");
+      try {
+        const result = await signInWithPopup(auth, provider);
+        if (result && result.user) {
+          setStatus("Giriş başarılı! Flows uygulamasına aktarılıyorsunuz...", "ok");
+          window.location.href = "app.html";
+        }
+      } catch (err) {
+        console.error("Google giriş hatası:", err);
+        let msg = "Giriş tamamlanamadı: " + (err.message || err.code);
+        if (err.code === "auth/unauthorized-domain") {
+          msg = "Bu alan adı (flowsbudget.app) Firebase Authorized Domains listesinde ekli değil.";
+        } else if (err.code === "auth/popup-closed-by-user") {
+          msg = "Hesap seçim penceresi kapatıldı. Tekrar deneyebilirsiniz.";
+        } else if (err.code === "auth/popup-blocked") {
+          msg = "Tarayıcı açılır pencereyi engelledi. Lütfen pop-up izni verin.";
+        }
+        setStatus(msg, "error");
+        googleBtn.disabled = false;
+        headerBtn.disabled = false;
+      }
+    }
+
+    googleBtn.addEventListener("click", handleGoogleLogin);
+    headerBtn.addEventListener("click", handleGoogleLogin);
+  </script>
+</body>
+</html>
