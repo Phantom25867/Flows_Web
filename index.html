@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flows — Akıllı Gelir, Gider ve Bütçe Takibi</title>
+  <meta name="description" content="Flows ile gelir, gider ve faturalarınızı çevrimdışı öncelikli, hızlı ve güvenli bir şekilde takip edin." />
+  <style>
+    :root {
+      --bg-primary: #151b22;
+      --bg-card: #1d252f;
+      --bg-card-hover: #242e3b;
+      --accent: #489e74;
+      --accent-hover: #3b8561;
+      --text-main: #f0f4f8;
+      --text-muted: #9fb0c0;
+      --border: #2a3542;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      background-color: rgba(21, 27, 34, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-left: 20px;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 80px 0 64px;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: rgba(72, 158, 116, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(72, 158, 116, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 24px 0 64px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .section-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+
+    .section-box h2 {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      color: var(--accent);
+    }
+
+    .section-box h3 {
+      font-size: 1.05rem;
+      margin: 18px 0 6px;
+      color: var(--text-main);
+    }
+
+    .section-box p, .section-box li {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .section-box ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        Flows
+      </a>
+      <nav>
+        <a href="#features">Özellikler</a>
+        <a href="#privacy">Gizlilik Politikası</a>
+        <a href="#contact">İletişim</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Android için Kişisel Finans &amp; Bütçe</span>
+      <h1>Harcamalarını Kontrol Altına Al, Nakit Akışını Net Gör.</h1>
+      <p>Flows; gelir, gider, fatura ve fiş kayıtlarını tek elle hızlıca yönetmeni sağlayan sade, güvenli ve çevrimdışı öncelikli bütçe uygulamasıdır.</p>
+      <a href="#features" class="btn-primary">Yakında Google Play'de</a>
+    </section>
+
+    <section id="features" class="features">
+      <div class="card">
+        <h3>Çevrimdışı Öncelikli &amp; Hızlı</h3>
+        <p>Finansal kayıtların cihazında yerel olarak saklanır. İnternet bağlantısı olmadan bile anında işlem ekleyebilirsin.</p>
+      </div>
+      <div class="card">
+        <h3>Akıllı Fiş Tarama</h3>
+        <p>Market ve alışveriş fişlerini kamerayla tarayarak tutar ve kalem bilgilerini saniyeler içinde gider olarak kaydet.</p>
+      </div>
+      <div class="card">
+        <h3>Tek Elle Ergonomik Kullanım</h3>
+        <p>Göz yormayan koyu tema ve başparmak erişimine uygun arayüz ile günlük harcamalarını zahmetsizce gir.</p>
+      </div>
+    </section>
+
+    <section id="privacy" class="section-box">
+      <h2>Gizlilik Politikası (Privacy Policy)</h2>
+      <p><strong>Son Güncelleme:</strong> 12 Aralık 2026</p>
+      <p><strong>Flows</strong> ("Uygulama") olarak kullanıcı gizliliğine önem veriyoruz. Bu gizlilik politikası, uygulamayı kullandığınızda verilerinizin nasıl işlendiğini açıklar.</p>
+
+      <h3>1. Toplanan ve Saklanan Veriler</h3>
+      <ul>
+        <li><strong>Yerel Finansal Veriler:</strong> Girdiğiniz gelir, gider, kategori ve bütçe kayıtları varsayılan olarak yalnızca kendi cihazınızın yerel veritabanında saklanır ve harici sunucularımıza aktarılmaz.</li>
+        <li><strong>Kamera ve Fiş Tarama:</strong> Fiş tarama özelliğini kullandığınızda kamera görüntüsü yalnızca metin/tutar tanıma (OCR) işlemi amacıyla anlık olarak işlenir.</li>
+      </ul>
+
+      <h3>2. Veri Paylaşımı ve Üçüncü Taraflar</h3>
+      <p>Kişisel veya finansal verileriniz üçüncü taraflara satılmaz, kiralanmaz veya reklam amacıyla paylaşılmaz.</p>
+
+      <h3>3. Veri Güvenliği ve Silme Hakkı</h3>
+      <p>Verileriniz cihazınızda tutulduğu için uygulama içinden dilediğiniz zaman kayıtlarınızı silebilir veya uygulamayı kaldırarak tüm yerel verileri kalıcı olarak temizleyebilirsiniz.</p>
+
+      <h3>4. English Summary (Google Play Compliance)</h3>
+      <p>Flows is an offline-first personal finance and budget tracking application. Your financial records are stored locally on your device. Camera access is used strictly when you initiate receipt scanning to extract transaction amounts. We do not sell or share your personal financial data with third parties.</p>
+    </section>
+
+    <section id="contact" class="section-box">
+      <h2>Destek ve İletişim</h2>
+      <p>Uygulama ile ilgili soru, öneri veya gizlilik talepleriniz için bizimle iletişime geçebilirsiniz:</p>
+      <p style="margin-top: 8px;"><strong>E-posta:</strong> <a href="mailto:support@flowsbudget.app" style="color: var(--accent);">support@flowsbudget.app</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Flows. Tüm hakları saklıdır. &bull; <a href="#privacy">Gizlilik Politikası</a></p>
+  </footer>
+
+</body>
+</html>
