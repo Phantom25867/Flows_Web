@@ -599,6 +599,130 @@
       font-size: 0.88rem;
     }
 
+    /* TAM EKRAN UYGULAMA KOKPİTİ (GİRİŞ YAPILDIKTAN SONRA AÇILIR) */
+    #flowsAppView {
+      display: none;
+      min-height: 100vh;
+    }
+    body.app-active #landingView {
+      display: none;
+    }
+    body.app-active #flowsAppView {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+    }
+    .app-sidebar {
+      background: var(--surface-1);
+      border-right: 1px solid var(--border);
+      padding: 1.15rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .app-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 1.1rem;
+    }
+    .app-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .app-nav-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .app-nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--ink);
+      border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .app-main {
+      padding: 1.5rem 1.75rem 3rem;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .app-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .app-card {
+      background: var(--panel-grad);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 1.1rem 1.2rem;
+    }
+    .app-card-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .app-card-val {
+      font-family: var(--font-head);
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+    .app-tab-panel { display: none; }
+    .app-tab-panel.active { display: block; }
+    .app-form-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--r-full);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 0.65rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 220ms ease;
+    }
+    .assistant-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
     /* Giriş Ekranı */
     .login-backdrop {
       position: fixed;
@@ -839,428 +963,589 @@
       .hero { grid-template-columns: 1fr; }
       .feature-grid, .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .nav-links { display: none; }
+      body.app-active #flowsAppView { grid-template-columns: 1fr; }
+      .app-sidebar { position: static; height: auto; }
+      .app-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app-form-grid { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 680px) {
       .compare-grid, .feature-grid, .plans-grid, .footer-grid { grid-template-columns: 1fr; }
       .window-body { grid-template-columns: 1fr; }
       .win-side { display: none; }
-      .win-kpis, .win-panels, .quick-form { grid-template-columns: 1fr; }
+      .win-kpis, .win-panels, .quick-form, .app-kpi-grid, .app-form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#" class="brand">
-        <svg class="brand-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="fGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#34f5a8"/>
-              <stop offset="55%" stop-color="#10b981"/>
-              <stop offset="100%" stop-color="#63c7d6"/>
-            </linearGradient>
-            <linearGradient id="fCoral" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#f08c70"/>
-              <stop offset="60%" stop-color="#e87158"/>
-              <stop offset="100%" stop-color="#e8b954"/>
-            </linearGradient>
-          </defs>
-          <rect width="120" height="120" rx="24" fill="#11191d"/>
-          <path d="M32 94 C32 62, 34 38, 42 28 C49 20, 68 20, 92 22 C86 33, 74 36, 54 36 C49 46, 48 68, 48 94 Z" fill="url(#fGreen)"/>
-          <path d="M40 60 C54 54, 72 54, 86 58 C80 68, 66 70, 52 70 C47 70, 44 76, 44 94 L34 94 C34 78, 36 65, 40 60 Z" fill="url(#fCoral)" opacity="0.94"/>
-        </svg>
-        <span>Flows</span>
-      </a>
 
-      <nav class="nav-links" aria-label="Sayfa bölümleri">
-        <a href="#karsilastirma">Neden Flows?</a>
-        <a href="#ozellikler">Özellikler</a>
-        <a href="#canli-kokpit">Canlı Kokpit</a>
-        <a href="#paketler">Planlar</a>
-      </nav>
+  <!-- 1. TANITIM SAYFASI (GİRİŞ YAPILMAMIŞKEN GÖRÜNÜR) -->
+  <div id="landingView">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#" class="brand">
+          <svg class="brand-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="fGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34f5a8"/>
+                <stop offset="55%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#63c7d6"/>
+              </linearGradient>
+              <linearGradient id="fCoral" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f08c70"/>
+                <stop offset="60%" stop-color="#e87158"/>
+                <stop offset="100%" stop-color="#e8b954"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="24" fill="#11191d"/>
+            <path d="M32 94 C32 62, 34 38, 42 28 C49 20, 68 20, 92 22 C86 33, 74 36, 54 36 C49 46, 48 68, 48 94 Z" fill="url(#fGreen)"/>
+            <path d="M40 60 C54 54, 72 54, 86 58 C80 68, 66 70, 52 70 C47 70, 44 76, 44 94 L34 94 C34 78, 36 65, 40 60 Z" fill="url(#fCoral)" opacity="0.94"/>
+          </svg>
+          <span>Flows</span>
+        </a>
 
-      <div class="nav-actions">
-        <span id="headerUserChip" class="user-chip">
-          <i data-lucide="user-check" style="width:14px;height:14px;"></i>
-          <span id="headerUserLabel">Oturum Açık</span>
-        </span>
-        <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Tema değiştir" onclick="toggleTheme()">
-          <i data-lucide="sun" style="width:15px;height:15px;"></i>
-        </button>
-        <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm" style="display:none;" onclick="logoutSession()">Çıkış</button>
-        <button type="button" id="headerLoginBtn" class="btn btn-outline btn-sm" onclick="openLoginScreen('login')">Giriş Yap</button>
-        <button type="button" id="headerStartBtn" class="btn btn-accent btn-sm" onclick="openLoginScreen('register')">Hemen Başla</button>
-      </div>
-    </div>
-  </header>
+        <nav class="nav-links" aria-label="Sayfa bölümleri">
+          <a href="#karsilastirma">Neden Flows?</a>
+          <a href="#ozellikler">Özellikler</a>
+          <a href="#canli-kokpit">Canlı Kokpit</a>
+          <a href="#paketler">Planlar</a>
+        </nav>
 
-  <main>
-    <section class="container hero">
-      <div>
-        <div class="eyebrow">
-          <span class="dot-live"></span>
-          <span>AKILLI KİŞİSEL BÜTÇE KOKPİTİ</span>
-        </div>
-        <h1>
-          Harcamaların <span>tek sakin ekranda</span> kontrol altında.
-        </h1>
-        <p class="lead">
-          Sabit ödemelerini, değişken harcamalarını ve birikim hedeflerini anlık olarak yan yana gör. Flows, karmaşık tablolar olmadan bugün güvenle ne kadar harcayabileceğini saniyeler içinde hesaplar.
-        </p>
-
-        <div class="cta-row">
-          <button type="button" class="btn btn-accent btn-lg" onclick="openLoginScreen('register')">
-            <span>Ücretsiz Başla</span>
-            <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+        <div class="nav-actions">
+          <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Tema değiştir" onclick="toggleTheme()">
+            <i data-lucide="sun" style="width:15px;height:15px;"></i>
           </button>
-          <a href="#ozellikler" class="btn btn-outline btn-lg">Özellikleri İncele</a>
-        </div>
-
-        <div class="trust-checks">
-          <span><i data-lucide="shield-check" style="width:15px;height:15px;color:var(--green);"></i> Google, Apple veya E-posta ile giriş</span>
-          <span><i data-lucide="lock" style="width:15px;height:15px;color:var(--accent);"></i> Verileriniz güvenle korunur</span>
-          <span><i data-lucide="smartphone" style="width:15px;height:15px;color:var(--amber);"></i> Web & Android uyumlu</span>
+          <button type="button" id="headerLoginBtn" class="btn btn-outline btn-sm" onclick="openLoginScreen('login')">Giriş Yap</button>
+          <button type="button" id="headerStartBtn" class="btn btn-accent btn-sm" onclick="openLoginScreen('register')">Hemen Başla</button>
         </div>
       </div>
+    </header>
 
-      <div class="window-frame" aria-label="Flows uygulama önizlemesi">
-        <div class="window-bar">
-          <div class="win-dots"><i></i><i></i><i></i></div>
-          <div class="win-url">flowsbudget.app</div>
-          <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--sage);">● Canlı Önizleme</span>
-        </div>
-        <div class="window-body">
-          <aside class="win-side">
-            <div class="win-nav-pill active"><i data-lucide="layout-dashboard" style="width:14px;height:14px;"></i> Genel Bakış</div>
-            <div class="win-nav-pill"><i data-lucide="receipt" style="width:14px;height:14px;"></i> İşlemler</div>
-            <div class="win-nav-pill"><i data-lucide="wallet" style="width:14px;height:14px;"></i> Limitler & Kumbara</div>
-            <div class="win-nav-pill"><i data-lucide="pie-chart" style="width:14px;height:14px;"></i> Finansal Analiz</div>
-            <div class="win-nav-pill"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Finans Asistanı</div>
-          </aside>
-          <div class="win-main">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <div style="font-weight:700;font-size:0.95rem;">Harcanabilir Bütçe Kokpiti</div>
-                <div style="font-size:0.72rem;color:var(--muted);">Günlük güvenli limit: <strong style="color:var(--sage);">₺1.120,00</strong></div>
-              </div>
-              <span style="font-family:var(--font-mono);font-size:0.7rem;padding:3px 8px;border-radius:6px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--sage);">%46 kullanım</span>
-            </div>
-
-            <div class="win-kpis">
-              <div class="mini-kpi">
-                <div class="lbl">Aylık Gelir</div>
-                <div class="val" style="color:var(--sage);">₺59.700</div>
-                <div class="sub" style="color:var(--muted);">2 gelir kaydı</div>
-              </div>
-              <div class="mini-kpi">
-                <div class="lbl">Aylık Gider</div>
-                <div class="val" style="color:var(--error);">-₺27.370</div>
-                <div class="sub" style="color:var(--muted);">Sabit + Değişken</div>
-              </div>
-              <div class="mini-kpi">
-                <div class="lbl">Kumbara</div>
-                <div class="val" style="color:var(--accent);">₺8.500</div>
-                <div class="sub" style="color:var(--amber);">Hedef: ₺20.000</div>
-              </div>
-            </div>
-
-            <div class="win-panels">
-              <div class="mini-panel">
-                <div style="display:flex;justify-content:space-between;font-weight:600;">
-                  <span>Kategori Dağılımı</span>
-                  <span style="color:var(--muted);font-size:0.7rem;">Bu ay</span>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-col"><div class="bar-fill" style="height:72px;background:var(--accent);"></div><span>Konut</span></div>
-                  <div class="bar-col"><div class="bar-fill" style="height:44px;background:var(--coral);"></div><span>Gıda</span></div>
-                  <div class="bar-col"><div class="bar-fill" style="height:36px;background:var(--amber);"></div><span>Giyim</span></div>
-                  <div class="bar-col"><div class="bar-fill" style="height:26px;background:var(--sage);"></div><span>Ulaşım</span></div>
-                  <div class="bar-col"><div class="bar-fill" style="height:18px;background:var(--muted);"></div><span>Diğer</span></div>
-                </div>
-              </div>
-
-              <div class="mini-panel">
-                <div style="font-weight:600;">Son İşlemler</div>
-                <div class="mini-tx">
-                  <div class="mini-tx-item"><span>Aylık Maaş</span><strong style="color:var(--sage);">+₺48.500</strong></div>
-                  <div class="mini-tx-item"><span>Ev Kirası</span><strong style="color:var(--error);">-₺16.500</strong></div>
-                  <div class="mini-tx-item"><span>Market Alışverişi</span><strong style="color:var(--error);">-₺2.840</strong></div>
-                </div>
-              </div>
-            </div>
+    <main>
+      <section class="container hero">
+        <div>
+          <div class="eyebrow">
+            <span class="dot-live"></span>
+            <span>AKILLI KİŞİSEL BÜTÇE KOKPİTİ</span>
           </div>
-        </div>
-      </div>
-    </section>
+          <h1>
+            Harcamaların <span>tek sakin ekranda</span> kontrol altında.
+          </h1>
+          <p class="lead">
+            Sabit ödemelerini, değişken harcamalarını ve birikim hedeflerini anlık olarak yan yana gör. Flows, karmaşık tablolar olmadan bugün güvenle ne kadar harcayabileceğini saniyeler içinde hesaplar.
+          </p>
 
-    <section id="karsilastirma" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Tablo bir yerde, sabit faturalar başka bir yerde kalmasın.</h2>
-          <p>Çoğu insan ay sonunda parasının nereye gittiğini değil, yalnızca bakiyenin hızlıca eridiğini görür. Flows dağınık bütçe takibini tek kokpitte toplar.</p>
-        </div>
-
-        <div class="compare-grid">
-          <div class="compare-col">
-            <h3>Geleneksel Yöntemlerle</h3>
-            <div class="compare-list">
-              <div class="compare-item">
-                <i data-lucide="alert-circle" style="width:18px;height:18px;color:var(--error);flex-shrink:0;margin-top:2px;"></i>
-                <span>Kira, abonelik ve kart harcamalarını toplamak için banka uygulamaları arasında gezersiniz.</span>
-              </div>
-              <div class="compare-item">
-                <i data-lucide="alert-circle" style="width:18px;height:18px;color:var(--error);flex-shrink:0;margin-top:2px;"></i>
-                <span>Maaş gününe kaç gün kaldığını ve bugün ne kadar harcayabileceğinizi kafadan hesaplarsınız.</span>
-              </div>
-              <div class="compare-item">
-                <i data-lucide="alert-circle" style="width:18px;height:18px;color:var(--error);flex-shrink:0;margin-top:2px;"></i>
-                <span>Excel tablolarını güncellemek zaman alır; birkaç hafta sonra tamamen terk edilir.</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="compare-col">
-            <h3 style="color:var(--accent);">Flows ile</h3>
-            <div class="compare-list">
-              <div class="compare-item good">
-                <i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--green);flex-shrink:0;margin-top:2px;"></i>
-                <span>Sabit giderler, değişken harcamalar ve birikim payı tek ilerleme çubuğunda birleşir.</span>
-              </div>
-              <div class="compare-item good">
-                <i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--green);flex-shrink:0;margin-top:2px;"></i>
-                <span>Ay sonuna kalan güne göre <strong>günlük güvenli harcama limitiniz</strong> otomatik güncellenir.</span>
-              </div>
-              <div class="compare-item good">
-                <i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--green);flex-shrink:0;margin-top:2px;"></i>
-                <span>Tek tıkla soru sorabileceğiniz Finans Asistanı limit aşımlarını anında özetler.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="ozellikler" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Bütçenizi sadeleştiren akıllı araçlar.</h2>
-          <p>Karmaşık muhasebe terimleri yok. Yalnızca günlük kararlarınızı netleştiren temel göstergeler.</p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="gauge" style="width:19px;height:19px;"></i></div>
-            <h3>Harcanabilir Bütçe Kokpiti</h3>
-            <p>Gelirinizden sabit ödemeleri ve birikimi çıkararak geriye kalan net harcama alanını ve günlük güvenli limiti gösterir.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="repeat" style="width:19px;height:19px;"></i></div>
-            <h3>Sabit & Tekrarlayan Ödemeler</h3>
-            <p>Aylık kira, abonelik veya düzenli gelirlerinizi bir kez tanımlayın; vadesi geldiğinde tek tıkla işleyin.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="piggy-bank" style="width:19px;height:19px;"></i></div>
-            <h3>Birikim & Kumbara Hedefi</h3>
-            <p>Kendinize birikim hedefi belirleyin, kumbaraya eklediğiniz her katkıyla hedef yüzdesini canlı izleyin.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="sliders-horizontal" style="width:19px;height:19px;"></i></div>
-            <h3>Kategori Limitleri</h3>
-            <p>Beslenme, alışveriş veya ulaşım için aylık tavan tutar koyun; %75 eşiğine yaklaştığınızda uyarı alın.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="bot" style="width:19px;height:19px;"></i></div>
-            <h3>Flows Finans Asistanı</h3>
-            <p>"En yüksek harcama kategorim hangisi?" veya "Limit aşımı var mı?" diye sorun, anında yanıt alın.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="bar-chart-3" style="width:19px;height:19px;"></i></div>
-            <h3>6 Aylık Trend ve Kırılım</h3>
-            <p>Son 6 ayın gelir-gider dengesini ve kredi kartı, banka kartı, nakit harcama oranlarını karşılaştırın.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="eye-off" style="width:19px;height:19px;"></i></div>
-            <h3>Tek Tıkla Bakiye Gizleme</h3>
-            <p>Kalabalık ortamlarda ekranınızdaki tüm tutarları tek dokunuşla ••••• şeklinde maskeleyin.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="coins" style="width:19px;height:19px;"></i></div>
-            <h3>Çoklu Para Birimi & Maaş Günü</h3>
-            <p>TRY (₺), USD ($) veya EUR (€) seçin; bütçe döngünüzü ayın 1'i ile 28'i arasında istediğiniz güne ayarlayın.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon"><i data-lucide="file-down" style="width:19px;height:19px;"></i></div>
-            <h3>CSV & JSON Tam Yedekleme</h3>
-            <p>Verileriniz sizindir. İstediğiniz an Excel uyumlu CSV raporu alın veya tam JSON yedeği indirip geri yükleyin.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="canli-kokpit" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Açar açmaz: bütçenizin bugünkü tablosu.</h2>
-          <p id="cockpitSessionBanner">Aşağıdaki mini kokpitten hemen bir gelir/gider ekleyerek günlük güvenli limitinizin nasıl hesaplandığını test edin.</p>
-        </div>
-
-        <div class="live-demo-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
-            <div>
-              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);" id="demoAccountTag">KİŞİSEL KOKPİT • MİSAFİR MODU</div>
-              <div style="font-family:var(--font-head);font-size:1.35rem;font-weight:700;" id="demoNetText">Net Kalan: ₺32.330,00 • Günlük Güvenli Limit: ₺1.154,64</div>
-            </div>
-            <div style="display:flex;gap:0.5rem;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoTransactions()">Örnek Veriyi Sıfırla</button>
-            </div>
-          </div>
-
-          <form class="quick-form" onsubmit="addDemoTransaction(event)">
-            <input type="text" id="demoTitle" class="input" placeholder="Açıklama (Örn. Kahve, Market, Freelance)" required>
-            <input type="number" id="demoAmount" class="input" placeholder="Tutar (₺)" min="1" step="0.01" required>
-            <select id="demoType" class="select">
-              <option value="EXPENSE">Gider (-)</option>
-              <option value="INCOME">Gelir (+)</option>
-            </select>
-            <button type="submit" class="btn btn-accent">Ekle</button>
-          </form>
-
-          <div id="demoTxList" style="display:flex;flex-direction:column;gap:0.5rem;margin-top:1rem;"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="paketler" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Net erişim. Gizli ekstra yok.</h2>
-          <p>Tarayıcıda ücretsiz başlayın, ihtiyacınız büyüdükçe çoklu cihaz ve bulut seçeneklerine geçin.</p>
-        </div>
-
-        <div class="plans-grid">
-          <div class="plan-card">
-            <div>
-              <div class="eyebrow" style="margin-bottom:0.25rem;">WEB BAŞLANGIÇ</div>
-              <h3 style="margin:0;font-family:var(--font-head);">Tarayıcı Kokpiti</h3>
-              <div class="plan-price">₺0 <small>/ her zaman ücretsiz</small></div>
-              <p style="font-size:0.85rem;color:var(--muted);">Üyelik açmadan doğrudan tarayıcınızda sınırsız bütçe takibi.</p>
-            </div>
-            <ul class="plan-list">
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Sınırsız gelir ve gider kaydı</li>
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Harcanabilir bütçe kokpiti</li>
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> CSV ve JSON tam yedekleme</li>
-            </ul>
-            <button type="button" class="btn btn-outline" style="width:100%;" onclick="openLoginScreen('register')">Hemen Başla</button>
-          </div>
-
-          <div class="plan-card featured">
-            <span class="plan-pill">EN ÇOK TERCİH EDİLEN</span>
-            <div>
-              <div class="eyebrow" style="margin-bottom:0.25rem;">BİREYSEL EKOSİSTEM</div>
-              <h3 style="margin:0;font-family:var(--font-head);">Web + Android Senkron</h3>
-              <div class="plan-price">₺34,90 <small>/ ay</small></div>
-              <p style="font-size:0.85rem;color:var(--muted);">Telefon ve bilgisayar arasında otomatik şifreli veri eşitleme.</p>
-            </div>
-            <ul class="plan-list">
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Tüm Web Kokpiti özellikleri</li>
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Android uygulamasıyla canlı senkron</li>
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Otomatik tekrarlayan fatura hatırlatıcıları</li>
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Gelişmiş Flows Finans Asistanı</li>
-            </ul>
-            <button type="button" class="btn btn-accent" style="width:100%;" onclick="openLoginScreen('register')">Ücretsiz Başla</button>
-          </div>
-
-          <div class="plan-card">
-            <div>
-              <div class="eyebrow" style="margin-bottom:0.25rem;">AİLE & ORTAK BÜTÇE</div>
-              <h3 style="margin:0;font-family:var(--font-head);">Ortak Ev Kokpiti</h3>
-              <div class="plan-price">₺54,90 <small>/ ay</small></div>
-              <p style="font-size:0.85rem;color:var(--muted);">Eşiniz veya ev arkadaşlarınızla ortak sabit gider ve kumbara yönetimi.</p>
-            </div>
-            <ul class="plan-list">
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> 5 kullanıcıya kadar ortak bütçe</li>
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Ortak kumbara ve kategori limitleri</li>
-              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Kişisel özel hesapları gizleme seçeneği</li>
-            </ul>
-            <button type="button" class="btn btn-outline" style="width:100%;" onclick="openLoginScreen('register')">Hemen Başla</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="closing-box">
-          <div>
-            <h2>Bu akşam, bütçenizin gerçek tablosunu görün.</h2>
-            <p>Kurulum dakikalar değil saniyeler sürer. İlk işleminizi girdiğiniz anda günlük güvenli harcama limitinizi görmeye başlarsınız.</p>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:0.6rem;min-width:220px;">
+          <div class="cta-row">
             <button type="button" class="btn btn-accent btn-lg" onclick="openLoginScreen('register')">
               <span>Ücretsiz Başla</span>
               <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
             </button>
-            <a href="#ozellikler" class="btn btn-outline">Özellikleri İncele</a>
+            <a href="#ozellikler" class="btn btn-outline btn-lg">Özellikleri İncele</a>
+          </div>
+
+          <div class="trust-checks">
+            <span><i data-lucide="shield-check" style="width:15px;height:15px;color:var(--green);"></i> Google, Apple veya E-posta ile giriş</span>
+            <span><i data-lucide="lock" style="width:15px;height:15px;color:var(--accent);"></i> Verileriniz güvenle korunur</span>
+            <span><i data-lucide="smartphone" style="width:15px;height:15px;color:var(--amber);"></i> Web & Android uyumlu</span>
           </div>
         </div>
+
+        <div class="window-frame" aria-label="Flows uygulama önizlemesi">
+          <div class="window-bar">
+            <div class="win-dots"><i></i><i></i><i></i></div>
+            <div class="win-url">flowsbudget.app</div>
+            <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--sage);">● Canlı Önizleme</span>
+          </div>
+          <div class="window-body">
+            <aside class="win-side">
+              <div class="win-nav-pill active"><i data-lucide="layout-dashboard" style="width:14px;height:14px;"></i> Genel Bakış</div>
+              <div class="win-nav-pill"><i data-lucide="receipt" style="width:14px;height:14px;"></i> İşlemler</div>
+              <div class="win-nav-pill"><i data-lucide="wallet" style="width:14px;height:14px;"></i> Limitler & Kumbara</div>
+              <div class="win-nav-pill"><i data-lucide="pie-chart" style="width:14px;height:14px;"></i> Finansal Analiz</div>
+              <div class="win-nav-pill"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Finans Asistanı</div>
+            </aside>
+            <div class="win-main">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-weight:700;font-size:0.95rem;">Harcanabilir Bütçe Kokpiti</div>
+                  <div style="font-size:0.72rem;color:var(--muted);">Günlük güvenli limit: <strong style="color:var(--sage);">₺1.120,00</strong></div>
+                </div>
+                <span style="font-family:var(--font-mono);font-size:0.7rem;padding:3px 8px;border-radius:6px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--sage);">%46 kullanım</span>
+              </div>
+
+              <div class="win-kpis">
+                <div class="mini-kpi">
+                  <div class="lbl">Aylık Gelir</div>
+                  <div class="val" style="color:var(--sage);">₺59.700</div>
+                  <div class="sub" style="color:var(--muted);">2 gelir kaydı</div>
+                </div>
+                <div class="mini-kpi">
+                  <div class="lbl">Aylık Gider</div>
+                  <div class="val" style="color:var(--error);">-₺27.370</div>
+                  <div class="sub" style="color:var(--muted);">Sabit + Değişken</div>
+                </div>
+                <div class="mini-kpi">
+                  <div class="lbl">Kumbara</div>
+                  <div class="val" style="color:var(--accent);">₺8.500</div>
+                  <div class="sub" style="color:var(--amber);">Hedef: ₺20.000</div>
+                </div>
+              </div>
+
+              <div class="win-panels">
+                <div class="mini-panel">
+                  <div style="display:flex;justify-content:space-between;font-weight:600;">
+                    <span>Kategori Dağılımı</span>
+                    <span style="color:var(--muted);font-size:0.7rem;">Bu ay</span>
+                  </div>
+                  <div class="bar-row">
+                    <div class="bar-col"><div class="bar-fill" style="height:72px;background:var(--accent);"></div><span>Konut</span></div>
+                    <div class="bar-col"><div class="bar-fill" style="height:44px;background:var(--coral);"></div><span>Gıda</span></div>
+                    <div class="bar-col"><div class="bar-fill" style="height:36px;background:var(--amber);"></div><span>Giyim</span></div>
+                    <div class="bar-col"><div class="bar-fill" style="height:26px;background:var(--sage);"></div><span>Ulaşım</span></div>
+                    <div class="bar-col"><div class="bar-fill" style="height:18px;background:var(--muted);"></div><span>Diğer</span></div>
+                  </div>
+                </div>
+
+                <div class="mini-panel">
+                  <div style="font-weight:600;">Son İşlemler</div>
+                  <div class="mini-tx">
+                    <div class="mini-tx-item"><span>Aylık Maaş</span><strong style="color:var(--sage);">+₺48.500</strong></div>
+                    <div class="mini-tx-item"><span>Ev Kirası</span><strong style="color:var(--error);">-₺16.500</strong></div>
+                    <div class="mini-tx-item"><span>Market Alışverişi</span><strong style="color:var(--error);">-₺2.840</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="karsilastirma" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Tablo bir yerde, sabit faturalar başka bir yerde kalmasın.</h2>
+            <p>Çoğu insan ay sonunda parasının nereye gittiğini değil, yalnızca bakiyenin hızlıca eridiğini görür. Flows dağınık bütçe takibini tek kokpitte toplar.</p>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-col">
+              <h3>Geleneksel Yöntemlerle</h3>
+              <div class="compare-list">
+                <div class="compare-item">
+                  <i data-lucide="alert-circle" style="width:18px;height:18px;color:var(--error);flex-shrink:0;margin-top:2px;"></i>
+                  <span>Kira, abonelik ve kart harcamalarını toplamak için banka uygulamaları arasında gezersiniz.</span>
+                </div>
+                <div class="compare-item">
+                  <i data-lucide="alert-circle" style="width:18px;height:18px;color:var(--error);flex-shrink:0;margin-top:2px;"></i>
+                  <span>Maaş gününe kaç gün kaldığını ve bugün ne kadar harcayabileceğinizi kafadan hesaplarsınız.</span>
+                </div>
+                <div class="compare-item">
+                  <i data-lucide="alert-circle" style="width:18px;height:18px;color:var(--error);flex-shrink:0;margin-top:2px;"></i>
+                  <span>Excel tablolarını güncellemek zaman alır; birkaç hafta sonra tamamen terk edilir.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="compare-col">
+              <h3 style="color:var(--accent);">Flows ile</h3>
+              <div class="compare-list">
+                <div class="compare-item good">
+                  <i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--green);flex-shrink:0;margin-top:2px;"></i>
+                  <span>Sabit giderler, değişken harcamalar ve birikim payı tek ilerleme çubuğunda birleşir.</span>
+                </div>
+                <div class="compare-item good">
+                  <i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--green);flex-shrink:0;margin-top:2px;"></i>
+                  <span>Ay sonuna kalan güne göre <strong>günlük güvenli harcama limitiniz</strong> otomatik güncellenir.</span>
+                </div>
+                <div class="compare-item good">
+                  <i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--green);flex-shrink:0;margin-top:2px;"></i>
+                  <span>Tek tıkla soru sorabileceğiniz Finans Asistanı limit aşımlarını anında özetler.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ozellikler" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Bütçenizi sadeleştiren akıllı araçlar.</h2>
+            <p>Karmaşık muhasebe terimleri yok. Yalnızca günlük kararlarınızı netleştiren temel göstergeler.</p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="gauge" style="width:19px;height:19px;"></i></div>
+              <h3>Harcanabilir Bütçe Kokpiti</h3>
+              <p>Gelirinizden sabit ödemeleri ve birikimi çıkararak geriye kalan net harcama alanını ve günlük güvenli limiti gösterir.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="repeat" style="width:19px;height:19px;"></i></div>
+              <h3>Sabit & Tekrarlayan Ödemeler</h3>
+              <p>Aylık kira, abonelik veya düzenli gelirlerinizi bir kez tanımlayın; vadesi geldiğinde tek tıkla işleyin.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="piggy-bank" style="width:19px;height:19px;"></i></div>
+              <h3>Birikim & Kumbara Hedefi</h3>
+              <p>Kendinize birikim hedefi belirleyin, kumbaraya eklediğiniz her katkıyla hedef yüzdesini canlı izleyin.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="sliders-horizontal" style="width:19px;height:19px;"></i></div>
+              <h3>Kategori Limitleri</h3>
+              <p>Beslenme, alışveriş veya ulaşım için aylık tavan tutar koyun; %75 eşiğine yaklaştığınızda uyarı alın.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="bot" style="width:19px;height:19px;"></i></div>
+              <h3>Flows Finans Asistanı</h3>
+              <p>"En yüksek harcama kategorim hangisi?" veya "Limit aşımı var mı?" diye sorun, anında yanıt alın.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="bar-chart-3" style="width:19px;height:19px;"></i></div>
+              <h3>6 Aylık Trend ve Kırılım</h3>
+              <p>Son 6 ayın gelir-gider dengesini ve kredi kartı, banka kartı, nakit harcama oranlarını karşılaştırın.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="eye-off" style="width:19px;height:19px;"></i></div>
+              <h3>Tek Tıkla Bakiye Gizleme</h3>
+              <p>Kalabalık ortamlarda ekranınızdaki tüm tutarları tek dokunuşla ••••• şeklinde maskeleyin.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="coins" style="width:19px;height:19px;"></i></div>
+              <h3>Çoklu Para Birimi & Maaş Günü</h3>
+              <p>TRY (₺), USD ($) veya EUR (€) seçin; bütçe döngünüzü ayın 1'i ile 28'i arasında istediğiniz güne ayarlayın.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon"><i data-lucide="file-down" style="width:19px;height:19px;"></i></div>
+              <h3>CSV & JSON Tam Yedekleme</h3>
+              <p>Verileriniz sizindir. İstediğiniz an Excel uyumlu CSV raporu alın veya tam JSON yedeği indirip geri yükleyin.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="canli-kokpit" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Açar açmaz: bütçenizin bugünkü tablosu.</h2>
+            <p>Aşağıdaki mini kokpitten hemen bir gelir/gider ekleyerek günlük güvenli limitinizin nasıl hesaplandığını test edin.</p>
+          </div>
+
+          <div class="live-demo-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);">ÖNİZLEME KOKPİTİ</div>
+                <div style="font-family:var(--font-head);font-size:1.35rem;font-weight:700;" id="demoNetText">Net Kalan: ₺32.330,00 • Günlük Güvenli Limit: ₺1.154,64</div>
+              </div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoTransactions()">Örnek Veriyi Sıfırla</button>
+              </div>
+            </div>
+
+            <form class="quick-form" onsubmit="addDemoTransaction(event)">
+              <input type="text" id="demoTitle" class="input" placeholder="Açıklama (Örn. Kahve, Market, Freelance)" required>
+              <input type="number" id="demoAmount" class="input" placeholder="Tutar (₺)" min="1" step="0.01" required>
+              <select id="demoType" class="select">
+                <option value="EXPENSE">Gider (-)</option>
+                <option value="INCOME">Gelir (+)</option>
+              </select>
+              <button type="submit" class="btn btn-accent">Ekle</button>
+            </form>
+
+            <div id="demoTxList" style="display:flex;flex-direction:column;gap:0.5rem;margin-top:1rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="paketler" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Net erişim. Gizli ekstra yok.</h2>
+            <p>Tarayıcıda ücretsiz başlayın, ihtiyacınız büyüdükçe çoklu cihaz ve bulut seçeneklerine geçin.</p>
+          </div>
+
+          <div class="plans-grid">
+            <div class="plan-card">
+              <div>
+                <div class="eyebrow" style="margin-bottom:0.25rem;">WEB BAŞLANGIÇ</div>
+                <h3 style="margin:0;font-family:var(--font-head);">Tarayıcı Kokpiti</h3>
+                <div class="plan-price">₺0 <small>/ her zaman ücretsiz</small></div>
+                <p style="font-size:0.85rem;color:var(--muted);">Üyelik açmadan doğrudan tarayıcınızda sınırsız bütçe takibi.</p>
+              </div>
+              <ul class="plan-list">
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Sınırsız gelir ve gider kaydı</li>
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Harcanabilir bütçe kokpiti</li>
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> CSV ve JSON tam yedekleme</li>
+              </ul>
+              <button type="button" class="btn btn-outline" style="width:100%;" onclick="openLoginScreen('register')">Hemen Başla</button>
+            </div>
+
+            <div class="plan-card featured">
+              <span class="plan-pill">EN ÇOK TERCİH EDİLEN</span>
+              <div>
+                <div class="eyebrow" style="margin-bottom:0.25rem;">BİREYSEL EKOSİSTEM</div>
+                <h3 style="margin:0;font-family:var(--font-head);">Web + Android Senkron</h3>
+                <div class="plan-price">₺34,90 <small>/ ay</small></div>
+                <p style="font-size:0.85rem;color:var(--muted);">Telefon ve bilgisayar arasında otomatik şifreli veri eşitleme.</p>
+              </div>
+              <ul class="plan-list">
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Tüm Web Kokpiti özellikleri</li>
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Android uygulamasıyla canlı senkron</li>
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Otomatik tekrarlayan fatura hatırlatıcıları</li>
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent);"></i> Gelişmiş Flows Finans Asistanı</li>
+              </ul>
+              <button type="button" class="btn btn-accent" style="width:100%;" onclick="openLoginScreen('register')">Ücretsiz Başla</button>
+            </div>
+
+            <div class="plan-card">
+              <div>
+                <div class="eyebrow" style="margin-bottom:0.25rem;">AİLE & ORTAK BÜTÇE</div>
+                <h3 style="margin:0;font-family:var(--font-head);">Ortak Ev Kokpiti</h3>
+                <div class="plan-price">₺54,90 <small>/ ay</small></div>
+                <p style="font-size:0.85rem;color:var(--muted);">Eşiniz veya ev arkadaşlarınızla ortak sabit gider ve kumbara yönetimi.</p>
+              </div>
+              <ul class="plan-list">
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> 5 kullanıcıya kadar ortak bütçe</li>
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Ortak kumbara ve kategori limitleri</li>
+                <li><i data-lucide="check" style="width:15px;height:15px;color:var(--green);"></i> Kişisel özel hesapları gizleme seçeneği</li>
+              </ul>
+              <button type="button" class="btn btn-outline" style="width:100%;" onclick="openLoginScreen('register')">Hemen Başla</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="closing-box">
+            <div>
+              <h2>Bu akşam, bütçenizin gerçek tablosunu görün.</h2>
+              <p>Kurulum dakikalar değil saniyeler sürer. İlk işleminizi girdiğiniz anda günlük güvenli harcama limitinizi görmeye başlarsınız.</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;min-width:220px;">
+              <button type="button" class="btn btn-accent btn-lg" onclick="openLoginScreen('register')">
+                <span>Ücretsiz Başla</span>
+                <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+              </button>
+              <a href="#ozellikler" class="btn btn-outline">Özellikleri İncele</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="iletisim" class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="#" class="brand" style="margin-bottom:0.75rem;">
+              <span style="color:var(--green);font-family:var(--font-mono);">F</span>
+              <span>Flows</span>
+            </a>
+            <p style="margin:0;max-width:34ch;">Bireysel bütçe yönetimi için sakin, hızlı ve anlaşılır finans kokpiti. Sabit giderler, birikim hedefleri ve analizler tek ekranda.</p>
+          </div>
+
+          <div>
+            <h4>Ürün</h4>
+            <ul>
+              <li><a href="#ozellikler">Özellikler</a></li>
+              <li><a href="#canli-kokpit">Canlı Kokpit</a></li>
+              <li><a href="#paketler">Planlar</a></li>
+              <li><a href="#karsilastirma">Neden Flows?</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Destek</h4>
+            <ul>
+              <li><a href="#canli-kokpit">Hızlı Başlangıç</a></li>
+              <li><a href="#ozellikler">CSV / JSON Yedekleme</a></li>
+              <li><a href="mailto:destek@flowsbudget.app">destek@flowsbudget.app</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Gizlilik & Yasal</h4>
+            <ul>
+              <li><a href="#">Gizlilik Politikası</a></li>
+              <li><a href="#">Kullanım Koşulları</a></li>
+              <li><a href="#">Veri Güvenliği İlkeleri</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 Flows (flowsbudget.app). Tüm hakları saklıdır.</span>
+          <span>Türkçe • TRY (₺)</span>
+        </div>
       </div>
-    </section>
-  </main>
+    </footer>
+  </div>
 
-  <footer id="iletisim" class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <a href="#" class="brand" style="margin-bottom:0.75rem;">
-            <span style="color:var(--green);font-family:var(--font-mono);">F</span>
-            <span>Flows</span>
-          </a>
-          <p style="margin:0;max-width:34ch;">Bireysel bütçe yönetimi için sakin, hızlı ve anlaşılır finans kokpiti. Sabit giderler, birikim hedefleri ve analizler tek ekranda.</p>
+  <!-- 2. TAM EKRAN UYGULAMA KOKPİTİ (GİRİŞ BAŞARILI OLUNCA AÇILIR) -->
+  <div id="flowsAppView" aria-label="Flows Uygulama Ekranı">
+    <aside class="app-sidebar">
+      <div>
+        <div class="brand">
+          <svg class="brand-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="120" height="120" rx="24" fill="#11191d"/>
+            <path d="M32 94 C32 62, 34 38, 42 28 C49 20, 68 20, 92 22 C86 33, 74 36, 54 36 C49 46, 48 68, 48 94 Z" fill="#10b981"/>
+            <path d="M40 60 C54 54, 72 54, 86 58 C80 68, 66 70, 52 70 C47 70, 44 76, 44 94 L34 94 C34 78, 36 65, 40 60 Z" fill="#f08c70"/>
+          </svg>
+          <span>Flows</span>
         </div>
 
-        <div>
-          <h4>Ürün</h4>
-          <ul>
-            <li><a href="#ozellikler">Özellikler</a></li>
-            <li><a href="#canli-kokpit">Canlı Kokpit</a></li>
-            <li><a href="#paketler">Planlar</a></li>
-            <li><a href="#karsilastirma">Neden Flows?</a></li>
-          </ul>
-        </div>
+        <nav class="app-nav" aria-label="Uygulama sekmeleri">
+          <button type="button" class="app-nav-btn active" data-tab="overview" onclick="switchAppTab('overview')">
+            <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
+            <span>Genel Bakış</span>
+          </button>
+          <button type="button" class="app-nav-btn" data-tab="transactions" onclick="switchAppTab('transactions')">
+            <i data-lucide="receipt" style="width:16px;height:16px;"></i>
+            <span>İşlemler</span>
+          </button>
+          <button type="button" class="app-nav-btn" data-tab="savings" onclick="switchAppTab('savings')">
+            <i data-lucide="piggy-bank" style="width:16px;height:16px;"></i>
+            <span>Kumbara & Hedef</span>
+          </button>
+          <button type="button" class="app-nav-btn" data-tab="assistant" onclick="switchAppTab('assistant')">
+            <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+            <span>Finans Asistanı</span>
+          </button>
+        </nav>
+      </div>
 
-        <div>
-          <h4>Destek</h4>
-          <ul>
-            <li><a href="#canli-kokpit">Hızlı Başlangıç</a></li>
-            <li><a href="#ozellikler">CSV / JSON Yedekleme</a></li>
-            <li><a href="mailto:destek@flowsbudget.app">destek@flowsbudget.app</a></li>
-          </ul>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;border-top:1px solid var(--border);padding-top:1rem;">
+        <div style="font-size:0.78rem;color:var(--muted);word-break:break-all;" id="appSidebarUser">Hesap yükleniyor...</div>
+        <div style="display:flex;gap:0.5rem;">
+          <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="toggleTheme()">Tema</button>
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="logoutSession()">Çıkış Yap</button>
         </div>
+      </div>
+    </aside>
 
+    <main class="app-main">
+      <div class="app-topbar">
         <div>
-          <h4>Gizlilik & Yasal</h4>
-          <ul>
-            <li><a href="#">Gizlilik Politikası</a></li>
-            <li><a href="#">Kullanım Koşulları</a></li>
-            <li><a href="#">Veri Güvenliği İlkeleri</a></li>
-          </ul>
+          <div class="eyebrow" style="margin-bottom:0.25rem;" id="appProviderBadge">BULUT SENKRON AKTİF</div>
+          <h1 style="margin:0;font-family:var(--font-head);font-size:1.65rem;" id="appWelcomeTitle">Hoş Geldiniz</h1>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="toggleMaskAmounts()">
+            <i data-lucide="eye-off" style="width:15px;height:15px;"></i>
+            <span id="maskBtnText">Tutarları Gizle</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportUserCSV()">CSV İndir</button>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>© 2026 Flows (flowsbudget.app). Tüm hakları saklıdır.</span>
-        <span>Türkçe • TRY (₺)</span>
+      <div class="app-kpi-grid">
+        <div class="app-card">
+          <div class="app-card-label">Aylık Gelir</div>
+          <div class="app-card-val" style="color:var(--sage);" id="appIncomeVal">₺0,00</div>
+        </div>
+        <div class="app-card">
+          <div class="app-card-label">Aylık Gider</div>
+          <div class="app-card-val" style="color:var(--error);" id="appExpenseVal">₺0,00</div>
+        </div>
+        <div class="app-card">
+          <div class="app-card-label">Harcanabilir Kalan</div>
+          <div class="app-card-val" id="appNetVal">₺0,00</div>
+        </div>
+        <div class="app-card">
+          <div class="app-card-label">Günlük Güvenli Limit</div>
+          <div class="app-card-val" style="color:var(--accent);" id="appDailyVal">₺0,00</div>
+        </div>
       </div>
-    </div>
-  </footer>
+
+      <!-- Sekme 1: Genel Bakış -->
+      <section id="tab-overview" class="app-tab-panel active">
+        <div class="app-card" style="margin-bottom:1.15rem;">
+          <div style="font-weight:700;font-size:1rem;">Hızlı İşlem Ekle</div>
+          <form class="app-form-grid" onsubmit="handleAppAddTransaction(event)">
+            <input type="text" id="appTxTitle" class="input" placeholder="Açıklama (Örn. Market, Kira, Maaş)" required>
+            <input type="number" id="appTxAmount" class="input" placeholder="Tutar (₺)" min="0.01" step="0.01" required>
+            <select id="appTxCategory" class="select">
+              <option value="Gıda & Market">Gıda & Market</option>
+              <option value="Konut & Fatura">Konut & Fatura</option>
+              <option value="Ulaşım">Ulaşım</option>
+              <option value="Alışveriş">Alışveriş</option>
+              <option value="Maaş & Gelir">Maaş & Gelir</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+            <select id="appTxType" class="select">
+              <option value="EXPENSE">Gider (-)</option>
+              <option value="INCOME">Gelir (+)</option>
+            </select>
+            <button type="submit" class="btn btn-accent">Kaydet</button>
+          </form>
+        </div>
+
+        <div class="app-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <strong style="font-size:1rem;">Son İşlemleriniz</strong>
+            <span style="font-size:0.78rem;color:var(--muted);" id="appSyncStatus">Firebase bulut hesabınıza bağlı</span>
+          </div>
+          <div id="appRecentList" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+        </div>
+      </section>
+
+      <!-- Sekme 2: Tüm İşlemler -->
+      <section id="tab-transactions" class="app-tab-panel">
+        <div class="app-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+            <strong style="font-size:1rem;">Tüm Gelir ve Gider Kayıtları</strong>
+            <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--muted);" id="appTxCountBadge">0 kayıt</span>
+          </div>
+          <div id="appFullTxList" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+        </div>
+      </section>
+
+      <!-- Sekme 3: Kumbara & Hedef -->
+      <section id="tab-savings" class="app-tab-panel">
+        <div class="app-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <strong style="font-size:1.05rem;">Birikim Kumbarası</strong>
+              <div style="font-size:0.85rem;color:var(--muted);" id="appSavingsSummary">Biriken: ₺0,00 / Hedef: ₺25.000,00</div>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--sage);" id="appSavingsPct">%0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="appSavingsBar" style="width:0%;"></div>
+          </div>
+          <form style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:1rem;" onsubmit="handleAppAddSavings(event)">
+            <input type="number" id="appSavingsAddInput" class="input" placeholder="Kumbaraya eklenecek tutar (₺)" min="1" step="0.01" required>
+            <input type="number" id="appSavingsGoalInput" class="input" placeholder="Hedef tutar (₺)" min="1" step="1">
+            <button type="submit" class="btn btn-accent">Kumbarayı Güncelle</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Sekme 4: Finans Asistanı -->
+      <section id="tab-assistant" class="app-tab-panel">
+        <div class="app-card">
+          <strong style="font-size:1.05rem;display:block;margin-bottom:0.35rem;">Flows Finans Asistanı</strong>
+          <p style="margin:0 0 1rem;font-size:0.86rem;color:var(--muted);">Kayıtlı işlemlerinize göre bütçe durumunuzu anında analiz edin.</p>
+          <div class="assistant-chips">
+            <button type="button" class="btn btn-outline btn-sm" onclick="askFlowsAssistant('top_category')">En çok nereye harcadım?</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="askFlowsAssistant('daily_limit')">Bugün ne kadar harcayabilirim?</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="askFlowsAssistant('savings_rate')">Tasarruf oranım nasıl?</button>
+          </div>
+          <div id="assistantAnswerBox" style="padding:1rem;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--border);font-size:0.9rem;">
+            Yukarıdaki sorulardan birini seçerek bütçe özetinizi görüntüleyin.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <!-- GİRİŞ / KAYIT EKRANI (GOOGLE + APPLE + E-POSTA/PAROLA) -->
   <div id="flowsLoginScreen" class="login-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginHeadingText">
@@ -1355,7 +1640,7 @@
     </div>
   </div>
 
-  <!-- Firebase Auth Modülü (Google + Apple + E-posta/Parola) -->
+  <!-- Firebase Auth + Firestore Modülü -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -1369,37 +1654,27 @@
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyAd7zAb0luXQJRXuge3tMQn-QKAq7jVraI",
+      authDomain: "flowsbudget.firebaseapp.com",
+      projectId: "flowsbudget",
+      storageBucket: "flowsbudget.firebasestorage.app",
+      messagingSenderId: "151874442608",
+      appId: "1:151874442608:web:009ba927db7a3c4745abb5",
+      measurementId: "G-7X3WPEGKD"
     };
 
-    const isFirebaseReady = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
-    let fbAuth = null;
-
-    if (isFirebaseReady) {
-      const fbApp = initializeApp(firebaseConfig);
-      fbAuth = getAuth(fbApp);
-      fbAuth.languageCode = "tr";
-
-      onAuthStateChanged(fbAuth, (user) => {
-        if (user) {
-          const pid = user.providerData?.[0]?.providerId || "password";
-          const provider = pid.includes("google") ? "google" : pid.includes("apple") ? "apple" : "email";
-          window.__flowsSetSession({
-            provider,
-            email: user.email || "hesap@flowsbudget.app",
-            uid: user.uid,
-            source: "firebase"
-          });
-        } else {
-          window.__flowsClearSession("firebase");
-        }
-      });
-    }
+    const fbApp = initializeApp(firebaseConfig);
+    const fbAuth = getAuth(fbApp);
+    const fbDb = getFirestore(fbApp);
+    fbAuth.languageCode = "tr";
 
     function setAuthError(msg) {
       const errEl = document.getElementById("loginErrorMsg");
@@ -1417,16 +1692,55 @@
       return err?.message || "Giriş sırasında bir hata oluştu.";
     }
 
+    window.__flowsLoadCloudState = async function (uid) {
+      try {
+        const snap = await getDoc(doc(fbDb, "users", uid));
+        if (snap.exists()) {
+          return snap.data();
+        }
+      } catch (e) {
+        console.warn("Firestore okuma yedeklendi:", e?.message || e);
+      }
+      return null;
+    };
+
+    window.__flowsSaveCloudState = async function (uid, payload) {
+      if (!uid) return;
+      try {
+        await setDoc(doc(fbDb, "users", uid), {
+          ...payload,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        const syncEl = document.getElementById("appSyncStatus");
+        if (syncEl) syncEl.textContent = "Bulutla eşitlendi • " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        const syncEl = document.getElementById("appSyncStatus");
+        if (syncEl) syncEl.textContent = "Yerel olarak kaydedildi";
+      }
+    };
+
+    onAuthStateChanged(fbAuth, async (user) => {
+      if (user) {
+        const pid = user.providerData?.[0]?.providerId || "password";
+        const provider = pid.includes("google") ? "google" : pid.includes("apple") ? "apple" : "email";
+        await window.__flowsEnterApp({
+          uid: user.uid,
+          email: user.email || "kullanici@flowsbudget.app",
+          displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Flows Kullanıcısı"),
+          provider
+        });
+      } else {
+        window.__flowsExitApp();
+      }
+    });
+
     window.handleGoogleSignIn = async function () {
       setAuthError("");
-      if (!isFirebaseReady || !fbAuth) {
-        return window.__flowsCompleteLocalAuth("google", "google-hesabi@gmail.com");
-      }
       try {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
         await signInWithPopup(fbAuth, provider);
-        window.__flowsAfterLoginRedirect();
+        closeLoginScreen();
       } catch (err) {
         setAuthError(mapError(err));
       }
@@ -1434,16 +1748,13 @@
 
     window.handleAppleSignIn = async function () {
       setAuthError("");
-      if (!isFirebaseReady || !fbAuth) {
-        return window.__flowsCompleteLocalAuth("apple", "apple-hesabi@icloud.com");
-      }
       try {
         const provider = new OAuthProvider("apple.com");
         provider.addScope("email");
         provider.addScope("name");
         provider.setCustomParameters({ locale: "tr" });
         await signInWithPopup(fbAuth, provider);
-        window.__flowsAfterLoginRedirect();
+        closeLoginScreen();
       } catch (err) {
         setAuthError(mapError(err));
       }
@@ -1456,17 +1767,13 @@
       const password = document.getElementById("loginPasswordInput")?.value || "";
       if (!email || !password) return;
 
-      if (!isFirebaseReady || !fbAuth) {
-        return window.__flowsCompleteLocalAuth("email", email);
-      }
-
       try {
         if (window.__flowsAuthMode === "register") {
           await createUserWithEmailAndPassword(fbAuth, email, password);
         } else {
           await signInWithEmailAndPassword(fbAuth, email, password);
         }
-        window.__flowsAfterLoginRedirect();
+        closeLoginScreen();
       } catch (err) {
         setAuthError(mapError(err));
       }
@@ -1479,10 +1786,6 @@
       if (!email) {
         return setAuthError("Parola sıfırlama bağlantısı için önce e-posta adresinizi yazın.");
       }
-      if (!isFirebaseReady || !fbAuth) {
-        if (status) status.textContent = `${email} adresine sıfırlama bağlantısı gönderildi (yerel mod).`;
-        return;
-      }
       try {
         await sendPasswordResetEmail(fbAuth, email);
         if (status) status.textContent = "Parola sıfırlama bağlantısı e-posta adresinize gönderildi.";
@@ -1492,16 +1795,25 @@
     };
 
     window.handleFirebaseSignOut = async function () {
-      if (isFirebaseReady && fbAuth) {
-        await signOut(fbAuth);
-      }
+      await signOut(fbAuth);
     };
   </script>
 
-  <!-- Arayüz & Canlı Kokpit Scripti -->
+  <!-- Arayüz & Tam Ekran Flows Uygulama Mantığı -->
   <script>
-    const SESSION_KEY = "flows_active_session_v2";
     window.__flowsAuthMode = "login";
+    let currentUser = null;
+    let maskAmounts = false;
+
+    let appState = {
+      transactions: [
+        { id: "t1", title: "Aylık Maaş", amount: 48500, category: "Maaş & Gelir", type: "INCOME" },
+        { id: "t2", title: "Ev Kirası (Sabit)", amount: 16500, category: "Konut & Fatura", type: "EXPENSE" },
+        { id: "t3", title: "Market Alışverişi", amount: 2840, category: "Gıda & Market", type: "EXPENSE" }
+      ],
+      savingsCurrent: 8500,
+      savingsGoal: 25000
+    };
 
     let demoItems = [
       { title: "Aylık Maaş", amount: 48500, type: "INCOME" },
@@ -1554,83 +1866,209 @@
       input.type = input.type === "password" ? "text" : "password";
     }
 
-    window.__flowsSetSession = function (sessionObj) {
-      try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ ...sessionObj, ts: Date.now() }));
-      } catch (_) {}
-      renderSessionUI();
-    };
+    function getLocalKey(uid) {
+      return `flows_user_data_${uid}`;
+    }
 
-    window.__flowsClearSession = function (source = "") {
+    window.__flowsEnterApp = async function (user) {
+      currentUser = user;
+      closeLoginScreen();
+      document.body.classList.add("app-active");
+
+      const providerLabel = user.provider === "google" ? "Google Hesabı" : user.provider === "apple" ? "Apple Hesabı" : "E-posta Hesabı";
+      document.getElementById("appSidebarUser").textContent = `${user.email} (${providerLabel})`;
+      document.getElementById("appProviderBadge").textContent = `${providerLabel.toUpperCase()} • OTURUM AÇIK`;
+      document.getElementById("appWelcomeTitle").textContent = `Merhaba, ${user.displayName}`;
+
+      // Önce yerel önbelleği yükle, ardından Firestore varsa üzerine yaz
       try {
-        const cur = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (!source || !cur || cur.source === source) {
-          localStorage.removeItem(SESSION_KEY);
+        const cached = JSON.parse(localStorage.getItem(getLocalKey(user.uid)) || "null");
+        if (cached && Array.isArray(cached.transactions)) {
+          appState = { ...appState, ...cached };
         }
       } catch (_) {}
-      renderSessionUI();
-    };
 
-    window.__flowsAfterLoginRedirect = function () {
-      const status = document.getElementById("loginStatusMsg");
-      if (status) status.textContent = "Oturum açıldı, canlı kokpite geçiliyor...";
-      setTimeout(() => {
-        closeLoginScreen();
-        const target = document.getElementById("canli-kokpit");
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-        setTimeout(() => document.getElementById("demoTitle")?.focus(), 350);
-      }, 200);
-    };
-
-    window.__flowsCompleteLocalAuth = function (provider, fallbackEmail) {
-      window.__flowsSetSession({
-        provider,
-        email: fallbackEmail,
-        source: "local"
-      });
-      window.__flowsAfterLoginRedirect();
-    };
-
-    function renderSessionUI() {
-      let session = null;
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        if (raw) session = JSON.parse(raw);
-      } catch (_) {}
-
-      const chip = document.getElementById("headerUserChip");
-      const chipLabel = document.getElementById("headerUserLabel");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const loginBtn = document.getElementById("headerLoginBtn");
-      const startBtn = document.getElementById("headerStartBtn");
-      const accountTag = document.getElementById("demoAccountTag");
-      const sessionBanner = document.getElementById("cockpitSessionBanner");
-
-      if (session && session.email) {
-        const providerName = session.provider === "google" ? "Google" : session.provider === "apple" ? "Apple" : "E-posta";
-        if (chip) chip.classList.add("active");
-        if (chipLabel) chipLabel.textContent = `${providerName} • ${session.email}`;
-        if (logoutBtn) logoutBtn.style.display = "inline-flex";
-        if (loginBtn) loginBtn.style.display = "none";
-        if (startBtn) startBtn.textContent = "Kokpite Git";
-        if (accountTag) accountTag.textContent = `OTURUM AÇIK (${providerName.toUpperCase()}) • ${session.email}`;
-        if (sessionBanner) sessionBanner.textContent = `${session.email} hesabı aktif. Aşağıdan yeni gelir veya gider ekleyebilirsiniz.`;
-      } else {
-        if (chip) chip.classList.remove("active");
-        if (logoutBtn) logoutBtn.style.display = "none";
-        if (loginBtn) loginBtn.style.display = "inline-flex";
-        if (startBtn) startBtn.textContent = "Hemen Başla";
-        if (accountTag) accountTag.textContent = "KİŞİSEL KOKPİT • MİSAFİR MODU";
-        if (sessionBanner) sessionBanner.textContent = "Aşağıdaki mini kokpitten hemen bir gelir/gider ekleyerek günlük güvenli limitinizin nasıl hesaplandığını test edin.";
+      if (typeof window.__flowsLoadCloudState === "function") {
+        const cloud = await window.__flowsLoadCloudState(user.uid);
+        if (cloud && Array.isArray(cloud.transactions)) {
+          appState = { ...appState, ...cloud };
+          try {
+            localStorage.setItem(getLocalKey(user.uid), JSON.stringify(appState));
+          } catch (_) {}
+        }
       }
+
+      renderAppDashboard();
       if (window.lucide) window.lucide.createIcons();
-    }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.__flowsExitApp = function () {
+      currentUser = null;
+      document.body.classList.remove("app-active");
+      if (window.lucide) window.lucide.createIcons();
+    };
 
     async function logoutSession() {
       if (typeof window.handleFirebaseSignOut === "function") {
         await window.handleFirebaseSignOut();
       }
-      window.__flowsClearSession();
+      window.__flowsExitApp();
+    }
+
+    function switchAppTab(tabName) {
+      document.querySelectorAll(".app-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+      });
+      document.querySelectorAll(".app-tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+      });
+    }
+
+    function fmtTRY(n) {
+      return "₺" + new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    }
+
+    function fmtMasked(n) {
+      return maskAmounts ? "••••••" : fmtTRY(n);
+    }
+
+    function toggleMaskAmounts() {
+      maskAmounts = !maskAmounts;
+      document.getElementById("maskBtnText").textContent = maskAmounts ? "Tutarları Göster" : "Tutarları Gizle";
+      renderAppDashboard();
+    }
+
+    async function persistAppState() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(getLocalKey(currentUser.uid), JSON.stringify(appState));
+      } catch (_) {}
+      if (typeof window.__flowsSaveCloudState === "function") {
+        await window.__flowsSaveCloudState(currentUser.uid, appState);
+      }
+    }
+
+    function renderAppDashboard() {
+      const inc = appState.transactions.filter(t => t.type === "INCOME").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = appState.transactions.filter(t => t.type === "EXPENSE").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const net = inc - exp;
+      const daily = net > 0 ? net / 28 : 0;
+
+      document.getElementById("appIncomeVal").textContent = fmtMasked(inc);
+      document.getElementById("appExpenseVal").textContent = fmtMasked(exp);
+      document.getElementById("appNetVal").textContent = fmtMasked(net);
+      document.getElementById("appDailyVal").textContent = fmtMasked(daily);
+      document.getElementById("appTxCountBadge").textContent = `${appState.transactions.length} kayıt`;
+
+      const rowHTML = (item, idx) => `
+        <div class="mini-tx-item" style="padding:0.7rem 0.9rem;font-size:0.86rem;">
+          <div>
+            <strong>${item.title}</strong>
+            <span style="margin-left:0.5rem;font-size:0.75rem;color:var(--muted);">• ${item.category || "Genel"}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <strong style="color:${item.type === "INCOME" ? "var(--sage)" : "var(--error)"};">
+              ${item.type === "INCOME" ? "+" : "-"}${fmtMasked(Number(item.amount || 0))}
+            </strong>
+            <button type="button" class="btn btn-ghost btn-sm" style="min-height:26px;padding:0 0.5rem;" onclick="deleteAppTransaction(${idx})">Sil</button>
+          </div>
+        </div>
+      `;
+
+      const emptyHTML = '<div style="color:var(--muted);font-size:0.86rem;padding:0.5rem 0;">Henüz kayıt bulunmuyor. Yukarıdan ilk işleminizi ekleyin.</div>';
+      document.getElementById("appRecentList").innerHTML = appState.transactions.length
+        ? appState.transactions.slice(0, 5).map(rowHTML).join("")
+        : emptyHTML;
+      document.getElementById("appFullTxList").innerHTML = appState.transactions.length
+        ? appState.transactions.map(rowHTML).join("")
+        : emptyHTML;
+
+      const cur = Number(appState.savingsCurrent || 0);
+      const goal = Math.max(1, Number(appState.savingsGoal || 25000));
+      const pct = Math.min(100, Math.round((cur / goal) * 100));
+      document.getElementById("appSavingsSummary").textContent = `Biriken: ${fmtMasked(cur)} / Hedef: ${fmtMasked(goal)}`;
+      document.getElementById("appSavingsPct").textContent = `%${pct}`;
+      document.getElementById("appSavingsBar").style.width = `${pct}%`;
+    }
+
+    async function handleAppAddTransaction(e) {
+      e.preventDefault();
+      const title = document.getElementById("appTxTitle").value.trim();
+      const amount = parseFloat(document.getElementById("appTxAmount").value);
+      const category = document.getElementById("appTxCategory").value;
+      const type = document.getElementById("appTxType").value;
+      if (!title || !isFinite(amount) || amount <= 0) return;
+
+      appState.transactions.unshift({
+        id: "tx_" + Date.now(),
+        title,
+        amount,
+        category,
+        type
+      });
+      e.target.reset();
+      renderAppDashboard();
+      await persistAppState();
+    }
+
+    async function deleteAppTransaction(idx) {
+      appState.transactions.splice(idx, 1);
+      renderAppDashboard();
+      await persistAppState();
+    }
+
+    async function handleAppAddSavings(e) {
+      e.preventDefault();
+      const addVal = parseFloat(document.getElementById("appSavingsAddInput").value);
+      const goalVal = parseFloat(document.getElementById("appSavingsGoalInput").value);
+      if (isFinite(addVal) && addVal > 0) {
+        appState.savingsCurrent = Number(appState.savingsCurrent || 0) + addVal;
+      }
+      if (isFinite(goalVal) && goalVal > 0) {
+        appState.savingsGoal = goalVal;
+      }
+      e.target.reset();
+      renderAppDashboard();
+      await persistAppState();
+    }
+
+    function askFlowsAssistant(topic) {
+      const box = document.getElementById("assistantAnswerBox");
+      const inc = appState.transactions.filter(t => t.type === "INCOME").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = appState.transactions.filter(t => t.type === "EXPENSE").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const net = inc - exp;
+
+      if (topic === "top_category") {
+        const totals = {};
+        appState.transactions.filter(t => t.type === "EXPENSE").forEach(t => {
+          const cat = t.category || "Diğer";
+          totals[cat] = (totals[cat] || 0) + Number(t.amount || 0);
+        });
+        const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        box.textContent = sorted.length
+          ? `En yüksek harcama kategoriniz "${sorted[0][0]}" (${fmtTRY(sorted[0][1])}).`
+          : "Henüz gider kaydınız bulunmuyor.";
+      } else if (topic === "daily_limit") {
+        const daily = net > 0 ? net / 28 : 0;
+        box.textContent = `Mevcut ${fmtTRY(net)} harcanabilir bakiyenizle günlük güvenli harcama limitiniz ${fmtTRY(daily)} seviyesindedir.`;
+      } else if (topic === "savings_rate") {
+        const rate = inc > 0 ? Math.max(0, Math.round(((inc - exp) / inc) * 100)) : 0;
+        box.textContent = `Aylık gelir-gider dengenize göre mevcut tasarruf potansiyeliniz %${rate} seviyesinde.`;
+      }
+    }
+
+    function exportUserCSV() {
+      const rows = [["Baslik", "Kategori", "Tur", "Tutar"]];
+      appState.transactions.forEach(t => rows.push([t.title, t.category || "", t.type, t.amount]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "flows-butce.csv";
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function toggleTheme() {
@@ -1644,10 +2082,6 @@
           : '<i data-lucide="moon" style="width:15px;height:15px;"></i>';
         if (window.lucide) window.lucide.createIcons();
       }
-    }
-
-    function fmtTRY(n) {
-      return "₺" + new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
     }
 
     function renderDemo() {
@@ -1708,7 +2142,6 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
-      renderSessionUI();
       renderDemo();
       if (window.lucide) window.lucide.createIcons();
     });
