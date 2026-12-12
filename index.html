@@ -77,7 +77,6 @@
       padding: 0 1.25rem;
     }
 
-    /* Navbar */
     .topbar {
       position: sticky;
       top: 0;
@@ -123,9 +122,22 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
+    .user-chip {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--r-full);
+      background: color-mix(in srgb, var(--green) 14%, var(--surface-1));
+      border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sage);
+    }
+    .user-chip.active { display: inline-flex; }
 
-    /* Buttons & Badges */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -145,7 +157,6 @@
     .btn-lg { min-height: 46px; padding: 0 1.35rem; font-size: 0.95rem; }
     .btn-accent { background: var(--accent); color: var(--on-accent); }
     .btn-accent:hover { opacity: 0.92; }
-    .btn-green { background: var(--green); color: #06130e; }
     .btn-outline { background: transparent; border-color: var(--border-strong); color: var(--ink); }
     .btn-outline:hover { background: var(--surface-3); }
     .btn-ghost { background: var(--surface-1); border-color: var(--border); color: var(--muted); }
@@ -169,7 +180,6 @@
       background: var(--green);
     }
 
-    /* Hero */
     .hero {
       padding: 3.75rem 0 3.25rem;
       display: grid;
@@ -210,7 +220,6 @@
       gap: 0.35rem;
     }
 
-    /* Browser Window Mockup */
     .window-frame {
       background: var(--surface-1);
       border: 1px solid var(--border-strong);
@@ -353,7 +362,6 @@
       font-size: 0.75rem;
     }
 
-    /* Sections */
     .section {
       padding: 4.25rem 0;
       border-top: 1px solid var(--border);
@@ -376,7 +384,6 @@
       font-size: 0.98rem;
     }
 
-    /* Comparison Grid */
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -409,7 +416,6 @@
       border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
     }
 
-    /* 3x3 Feature Grid */
     .feature-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -445,7 +451,6 @@
       color: var(--muted);
     }
 
-    /* Pricing / Plans */
     .plans-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -508,7 +513,6 @@
       gap: 0.5rem;
     }
 
-    /* Closing Banner */
     .closing-box {
       background: var(--panel-grad);
       border: 1px solid var(--border-strong);
@@ -533,7 +537,6 @@
       font-size: 0.94rem;
     }
 
-    /* Footer */
     .footer {
       border-top: 1px solid var(--border);
       padding: 3rem 0 2rem;
@@ -574,7 +577,6 @@
       font-size: 0.8rem;
     }
 
-    /* Interactive Demo Bar */
     .live-demo-panel {
       margin-top: 1.5rem;
       background: var(--surface-1);
@@ -597,7 +599,7 @@
       font-size: 0.88rem;
     }
 
-    /* Giriş Ekranı (Modal / Tam Odak Kart) */
+    /* Giriş Ekranı */
     .login-backdrop {
       position: fixed;
       inset: 0;
@@ -688,11 +690,6 @@
     .provider-btn:hover {
       background: var(--surface-3);
       border-color: var(--accent);
-    }
-    .provider-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
     }
     .legal-note {
       margin: 0;
@@ -827,9 +824,15 @@
     }
     .login-status {
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--sage);
       min-height: 1.1rem;
+    }
+    .login-error {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--error);
+      min-height: 1rem;
     }
 
     @media (max-width: 960px) {
@@ -841,12 +844,11 @@
       .compare-grid, .feature-grid, .plans-grid, .footer-grid { grid-template-columns: 1fr; }
       .window-body { grid-template-columns: 1fr; }
       .win-side { display: none; }
-      .win-kpis, .win-panels, .quick-form, .provider-row-2 { grid-template-columns: 1fr; }
+      .win-kpis, .win-panels, .quick-form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <!-- ÜST MENÜ -->
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#" class="brand">
@@ -878,17 +880,21 @@
       </nav>
 
       <div class="nav-actions">
+        <span id="headerUserChip" class="user-chip">
+          <i data-lucide="user-check" style="width:14px;height:14px;"></i>
+          <span id="headerUserLabel">Oturum Açık</span>
+        </span>
         <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Tema değiştir" onclick="toggleTheme()">
           <i data-lucide="sun" style="width:15px;height:15px;"></i>
         </button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openLoginScreen('login')">Giriş Yap</button>
-        <button type="button" class="btn btn-accent btn-sm" onclick="openLoginScreen('register')">Hemen Başla</button>
+        <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm" style="display:none;" onclick="logoutSession()">Çıkış</button>
+        <button type="button" id="headerLoginBtn" class="btn btn-outline btn-sm" onclick="openLoginScreen('login')">Giriş Yap</button>
+        <button type="button" id="headerStartBtn" class="btn btn-accent btn-sm" onclick="openLoginScreen('register')">Hemen Başla</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- 1. HERO + CANLI KOKPİT ÖNİZLEMESİ -->
     <section class="container hero">
       <div>
         <div class="eyebrow">
@@ -917,7 +923,6 @@
         </div>
       </div>
 
-      <!-- Sağ Tarayıcı Penceresi -->
       <div class="window-frame" aria-label="Flows uygulama önizlemesi">
         <div class="window-bar">
           <div class="win-dots"><i></i><i></i><i></i></div>
@@ -988,7 +993,6 @@
       </div>
     </section>
 
-    <!-- 2. KARŞILAŞTIRMA BÖLÜMÜ -->
     <section id="karsilastirma" class="section">
       <div class="container">
         <div class="section-head">
@@ -1036,7 +1040,6 @@
       </div>
     </section>
 
-    <!-- 3. 3x3 ÖZELLİK IZGARASI -->
     <section id="ozellikler" class="section">
       <div class="container">
         <div class="section-head">
@@ -1102,19 +1105,18 @@
       </div>
     </section>
 
-    <!-- 4. İNTERAKTİF CANLI KOKPİT DENEYİMİ -->
     <section id="canli-kokpit" class="section">
       <div class="container">
         <div class="section-head">
           <h2>Açar açmaz: bütçenizin bugünkü tablosu.</h2>
-          <p>Aşağıdaki mini kokpitten hemen bir gelir/gider ekleyerek günlük güvenli limitinizin nasıl hesaplandığını test edin.</p>
+          <p id="cockpitSessionBanner">Aşağıdaki mini kokpitten hemen bir gelir/gider ekleyerek günlük güvenli limitinizin nasıl hesaplandığını test edin.</p>
         </div>
 
         <div class="live-demo-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
             <div>
-              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);">CANLI HESAPLAMA KOKPİTİ</div>
-              <div style="font-family:var(--font-head);font-size:1.35rem;font-weight:700;" id="demoNetText">Net Kalan: ₺32.330,00 • Günlük Limit: ₺1.154,64</div>
+              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);" id="demoAccountTag">KİŞİSEL KOKPİT • MİSAFİR MODU</div>
+              <div style="font-family:var(--font-head);font-size:1.35rem;font-weight:700;" id="demoNetText">Net Kalan: ₺32.330,00 • Günlük Güvenli Limit: ₺1.154,64</div>
             </div>
             <div style="display:flex;gap:0.5rem;">
               <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoTransactions()">Örnek Veriyi Sıfırla</button>
@@ -1136,7 +1138,6 @@
       </div>
     </section>
 
-    <!-- 5. PAKETLER / ERİŞİM SEÇENEKLERİ -->
     <section id="paketler" class="section">
       <div class="container">
         <div class="section-head">
@@ -1195,7 +1196,6 @@
       </div>
     </section>
 
-    <!-- 6. KAPANIŞ CTA -->
     <section class="section">
       <div class="container">
         <div class="closing-box">
@@ -1215,7 +1215,6 @@
     </section>
   </main>
 
-  <!-- FOOTER -->
   <footer id="iletisim" class="footer">
     <div class="container">
       <div class="footer-grid">
@@ -1279,8 +1278,7 @@
         <button type="button" class="login-close" aria-label="Giriş ekranını kapat" onclick="closeLoginScreen()">✕</button>
         <h2 id="loginHeadingText" class="login-heading">Giriş Yap</h2>
 
-        <!-- Google + Apple Hesapları -->
-        <button type="button" class="provider-btn" onclick="completeAuth('google')">
+        <button type="button" class="provider-btn" onclick="handleGoogleSignIn()">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
@@ -1290,7 +1288,7 @@
           <span>Google ile devam et</span>
         </button>
 
-        <button type="button" class="provider-btn" onclick="completeAuth('apple')">
+        <button type="button" class="provider-btn" onclick="handleAppleSignIn()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.32 2.99-2.53 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
           </svg>
@@ -1303,7 +1301,6 @@
 
         <div class="or-sep">VEYA</div>
 
-        <!-- E-posta & Parola Formu -->
         <form id="loginFormEl" style="display:flex;flex-direction:column;gap:0.85rem;" onsubmit="handleEmailPasswordSubmit(event)">
           <div class="login-field">
             <label for="loginEmailInput">E-posta</label>
@@ -1327,7 +1324,7 @@
                 required
               >
               <button type="button" class="eye-btn" aria-label="Parolayı göster veya gizle" onclick="togglePasswordVisibility()">
-                <i data-lucide="eye" id="passwordEyeIcon" style="width:17px;height:17px;"></i>
+                <i data-lucide="eye" style="width:17px;height:17px;"></i>
               </button>
             </div>
           </div>
@@ -1344,6 +1341,7 @@
         </form>
 
         <div id="loginStatusMsg" class="login-status" aria-live="polite"></div>
+        <div id="loginErrorMsg" class="login-error" aria-live="polite"></div>
 
         <div class="login-switch" id="loginSwitchText">
           Hesabınız yok mu? <button type="button" onclick="toggleAuthMode()">Kayıt Ol</button>
@@ -1357,8 +1355,154 @@
     </div>
   </div>
 
+  <!-- Firebase Auth Modülü (Google + Apple + E-posta/Parola) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      OAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isFirebaseReady = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
+    let fbAuth = null;
+
+    if (isFirebaseReady) {
+      const fbApp = initializeApp(firebaseConfig);
+      fbAuth = getAuth(fbApp);
+      fbAuth.languageCode = "tr";
+
+      onAuthStateChanged(fbAuth, (user) => {
+        if (user) {
+          const pid = user.providerData?.[0]?.providerId || "password";
+          const provider = pid.includes("google") ? "google" : pid.includes("apple") ? "apple" : "email";
+          window.__flowsSetSession({
+            provider,
+            email: user.email || "hesap@flowsbudget.app",
+            uid: user.uid,
+            source: "firebase"
+          });
+        } else {
+          window.__flowsClearSession("firebase");
+        }
+      });
+    }
+
+    function setAuthError(msg) {
+      const errEl = document.getElementById("loginErrorMsg");
+      if (errEl) errEl.textContent = msg || "";
+    }
+
+    function mapError(err) {
+      const code = err?.code || "";
+      if (code === "auth/popup-closed-by-user") return "Giriş penceresi kapatıldı.";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password") return "E-posta veya parola hatalı.";
+      if (code === "auth/user-not-found") return "Bu e-posta ile kayıtlı hesap bulunamadı. Kayıt Ol sekmesini deneyin.";
+      if (code === "auth/email-already-in-use") return "Bu e-posta adresi zaten kullanımda.";
+      if (code === "auth/weak-password") return "Parola en az 6 karakter olmalıdır.";
+      if (code === "auth/unauthorized-domain") return "Bu alan adı Firebase Authorized Domains listesinde tanımlı değil.";
+      return err?.message || "Giriş sırasında bir hata oluştu.";
+    }
+
+    window.handleGoogleSignIn = async function () {
+      setAuthError("");
+      if (!isFirebaseReady || !fbAuth) {
+        return window.__flowsCompleteLocalAuth("google", "google-hesabi@gmail.com");
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await signInWithPopup(fbAuth, provider);
+        window.__flowsAfterLoginRedirect();
+      } catch (err) {
+        setAuthError(mapError(err));
+      }
+    };
+
+    window.handleAppleSignIn = async function () {
+      setAuthError("");
+      if (!isFirebaseReady || !fbAuth) {
+        return window.__flowsCompleteLocalAuth("apple", "apple-hesabi@icloud.com");
+      }
+      try {
+        const provider = new OAuthProvider("apple.com");
+        provider.addScope("email");
+        provider.addScope("name");
+        provider.setCustomParameters({ locale: "tr" });
+        await signInWithPopup(fbAuth, provider);
+        window.__flowsAfterLoginRedirect();
+      } catch (err) {
+        setAuthError(mapError(err));
+      }
+    };
+
+    window.handleEmailPasswordSubmit = async function (e) {
+      e.preventDefault();
+      setAuthError("");
+      const email = (document.getElementById("loginEmailInput")?.value || "").trim();
+      const password = document.getElementById("loginPasswordInput")?.value || "";
+      if (!email || !password) return;
+
+      if (!isFirebaseReady || !fbAuth) {
+        return window.__flowsCompleteLocalAuth("email", email);
+      }
+
+      try {
+        if (window.__flowsAuthMode === "register") {
+          await createUserWithEmailAndPassword(fbAuth, email, password);
+        } else {
+          await signInWithEmailAndPassword(fbAuth, email, password);
+        }
+        window.__flowsAfterLoginRedirect();
+      } catch (err) {
+        setAuthError(mapError(err));
+      }
+    };
+
+    window.handleForgotPassword = async function () {
+      setAuthError("");
+      const email = (document.getElementById("loginEmailInput")?.value || "").trim();
+      const status = document.getElementById("loginStatusMsg");
+      if (!email) {
+        return setAuthError("Parola sıfırlama bağlantısı için önce e-posta adresinizi yazın.");
+      }
+      if (!isFirebaseReady || !fbAuth) {
+        if (status) status.textContent = `${email} adresine sıfırlama bağlantısı gönderildi (yerel mod).`;
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(fbAuth, email);
+        if (status) status.textContent = "Parola sıfırlama bağlantısı e-posta adresinize gönderildi.";
+      } catch (err) {
+        setAuthError(mapError(err));
+      }
+    };
+
+    window.handleFirebaseSignOut = async function () {
+      if (isFirebaseReady && fbAuth) {
+        await signOut(fbAuth);
+      }
+    };
+  </script>
+
+  <!-- Arayüz & Canlı Kokpit Scripti -->
   <script>
-    let authMode = "login";
+    const SESSION_KEY = "flows_active_session_v2";
+    window.__flowsAuthMode = "login";
+
     let demoItems = [
       { title: "Aylık Maaş", amount: 48500, type: "INCOME" },
       { title: "Freelance Proje", amount: 11200, type: "INCOME" },
@@ -1367,8 +1511,12 @@
     ];
 
     function openLoginScreen(mode = "login") {
-      authMode = mode;
+      window.__flowsAuthMode = mode;
       syncAuthModeUI();
+      const status = document.getElementById("loginStatusMsg");
+      const err = document.getElementById("loginErrorMsg");
+      if (status) status.textContent = "";
+      if (err) err.textContent = "";
       const screen = document.getElementById("flowsLoginScreen");
       if (screen) screen.classList.add("open");
       if (window.lucide) window.lucide.createIcons();
@@ -1378,15 +1526,13 @@
     function closeLoginScreen() {
       const screen = document.getElementById("flowsLoginScreen");
       if (screen) screen.classList.remove("open");
-      const status = document.getElementById("loginStatusMsg");
-      if (status) status.textContent = "";
     }
 
     function syncAuthModeUI() {
       const heading = document.getElementById("loginHeadingText");
       const primaryBtn = document.getElementById("loginPrimaryBtn");
       const switchWrap = document.getElementById("loginSwitchText");
-      if (authMode === "register") {
+      if (window.__flowsAuthMode === "register") {
         if (heading) heading.textContent = "Hesap Oluştur";
         if (primaryBtn) primaryBtn.textContent = "Kayıt Ol ve Başla";
         if (switchWrap) switchWrap.innerHTML = 'Zaten hesabınız var mı? <button type="button" onclick="toggleAuthMode()">Giriş Yap</button>';
@@ -1398,7 +1544,7 @@
     }
 
     function toggleAuthMode() {
-      authMode = authMode === "login" ? "register" : "login";
+      window.__flowsAuthMode = window.__flowsAuthMode === "login" ? "register" : "login";
       syncAuthModeUI();
     }
 
@@ -1408,44 +1554,83 @@
       input.type = input.type === "password" ? "text" : "password";
     }
 
-    function handleForgotPassword() {
-      const email = (document.getElementById("loginEmailInput")?.value || "").trim();
-      const status = document.getElementById("loginStatusMsg");
-      if (!status) return;
-      status.textContent = email
-        ? `${email} adresine parola sıfırlama bağlantısı gönderildi.`
-        : "Lütfen önce e-posta adresinizi girin.";
-    }
-
-    function completeAuth(provider, customEmail = "") {
-      const status = document.getElementById("loginStatusMsg");
-      const labels = {
-        google: "Google hesabı ile bağlanılıyor...",
-        apple: "Apple hesabı ile bağlanılıyor...",
-        email: authMode === "register" ? "Hesabınız oluşturuluyor..." : "Giriş yapılıyor..."
-      };
-      if (status) status.textContent = labels[provider] || "Giriş yapılıyor...";
-
+    window.__flowsSetSession = function (sessionObj) {
       try {
-        localStorage.setItem("flows_user_session", JSON.stringify({
-          provider,
-          email: customEmail || (provider === "google" ? "kullanici@gmail.com" : "kullanici@icloud.com"),
-          ts: Date.now()
-        }));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ ...sessionObj, ts: Date.now() }));
       } catch (_) {}
+      renderSessionUI();
+    };
 
+    window.__flowsClearSession = function (source = "") {
+      try {
+        const cur = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (!source || !cur || cur.source === source) {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (_) {}
+      renderSessionUI();
+    };
+
+    window.__flowsAfterLoginRedirect = function () {
+      const status = document.getElementById("loginStatusMsg");
+      if (status) status.textContent = "Oturum açıldı, canlı kokpite geçiliyor...";
       setTimeout(() => {
         closeLoginScreen();
-        document.getElementById("canli-kokpit")?.scrollIntoView({ behavior: "smooth" });
-      }, 280);
+        const target = document.getElementById("canli-kokpit");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => document.getElementById("demoTitle")?.focus(), 350);
+      }, 200);
+    };
+
+    window.__flowsCompleteLocalAuth = function (provider, fallbackEmail) {
+      window.__flowsSetSession({
+        provider,
+        email: fallbackEmail,
+        source: "local"
+      });
+      window.__flowsAfterLoginRedirect();
+    };
+
+    function renderSessionUI() {
+      let session = null;
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) session = JSON.parse(raw);
+      } catch (_) {}
+
+      const chip = document.getElementById("headerUserChip");
+      const chipLabel = document.getElementById("headerUserLabel");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const loginBtn = document.getElementById("headerLoginBtn");
+      const startBtn = document.getElementById("headerStartBtn");
+      const accountTag = document.getElementById("demoAccountTag");
+      const sessionBanner = document.getElementById("cockpitSessionBanner");
+
+      if (session && session.email) {
+        const providerName = session.provider === "google" ? "Google" : session.provider === "apple" ? "Apple" : "E-posta";
+        if (chip) chip.classList.add("active");
+        if (chipLabel) chipLabel.textContent = `${providerName} • ${session.email}`;
+        if (logoutBtn) logoutBtn.style.display = "inline-flex";
+        if (loginBtn) loginBtn.style.display = "none";
+        if (startBtn) startBtn.textContent = "Kokpite Git";
+        if (accountTag) accountTag.textContent = `OTURUM AÇIK (${providerName.toUpperCase()}) • ${session.email}`;
+        if (sessionBanner) sessionBanner.textContent = `${session.email} hesabı aktif. Aşağıdan yeni gelir veya gider ekleyebilirsiniz.`;
+      } else {
+        if (chip) chip.classList.remove("active");
+        if (logoutBtn) logoutBtn.style.display = "none";
+        if (loginBtn) loginBtn.style.display = "inline-flex";
+        if (startBtn) startBtn.textContent = "Hemen Başla";
+        if (accountTag) accountTag.textContent = "KİŞİSEL KOKPİT • MİSAFİR MODU";
+        if (sessionBanner) sessionBanner.textContent = "Aşağıdaki mini kokpitten hemen bir gelir/gider ekleyerek günlük güvenli limitinizin nasıl hesaplandığını test edin.";
+      }
+      if (window.lucide) window.lucide.createIcons();
     }
 
-    function handleEmailPasswordSubmit(e) {
-      e.preventDefault();
-      const email = (document.getElementById("loginEmailInput")?.value || "").trim();
-      const pw = document.getElementById("loginPasswordInput")?.value || "";
-      if (!email || !pw) return;
-      completeAuth("email", email);
+    async function logoutSession() {
+      if (typeof window.handleFirebaseSignOut === "function") {
+        await window.handleFirebaseSignOut();
+      }
+      window.__flowsClearSession();
     }
 
     function toggleTheme() {
@@ -1523,6 +1708,7 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
+      renderSessionUI();
       renderDemo();
       if (window.lucide) window.lucide.createIcons();
     });
