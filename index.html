@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoFlows Web — Finansal Yönetim Paneli</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='20' y1='20' x2='180' y2='120' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='60%25' stop-color='%2334D399'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='40' y1='120' x2='160' y2='180' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23EF4444'/%3E%3Cstop offset='50%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%23DC2626'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' rx='44' fill='%23151B22'/%3E%3Cpath d='M45,155 C35,115 55,60 85,35 C110,15 155,20 155,20 C155,20 125,35 110,60 C90,95 90,120 75,155 C65,175 48,158 45,155 Z' fill='url(%23g)'/%3E%3Cpath d='M75,155 C82,140 100,95 140,95 L140,115 C115,115 105,130 90,155 L75,155 Z' fill='url(%23r)'/%3E%3C/svg%3E" />
+  <title>Flows Web — Finansal Yönetim Paneli</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='fTop' x1='45' y1='35' x2='160' y2='95' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='100%25' stop-color='%2322C55E'/%3E%3C/linearGradient%3E%3ClinearGradient id='fBot' x1='45' y1='95' x2='150' y2='165' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23EF4444'/%3E%3Cstop offset='100%25' stop-color='%23F97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' rx='44' fill='%2311161D'/%3E%3Cpath d='M55,165 C55,95 75,38 158,38 L158,64 C105,64 94,85 88,112 L148,112 L148,132 L83,132 C78,146 75,156 75,165 Z' fill='url(%23fTop)'/%3E%3Cpath d='M55,165 C62,135 76,104 148,104 L148,122 C96,122 86,142 78,165 Z' fill='url(%23fBot)'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -62,22 +62,22 @@
     <div class="flex items-center justify-center gap-3.5 mb-8 select-none z-10">
       <svg class="w-12 h-12 drop-shadow-[0_6px_18px_rgba(16,185,129,0.28)]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="greenGrad" x1="20" y1="20" x2="180" y2="120" gradientUnits="userSpaceOnUse">
+          <linearGradient id="authGreenGrad" x1="45" y1="35" x2="160" y2="95" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#10B981"/>
-            <stop offset="60%" stop-color="#34D399"/>
-            <stop offset="100%" stop-color="#059669"/>
+            <stop offset="65%" stop-color="#22C55E"/>
+            <stop offset="100%" stop-color="#16A34A"/>
           </linearGradient>
-          <linearGradient id="redGrad" x1="40" y1="120" x2="160" y2="180" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#EF4444"/>
-            <stop offset="50%" stop-color="#F59E0B"/>
-            <stop offset="100%" stop-color="#DC2626"/>
+          <linearGradient id="authWarmGrad" x1="45" y1="95" x2="150" y2="168" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F43F5E"/>
+            <stop offset="55%" stop-color="#EF4444"/>
+            <stop offset="100%" stop-color="#F97316"/>
           </linearGradient>
         </defs>
-        <path d="M45,155 C35,115 55,60 85,35 C110,15 155,20 155,20 C155,20 125,35 110,60 C90,95 90,120 75,155 C65,175 48,158 45,155 Z" fill="url(#greenGrad)"/>
-        <path d="M75,155 C82,140 100,95 140,95 L140,115 C115,115 105,130 90,155 L75,155 Z" fill="url(#redGrad)"/>
+        <path d="M54,166 C54,94 74,36 160,36 L160,64 C104,64 93,86 87,112 L150,112 L150,132 L82,132 C77,146 74,157 74,166 Z" fill="url(#authGreenGrad)"/>
+        <path d="M54,166 C61,134 76,102 150,102 L150,122 C96,122 85,142 77,166 Z" fill="url(#authWarmGrad)"/>
       </svg>
       <div class="flex items-center gap-2.5">
-        <span class="text-3xl font-extrabold text-white tracking-tight">GoFlows</span>
+        <span class="text-3xl font-extrabold text-white tracking-tight">Flows</span>
         <span class="bg-gf-green/15 text-gf-green text-xs font-bold px-2.5 py-0.5 rounded-md border border-gf-green/35 tracking-wider">WEB</span>
       </div>
     </div>
@@ -111,7 +111,7 @@
           <label class="block text-xs font-medium text-gf-secondary mb-1.5">E-posta Adresi</label>
           <div class="relative">
             <i data-lucide="mail" class="w-4 h-4 text-gf-secondary absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="auth-email" type="email" required placeholder="ornek@goflows.app" class="w-full bg-gf-bg border border-gf-divider focus:border-gf-green rounded-xl pl-10 pr-4 py-2.5 text-sm text-white outline-none transition" />
+            <input id="auth-email" type="email" required placeholder="ornek@flows.app" class="w-full bg-gf-bg border border-gf-divider focus:border-gf-green rounded-xl pl-10 pr-4 py-2.5 text-sm text-white outline-none transition" />
           </div>
         </div>
 
@@ -177,17 +177,17 @@
           <div class="flex items-center gap-2.5">
             <svg class="w-8 h-8" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="sideGreen" x1="20" y1="20" x2="180" y2="120" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#059669"/>
+                <linearGradient id="sideGreenGrad" x1="45" y1="35" x2="160" y2="95" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#22C55E"/>
                 </linearGradient>
-                <linearGradient id="sideRed" x1="40" y1="120" x2="160" y2="180" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#F59E0B"/>
+                <linearGradient id="sideWarmGrad" x1="45" y1="95" x2="150" y2="168" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#F97316"/>
                 </linearGradient>
               </defs>
-              <path d="M45,155 C35,115 55,60 85,35 C110,15 155,20 155,20 C155,20 125,35 110,60 C90,95 90,120 75,155 C65,175 48,158 45,155 Z" fill="url(#sideGreen)"/>
-              <path d="M75,155 C82,140 100,95 140,95 L140,115 C115,115 105,130 90,155 L75,155 Z" fill="url(#sideRed)"/>
+              <path d="M54,166 C54,94 74,36 160,36 L160,64 C104,64 93,86 87,112 L150,112 L150,132 L82,132 C77,146 74,157 74,166 Z" fill="url(#sideGreenGrad)"/>
+              <path d="M54,166 C61,134 76,102 150,102 L150,122 C96,122 85,142 77,166 Z" fill="url(#sideWarmGrad)"/>
             </svg>
-            <span class="text-lg font-extrabold tracking-tight text-white">GoFlows</span>
+            <span class="text-lg font-extrabold tracking-tight text-white">Flows</span>
           </div>
           <span id="sync-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gf-green/15 text-gf-green border border-gf-green/30">Bulut</span>
         </div>
@@ -240,10 +240,10 @@
       <div class="p-3 border-t border-gf-divider">
         <div class="bg-gf-card border border-gf-divider rounded-xl p-3 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-gf-green text-black font-extrabold text-xs flex items-center justify-center shrink-0">GF</div>
+            <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-gf-green text-black font-extrabold text-xs flex items-center justify-center shrink-0">FL</div>
             <div class="min-w-0">
               <div id="sidebar-username" class="text-xs font-bold text-white truncate">Kullanıcı</div>
-              <div id="sidebar-email" class="text-[10px] text-gf-secondary truncate">hesap@goflows.app</div>
+              <div id="sidebar-email" class="text-[10px] text-gf-secondary truncate">hesap@flows.app</div>
             </div>
           </div>
           <button onclick="handleLogout()" title="Çıkış Yap" class="p-1.5 rounded-lg text-gf-secondary hover:text-gf-red hover:bg-gf-surface transition">
@@ -720,7 +720,7 @@ service cloud.firestore {
     let appState = {
       transactions: [],
       preferences: {
-        displayName: 'Gökhan GoFlows',
+        displayName: 'Gökhan Flows',
         currency: '₺',
         hideBalances: false,
         savingsTarget: 20000,
@@ -738,7 +738,7 @@ service cloud.firestore {
 
     function getActiveConfig() {
       try {
-        const saved = localStorage.getItem('goflows_firebase_config');
+        const saved = localStorage.getItem('flows_firebase_config');
         if (saved) return JSON.parse(saved);
       } catch (e) {}
       return DEFAULT_FIREBASE_CONFIG;
@@ -905,9 +905,9 @@ service cloud.firestore {
       currentUser = {
         uid: 'demo-local-user',
         displayName: 'Demo Kullanıcı',
-        email: 'demo@goflows.app'
+        email: 'demo@flows.app'
       };
-      const localTx = localStorage.getItem('goflows_demo_tx');
+      const localTx = localStorage.getItem('flows_demo_tx');
       if (localTx) {
         appState.transactions = JSON.parse(localTx);
       } else {
@@ -990,7 +990,7 @@ service cloud.firestore {
       }, (err) => {
         console.warn('Firestore tx snapshot error:', err);
         updateSyncIndicator('offline');
-        const cached = localStorage.getItem(`goflows_cache_tx_${uid}`);
+        const cached = localStorage.getItem(`flows_cache_tx_${uid}`);
         if (cached) appState.transactions = JSON.parse(cached);
         renderAll();
       });
@@ -1011,7 +1011,7 @@ service cloud.firestore {
         const idx = appState.transactions.findIndex(t => t.id === tx.id);
         if (idx >= 0) appState.transactions[idx] = tx;
         else appState.transactions.unshift(tx);
-        localStorage.setItem('goflows_demo_tx', JSON.stringify(appState.transactions));
+        localStorage.setItem('flows_demo_tx', JSON.stringify(appState.transactions));
         renderAll();
         return;
       }
@@ -1023,7 +1023,7 @@ service cloud.firestore {
         const idx = appState.transactions.findIndex(t => t.id === tx.id);
         if (idx >= 0) appState.transactions[idx] = tx;
         else appState.transactions.unshift(tx);
-        localStorage.setItem(`goflows_cache_tx_${currentUser.uid}`, JSON.stringify(appState.transactions));
+        localStorage.setItem(`flows_cache_tx_${currentUser.uid}`, JSON.stringify(appState.transactions));
         updateSyncIndicator('offline');
         renderAll();
       }
@@ -1032,7 +1032,7 @@ service cloud.firestore {
     async function removeTransaction(id) {
       if (isDemoMode || !db || !currentUser) {
         appState.transactions = appState.transactions.filter(t => t.id !== id);
-        localStorage.setItem('goflows_demo_tx', JSON.stringify(appState.transactions));
+        localStorage.setItem('flows_demo_tx', JSON.stringify(appState.transactions));
         renderAll();
         return;
       }
@@ -1078,7 +1078,7 @@ service cloud.firestore {
         reports: 'Raporlar & Analiz',
         settings: 'Ayarlar'
       };
-      document.getElementById('page-heading').textContent = titles[tab] || 'GoFlows';
+      document.getElementById('page-heading').textContent = titles[tab] || 'Flows';
       ['overview', 'transactions', 'budget', 'reports', 'settings'].forEach(id => {
         document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
         const btn = document.getElementById(`nav-${id}`);
@@ -1533,12 +1533,11 @@ service cloud.firestore {
       appState.transactions.forEach(t => {
         rows.push([t.date, t.type === 'INCOME' ? 'Gelir' : 'Gider', t.title, t.category, t.paymentMethod || '', String(t.amount).replace('.', ',')]);
       });
-      const csv = '﻿' + rows.map(r => r.join(';')).join('
-');
+      const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'goflows_islemler.csv';
+      a.download = 'flows_islemler.csv';
       a.click();
     };
 
@@ -1546,7 +1545,7 @@ service cloud.firestore {
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'goflows_yedek.json';
+      a.download = 'flows_yedek.json';
       a.click();
     };
 
@@ -1562,7 +1561,7 @@ service cloud.firestore {
       try {
         const parsed = JSON.parse(document.getElementById('firebase-config-input').value);
         if (!parsed.apiKey || !parsed.projectId) throw new Error();
-        localStorage.setItem('goflows_firebase_config', JSON.stringify(parsed));
+        localStorage.setItem('flows_firebase_config', JSON.stringify(parsed));
         closeFirebaseConfigModal();
         showToast('Firebase yapılandırması kaydedildi, yenileniyor...');
         setTimeout(() => location.reload(), 700);
@@ -1572,7 +1571,7 @@ service cloud.firestore {
     };
 
     window.resetFirebaseConfig = () => {
-      localStorage.removeItem('goflows_firebase_config');
+      localStorage.removeItem('flows_firebase_config');
       document.getElementById('firebase-config-input').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       showToast('Varsayılan yapılandırmaya dönüldü');
     };
