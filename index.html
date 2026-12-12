@@ -233,6 +233,175 @@
       margin: 0 auto;
     }
 
+    /* Hero / Karşılama Alanı */
+    .flows-hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--panel-gradient);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-xl) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-md);
+    }
+
+    .flows-hero::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 520px;
+      height: 220px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--primary) 18%, transparent) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.02em;
+    }
+
+    .hero-badge-trust {
+      background-color: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+
+    .hero-badge-mobile {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .hero-badge-mobile:hover {
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+
+    .hero-title {
+      margin: 0;
+      max-width: 720px;
+      font-family: var(--font-headline);
+      font-size: clamp(1.65rem, 1.3rem + 1.5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-title span {
+      color: var(--primary);
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      max-width: 580px;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-cta-group .btn {
+      min-height: 44px;
+      padding: 0 var(--space-lg);
+      font-size: 0.9375rem;
+    }
+
+    .hero-mobile-note {
+      display: none;
+      width: 100%;
+      max-width: 640px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-high);
+      border: var(--hairline);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-mobile-note.visible {
+      display: block;
+    }
+
+    .hero-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      width: 100%;
+      margin-top: var(--space-md);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+      text-align: left;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-feature-card {
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-feature-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    .hero-feature-desc {
+      margin: 0;
+      font-size: 0.825rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
     /* Header: Flows Logo + Slogan + Ask AI */
     .flows-header {
       position: static !important;
@@ -792,8 +961,71 @@
 
     <!-- Ana İçerik -->
     <main class="main-area">
+      <!-- Karşılama / Hero Alanı (İlk Ziyarette Görünür) -->
+      <section id="flows-hero" class="flows-hero" aria-label="Flows Tanıtım">
+        <div class="hero-badges">
+          <span class="hero-badge hero-badge-trust">
+            <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+            Verileriniz cihazınızda korunur • Üyelik gerekmez
+          </span>
+          <button type="button" class="hero-badge hero-badge-mobile" onclick="toggleHeroMobileNote()">
+            <i data-lucide="smartphone" style="width:14px;height:14px;color:var(--positive);"></i>
+            Android Uygulaması Yakında
+          </button>
+        </div>
+
+        <h1 class="hero-title">
+          Gelir ve giderlerini saniyeler içinde takip et, <span>harcanabilir bütçeni</span> anında gör.
+        </h1>
+
+        <p class="hero-subtitle">
+          Karmaşık tablolarla uğraşmadan sabit ödemelerini, kategori limitlerini ve birikim hedeflerini tek kokpitte yönet. Kurulum veya kayıt gerekmez.
+        </p>
+
+        <div class="hero-cta-group">
+          <button type="button" class="btn btn-primary" onclick="handleHeroStart()">
+            <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
+            <span>Hemen Başla</span>
+          </button>
+          <button type="button" class="btn btn-outline" onclick="handleHeroDemo()">
+            <i data-lucide="sparkles" style="width:18px;height:18px;color:var(--primary);"></i>
+            <span>Örnek Veri ile Dene</span>
+          </button>
+        </div>
+
+        <div id="hero-mobile-note" class="hero-mobile-note">
+          Flows Android uygulaması Google Play için hazırlanıyor. Şimdilik tüm bütçe kokpitini, grafikleri ve CSV/JSON yedeklemeyi doğrudan buradan kullanabilirsin.
+        </div>
+
+        <div class="hero-features">
+          <div class="hero-feature-card">
+            <div class="hero-feature-title">
+              <i data-lucide="gauge" style="width:16px;height:16px;color:var(--primary);"></i>
+              <span>Harcanabilir Bütçe Kokpiti</span>
+            </div>
+            <p class="hero-feature-desc">Sabit giderler ve birikim payı düştükten sonra günlük güvenli harcama limitini otomatik hesaplar.</p>
+          </div>
+
+          <div class="hero-feature-card">
+            <div class="hero-feature-title">
+              <i data-lucide="bot" style="width:16px;height:16px;color:var(--tertiary);"></i>
+              <span>Flows Finans Asistanı</span>
+            </div>
+            <p class="hero-feature-desc">En yüksek giderini, limit aşımlarını ve tasarruf oranını tek tıkla analiz edip özetler.</p>
+          </div>
+
+          <div class="hero-feature-card">
+            <div class="hero-feature-title">
+              <i data-lucide="eye-off" style="width:16px;height:16px;color:var(--warning);"></i>
+              <span>Gizlilik ve Tam Kontrol</span>
+            </div>
+            <p class="hero-feature-desc">Tek tıkla bakiye maskeleme, çoklu para birimi (₺/$/€) ve tam CSV/JSON yedekleme desteği.</p>
+          </div>
+        </div>
+      </section>
+
       <!-- Üst Başlık: Flows Logosu, Slogan ve Yapay Zekaya Sor -->
-      <header class="flows-header">
+      <header id="flows-app-header" class="flows-header">
         <div class="header-top-row">
           <div class="brand-lockup">
             <div class="brand-title-row">
@@ -1423,6 +1655,26 @@
     let trendChartInstance = null;
     let categoryChartInstance = null;
 
+    function renderHeroVisibility() {
+      const hero = document.getElementById(`flows-hero`);
+      if (!hero) return;
+      hero.style.display = appState.transactions.length > 0 ? `none` : `flex`;
+    }
+
+    function toggleHeroMobileNote() {
+      const note = document.getElementById(`hero-mobile-note`);
+      if (note) note.classList.toggle(`visible`);
+    }
+
+    function handleHeroStart() {
+      openTxModal(`EXPENSE`);
+    }
+
+    function handleHeroDemo() {
+      loadSampleData();
+      document.getElementById(`flows-app-header`)?.scrollIntoView({ behavior: `smooth` });
+    }
+
     function getAllCategories() {
       return [...DEFAULT_CATEGORIES, ...(appState.customCategories || [])];
     }
@@ -1919,7 +2171,6 @@
     }
 
     function loadSampleData() {
-      const now = new Date();
       const y = selectedYear;
       const m = selectedMonth;
       const mkDate = (monthOffset, day, hour = 12) => new Date(y, m + monthOffset, day, hour, 30).getTime();
@@ -2396,6 +2647,7 @@
     function renderAll() {
       const mLabel = document.getElementById(`current-month-label`);
       if (mLabel) mLabel.textContent = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
+      renderHeroVisibility();
       renderSidebarProfile();
       renderOverview();
       renderTransactionsTab();
