@@ -1,5 +1,6 @@
 import { Trash2, X } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
+import { iconFor } from '../lib/icons'
 import { useApp } from '../AppContext'
 import { CURRENCIES } from '../lib/currency'
 import { fromDateInput, parseAmount, toDateInput } from '../lib/format'
@@ -146,36 +147,51 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
             <input id="title" className="input" maxLength={200} value={t.title} onChange={(e) => update({ title: e.target.value })} />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label" htmlFor="category">Kategori</label>
-              <select
-                id="category"
-                className="input"
-                value={t.categoryId}
-                onChange={(e) => update({ categoryId: e.target.value, subCategoryId: null })}
-              >
-                {!selectedCategory && <option value={t.categoryId}>Bilinmeyen kategori</option>}
-                {typeCategories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="sub">Alt kategori</label>
-              <select
-                id="sub"
-                className="input"
-                value={t.subCategoryId ?? ''}
-                onChange={(e) => update({ subCategoryId: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {selectedCategory?.subcategories.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
+          <div>
+            <span className="label">Kategori</span>
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              {!selectedCategory && (
+                <CategoryChip name="Bilinmeyen kategori" icon="category" color="#84918D" selected onClick={() => {}} />
+              )}
+              {typeCategories.map((c) => (
+                <CategoryChip
+                  key={c.id}
+                  name={c.name}
+                  icon={c.icon}
+                  color={c.color}
+                  selected={c.id === t.categoryId}
+                  onClick={() => update({ categoryId: c.id, subCategoryId: null })}
+                />
+              ))}
             </div>
           </div>
+
+          {selectedCategory && selectedCategory.subcategories.length > 0 && (
+            <div>
+              <span className="label">Alt kategori</span>
+              <div className="flex flex-wrap gap-2">
+                {selectedCategory.subcategories.map((sub) => {
+                  const Icon = iconFor(sub.icon)
+                  const active = sub.id === t.subCategoryId
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update({ subCategoryId: active ? null : sub.id })}
+                      className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                        active ? 'text-white' : 'border-gf-divider text-gf-secondary hover:text-white'
+                      }`}
+                      style={active ? { borderColor: selectedCategory.color, background: `${selectedCategory.color.slice(0, 7)}33` } : undefined}
+                    >
+                      <Icon size={14} style={{ color: selectedCategory.color }} />
+                      {sub.name}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -256,5 +272,25 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
         </div>
       </form>
     </div>
+  )
+}
+
+function CategoryChip(props: { name: string; icon: string; color: string; selected: boolean; onClick: () => void }) {
+  const Icon = iconFor(props.icon)
+  return (
+    <button
+      type="button"
+      aria-pressed={props.selected}
+      onClick={props.onClick}
+      className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition ${
+        props.selected ? 'bg-gf-card-active' : 'border-gf-divider hover:bg-gf-card'
+      }`}
+      style={props.selected ? { borderColor: props.color } : undefined}
+    >
+      <span className="w-9 h-9 rounded-full grid place-items-center" style={{ background: `${props.color.slice(0, 7)}26`, color: props.color }}>
+        <Icon size={18} />
+      </span>
+      <span className={`text-[11px] leading-tight font-semibold ${props.selected ? 'text-white' : 'text-gf-secondary'}`}>{props.name}</span>
+    </button>
   )
 }

@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
 import type { CategoryView } from '../lib/categories'
+import { iconFor } from '../lib/icons'
 import { type TxType, newId } from '../lib/model'
 import { saveCategory, saveSubCategory } from '../lib/repo'
 
@@ -94,6 +95,7 @@ function NewCategoryForm({ type, onCreate }: { type: TxType; onCreate: (name: st
 }
 
 function CategoryCard({ category, uid }: { category: CategoryView; uid: string }) {
+  const Icon = iconFor(category.icon)
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
 
@@ -114,19 +116,25 @@ function CategoryCard({ category, uid }: { category: CategoryView; uid: string }
   return (
     <section className="card p-4">
       <div className="flex items-center gap-2 mb-3">
-        <span className="w-3 h-3 rounded-full" style={{ background: category.color }} />
+        <span className="w-8 h-8 rounded-full grid place-items-center" style={{ background: `${category.color.slice(0, 7)}26`, color: category.color }}>
+          <Icon size={16} />
+        </span>
         <h3 className="font-bold flex-1">{category.name}</h3>
         {category.isCustom && <span className="text-[10px] font-semibold text-gf-blue bg-gf-blue/10 px-2 py-0.5 rounded-md">Özel</span>}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {category.subcategories.map((s) => (
-          <span
-            key={s.id}
-            className={`text-xs px-2 py-1 rounded-lg border ${s.isCustom ? 'border-gf-blue/40 text-gf-blue' : 'border-gf-divider text-gf-secondary'}`}
-          >
-            {s.name}
-          </span>
-        ))}
+        {category.subcategories.map((s) => {
+          const SubIcon = iconFor(s.icon)
+          return (
+            <span
+              key={s.id}
+              className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full border ${s.isCustom ? 'border-gf-blue/40 text-gf-blue' : 'border-gf-divider text-gf-secondary'}`}
+            >
+              <SubIcon size={12} style={{ color: category.color }} />
+              {s.name}
+            </span>
+          )
+        })}
         {adding ? (
           <form onSubmit={addSub} className="flex gap-1.5">
             <input autoFocus className="input py-1 text-xs w-40" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Alt kategori adı" />

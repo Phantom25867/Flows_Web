@@ -91,7 +91,7 @@ export function Dashboard({ period, onEdit, onShowAll }: Props) {
             <button type="button" onClick={onShowAll} className="text-xs text-gf-blue hover:underline">Tümü</button>
           </div>
           {recent.length === 0 ? (
-            <p className="text-sm text-gf-secondary">Henüz işlem yok. Sağ üstteki “Yeni İşlem” ile ekleyebilirsiniz.</p>
+            <p className="text-sm text-gf-secondary">Henüz işlem yok. Sağ üstteki “Gelir” ya da “Gider” butonuyla ekleyebilirsiniz.</p>
           ) : (
             <ul className="divide-y divide-gf-divider -mx-2">
               {recent.map((t) => (

@@ -5,10 +5,11 @@ export interface CategoryView {
   id: string
   type: TxType
   name: string
+  icon: string // Material ikon adı (Android ile aynı)
   color: string // CSS rengi
   isCustom: boolean
   sortOrder: number
-  subcategories: { id: string; name: string; isCustom: boolean }[]
+  subcategories: { id: string; name: string; icon: string; isCustom: boolean }[]
 }
 
 /** Yerleşik ve kullanıcının eklediği kategorileri tek listede birleştirir. */
@@ -17,6 +18,7 @@ export function mergeCategories(custom: CustomCategory[], customSubs: CustomSubC
     id: c.id,
     type: c.type,
     name: c.name,
+    icon: c.icon,
     color: c.color,
     isCustom: false,
     sortOrder: c.sortOrder,
@@ -24,17 +26,17 @@ export function mergeCategories(custom: CustomCategory[], customSubs: CustomSubC
   }))
   for (const c of custom) {
     if (list.some((x) => x.id === c.id)) continue
-    list.push({ id: c.id, type: c.type, name: c.name, color: cssColor(c.colorHex), isCustom: true, sortOrder: c.sortOrder, subcategories: [] })
+    list.push({ id: c.id, type: c.type, name: c.name, icon: c.iconName, color: cssColor(c.colorHex), isCustom: true, sortOrder: c.sortOrder, subcategories: [] })
   }
   for (const s of [...customSubs].sort((a, b) => a.sortOrder - b.sortOrder)) {
     const parent = list.find((x) => x.id === s.parentCategoryId)
-    if (parent && !parent.subcategories.some((x) => x.id === s.id)) parent.subcategories.push({ id: s.id, name: s.name, isCustom: true })
+    if (parent && !parent.subcategories.some((x) => x.id === s.id)) parent.subcategories.push({ id: s.id, name: s.name, icon: s.iconName, isCustom: true })
   }
   return list.sort((a, b) => a.sortOrder - b.sortOrder)
 }
 
 const FALLBACK: CategoryView = {
-  id: 'unknown', type: 'EXPENSE', name: 'Bilinmeyen kategori', color: '#84918D', isCustom: true, sortOrder: 999, subcategories: [],
+  id: 'unknown', type: 'EXPENSE', name: 'Bilinmeyen kategori', icon: 'category', color: '#84918D', isCustom: true, sortOrder: 999, subcategories: [],
 }
 
 export function findCategory(list: CategoryView[], id: string): CategoryView {

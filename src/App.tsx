@@ -9,10 +9,12 @@ import {
   LayoutDashboard,
   ListOrdered,
   LogOut,
+  Minus,
   Plus,
   RefreshCw,
   Settings as SettingsIcon,
   Shapes,
+  UserRound,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { AppProvider, useApp, type DisplayTransaction } from './AppContext'
@@ -25,15 +27,17 @@ import type { Transaction } from './lib/model'
 import { periodLabel, periodOf, samePeriod, shift } from './lib/period'
 import { Categories } from './pages/Categories'
 import { Dashboard } from './pages/Dashboard'
+import { Profile } from './pages/Profile'
 import { Settings } from './pages/Settings'
 import { Transactions } from './pages/Transactions'
 
-type Page = 'dashboard' | 'transactions' | 'categories' | 'settings'
+type Page = 'dashboard' | 'transactions' | 'categories' | 'profile' | 'settings'
 
 const PAGES: { id: Page; label: string; icon: ReactNode }[] = [
   { id: 'dashboard', label: 'Genel Bakış', icon: <LayoutDashboard size={18} /> },
   { id: 'transactions', label: 'İşlemler', icon: <ListOrdered size={18} /> },
   { id: 'categories', label: 'Kategoriler', icon: <Shapes size={18} /> },
+  { id: 'profile', label: 'Profil', icon: <UserRound size={18} /> },
   { id: 'settings', label: 'Ayarlar', icon: <SettingsIcon size={18} /> },
 ]
 
@@ -103,7 +107,9 @@ function Shell() {
           ))}
         </nav>
         <div className="hidden md:block px-5 py-4 mt-auto text-xs text-gf-secondary space-y-3">
-          <div className="truncate" title={user.email ?? ''}>{user.displayName || user.email}</div>
+          <button type="button" onClick={() => setPage('profile')} className="block w-full text-left truncate hover:text-white" title={user.email ?? ''}>
+            {user.displayName || user.email}
+          </button>
           <button type="button" onClick={() => void signOut(auth)} className="flex items-center gap-1.5 hover:text-white">
             <LogOut size={14} /> Çıkış yap
           </button>
@@ -145,10 +151,17 @@ function Shell() {
           </button>
           <button
             type="button"
-            className="btn-primary flex items-center gap-1.5"
+            className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-green text-[#04140d] hover:brightness-110"
+            onClick={() => setEditing({ t: newTransaction('INCOME', settings.mainCurrency), isNew: true })}
+          >
+            <Plus size={16} /> Gelir
+          </button>
+          <button
+            type="button"
+            className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-red text-white hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('EXPENSE', settings.mainCurrency), isNew: true })}
           >
-            <Plus size={16} /> Yeni İşlem
+            <Minus size={16} /> Gider
           </button>
           <button type="button" onClick={() => void signOut(auth)} className="md:hidden btn-ghost p-2" aria-label="Çıkış yap">
             <LogOut size={16} />
@@ -163,6 +176,8 @@ function Shell() {
           <Transactions period={period} onEdit={edit} />
         ) : page === 'categories' ? (
           <Categories />
+        ) : page === 'profile' ? (
+          <Profile />
         ) : (
           <Settings />
         )}
