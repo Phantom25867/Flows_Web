@@ -132,15 +132,17 @@ Yalnızca **cihazlar arasında aynı olması gereken** ayarlar:
 | Alan | Tür | Varsayılan | Not |
 |---|---|---|---|
 | `mainCurrency` | string | `TRY` | toplamlar ve limitler bu para biriminde |
-| `country` | string | | ülke kodu, sayı biçimini belirler |
-| `language` | string | `""` | `""` sistem dili, `tr`, `en`, `de`, `fr`, `es` … |
+| `country` | string | | ülkenin dil etiketi (`tr-TR`, `de-DE` …); sayı biçimini belirler, web `Intl.NumberFormat` ile doğrudan kullanır |
+| `language` | string | `""` | şimdilik kullanılmıyor (kurallarda izinli, ileride eşitlenebilir) |
 | `budgetStartDay` | int | 1 | 1–28 |
 | `storyHorizonDays` | int | 7 | 3–30 |
 | `budgetAlertsEnabled` | bool | true | |
 | `paymentRemindersEnabled` | bool | true | |
 | `updatedAt`, `updatedBy` | | | |
 
-Cihaza özel kalan ve **eşitlenmeyen** ayarlar: tema, tek el modu, biyometrik kilit, bakiyeleri gizle, son yedek zamanı.
+Cihaza özel kalan ve **eşitlenmeyen** ayarlar: uygulama dili, tema, tek el modu, biyometrik kilit, bakiyeleri gizle, son yedek zamanı.
+
+Web ayarları kısmen (`merge`) yazabilir; Android eksik alanları kendi değeriyle doldurur.
 
 ## Ana para birimi değişimi
 
