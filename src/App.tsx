@@ -1,46 +1,26 @@
-import { signOut } from 'firebase/auth'
-import {
-  ChevronLeft,
-  ChevronRight,
-  CloudCheck,
-  CloudOff,
-  Eye,
-  EyeOff,
-  LayoutDashboard,
-  ListOrdered,
-  LogOut,
-  Minus,
-  Plus,
-  RefreshCw,
-  Settings as SettingsIcon,
-  Shapes,
-  UserRound,
-} from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Menu, Minus, Plus } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { AppProvider, useApp, type DisplayTransaction } from './AppContext'
 import { AuthScreen } from './components/AuthScreen'
-import { Avatar } from './components/Avatar'
 import { Logo } from './components/Logo'
+import { ALL_PAGES, Sidebar, type Page } from './components/Sidebar'
 import { TransactionDialog, newTransaction } from './components/TransactionDialog'
 import { useAuth } from './hooks/useAuth'
-import { auth } from './lib/firebase'
 import type { Transaction } from './lib/model'
 import { periodLabel, periodOf, samePeriod, shift } from './lib/period'
+import { Budget } from './pages/Budget'
 import { Categories } from './pages/Categories'
 import { Dashboard } from './pages/Dashboard'
 import { Profile } from './pages/Profile'
+import { Reports } from './pages/Reports'
+import { Savings } from './pages/Savings'
 import { Settings } from './pages/Settings'
 import { Transactions } from './pages/Transactions'
+import { Upcoming } from './pages/Upcoming'
 
-type Page = 'dashboard' | 'transactions' | 'categories' | 'profile' | 'settings'
-
-const PAGES: { id: Page; label: string; icon: ReactNode }[] = [
-  { id: 'dashboard', label: 'Genel Bakış', icon: <LayoutDashboard size={18} /> },
-  { id: 'transactions', label: 'İşlemler', icon: <ListOrdered size={18} /> },
-  { id: 'categories', label: 'Kategoriler', icon: <Shapes size={18} /> },
-  { id: 'profile', label: 'Profil', icon: <UserRound size={18} /> },
-  { id: 'settings', label: 'Ayarlar', icon: <SettingsIcon size={18} /> },
-]
+const COLLAPSE_KEY = 'flows_sidebar_collapsed'
+const PERIOD_PAGES: Page[] = ['dashboard', 'transactions', 'budget', 'reports']
+const isPage = (v: string): v is Page => ALL_PAGES.some((p) => p.id === v)
 
 export default function App() {
   const { user, ready } = useAuth()
@@ -63,22 +43,45 @@ function Splash() {
 }
 
 function Shell() {
-  const { settings, loaded, sync, error, hideBalances, setHideBalances, user, profile } = useApp()
-  const [page, setPage] = useState<Page>(() => (location.hash.slice(1) as Page) || 'dashboard')
+  const { settings, loaded, hideBalances, setHideBalances } = useApp()
+  const [page, setPage] = useState<Page>(() => {
+    const h = location.hash.slice(1)
+    return isPage(h) ? h : 'dashboard'
+  })
   const [period, setPeriod] = useState(() => periodOf(Date.now(), settings.budgetStartDay))
   const [editing, setEditing] = useState<{ t: Transaction; isNew: boolean } | null>(null)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1')
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
     history.replaceState(null, '', `#${page}`)
+    window.scrollTo(0, 0)
   }, [page])
+
+  // Tarayıcının geri/ileri tuşları ve elle yazılan #adres de sayfayı değiştirsin.
+  useEffect(() => {
+    const onHash = () => {
+      const h = location.hash.slice(1)
+      if (isPage(h)) setPage(h)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   // Başlangıç günü telefondan değişirse içinde bulunulan dönem yeniden hesaplanır.
   useEffect(() => {
     setPeriod(periodOf(Date.now(), settings.budgetStartDay))
   }, [settings.budgetStartDay])
 
+  const navigate = useCallback((p: Page) => {
+    setPage(p)
+    setMobileOpen(false)
+  }, [])
+  const closeMobile = useCallback(() => setMobileOpen(false), [])
+
   const current = periodOf(Date.now(), settings.budgetStartDay)
   const isCurrent = samePeriod(period, current)
+  const meta = ALL_PAGES.find((p) => p.id === page)!
   const edit = (t: DisplayTransaction) => {
     const { mainAmount: _ignored, ...plain } = t
     void _ignored
@@ -86,44 +89,31 @@ function Shell() {
   }
 
   return (
-    <div className="min-h-screen md:flex">
-      <aside className="md:w-60 md:min-h-screen md:border-r border-gf-divider bg-gf-surface md:bg-transparent">
-        <div className="flex items-center gap-2.5 px-5 py-4">
-          <Logo />
-          <span className="text-xl font-black tracking-tight">Flows</span>
-          <span className="text-[10px] font-extrabold text-gf-green border border-gf-green/35 bg-gf-green/15 px-1.5 py-0.5 rounded-md">WEB</span>
-        </div>
-        <nav className="flex md:flex-col gap-1 px-3 pb-3 overflow-x-auto">
-          {PAGES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPage(p.id)}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${
-                page === p.id ? 'bg-gf-card-active text-white' : 'text-gf-secondary hover:text-white hover:bg-gf-card'
-              }`}
-            >
-              {p.icon} {p.label}
-            </button>
-          ))}
-        </nav>
-        <div className="hidden md:block px-5 py-4 mt-auto text-xs text-gf-secondary space-y-3">
-          <button type="button" onClick={() => setPage('profile')} className="flex items-center gap-2 w-full text-left hover:text-white" title={user.email ?? ''}>
-            <Avatar size={28} />
-            <span className="truncate">{profile.displayName || user.displayName || user.email}</span>
-          </button>
-          <button type="button" onClick={() => void signOut(auth)} className="flex items-center gap-1.5 hover:text-white">
-            <LogOut size={14} /> Çıkış yap
-          </button>
-        </div>
-      </aside>
+    <div className="min-h-dvh md:flex">
+      <Sidebar
+        page={page}
+        onNavigate={navigate}
+        collapsed={collapsed}
+        onToggleCollapsed={() => {
+          localStorage.setItem(COLLAPSE_KEY, collapsed ? '0' : '1')
+          setCollapsed(!collapsed)
+        }}
+        mobileOpen={mobileOpen}
+        onCloseMobile={closeMobile}
+      />
 
-      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5">
-        <header className="flex flex-wrap items-center gap-3 mb-6">
-          <h2 className="text-lg font-bold mr-auto">{PAGES.find((p) => p.id === page)?.label}</h2>
+      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pb-8">
+        <header className="flex flex-wrap items-center gap-2 sm:gap-3 py-4 mb-2">
+          <button type="button" className="md:hidden btn-ghost p-2" onClick={() => setMobileOpen(true)} aria-label="Menüyü aç">
+            <Menu size={18} />
+          </button>
+          <div className="mr-auto min-w-0">
+            <h1 className="text-lg font-bold leading-tight">{meta.label}</h1>
+            <p className="hidden sm:block text-xs text-gf-secondary">{meta.description}</p>
+          </div>
 
-          {(page === 'dashboard' || page === 'transactions') && (
-            <div className="flex items-center gap-1 card px-1.5 py-1">
+          {PERIOD_PAGES.includes(page) && (
+            <div className="flex items-center gap-1 card px-1.5 py-1 order-last sm:order-none w-full sm:w-auto justify-between">
               <button type="button" aria-label="Önceki dönem" className="p-1.5 text-gf-secondary hover:text-white" onClick={() => setPeriod((p) => shift(p, -1))}>
                 <ChevronLeft size={16} />
               </button>
@@ -142,40 +132,45 @@ function Shell() {
             </div>
           )}
 
-          <SyncBadge state={sync} error={error} />
           <button
             type="button"
             className="btn-ghost p-2"
             aria-label={hideBalances ? 'Bakiyeleri göster' : 'Bakiyeleri gizle'}
+            title={hideBalances ? 'Bakiyeleri göster' : 'Bakiyeleri gizle'}
             onClick={() => setHideBalances(!hideBalances)}
           >
             {hideBalances ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-green text-[#04140d] hover:brightness-110"
+            className="flex items-center gap-1.5 rounded-xl px-3 sm:px-4 py-2 text-sm font-bold bg-gf-green text-[#04140d] hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('INCOME', settings.mainCurrency), isNew: true })}
           >
             <Plus size={16} /> Gelir
           </button>
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-red text-white hover:brightness-110"
+            className="flex items-center gap-1.5 rounded-xl px-3 sm:px-4 py-2 text-sm font-bold bg-gf-red text-white hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('EXPENSE', settings.mainCurrency), isNew: true })}
           >
             <Minus size={16} /> Gider
-          </button>
-          <button type="button" onClick={() => void signOut(auth)} className="md:hidden btn-ghost p-2" aria-label="Çıkış yap">
-            <LogOut size={16} />
           </button>
         </header>
 
         {!loaded ? (
           <div className="text-sm text-gf-secondary">Veriler yükleniyor…</div>
         ) : page === 'dashboard' ? (
-          <Dashboard period={period} onEdit={edit} onShowAll={() => setPage('transactions')} />
+          <Dashboard period={period} onEdit={edit} onShowAll={() => navigate('transactions')} />
         ) : page === 'transactions' ? (
           <Transactions period={period} onEdit={edit} />
+        ) : page === 'budget' ? (
+          <Budget period={period} />
+        ) : page === 'savings' ? (
+          <Savings />
+        ) : page === 'upcoming' ? (
+          <Upcoming onEdit={edit} onNew={(t) => setEditing({ t, isNew: true })} />
+        ) : page === 'reports' ? (
+          <Reports period={period} onEdit={edit} />
         ) : page === 'categories' ? (
           <Categories />
         ) : page === 'profile' ? (
@@ -187,20 +182,5 @@ function Shell() {
 
       {editing && <TransactionDialog initial={editing.t} isNew={editing.isNew} onClose={() => setEditing(null)} />}
     </div>
-  )
-}
-
-function SyncBadge({ state, error }: { state: ReturnType<typeof useApp>['sync']; error: string | null }) {
-  const map = {
-    connecting: { icon: <RefreshCw size={14} className="animate-spin" />, text: 'Bağlanıyor', cls: 'text-gf-secondary' },
-    synced: { icon: <CloudCheck size={14} />, text: 'Eşitlendi', cls: 'text-gf-green' },
-    pending: { icon: <RefreshCw size={14} className="animate-spin" />, text: 'Gönderiliyor', cls: 'text-gf-blue' },
-    offline: { icon: <CloudOff size={14} />, text: 'Çevrimdışı', cls: 'text-gf-orange' },
-    error: { icon: <CloudOff size={14} />, text: 'Eşitleme hatası', cls: 'text-gf-red' },
-  }[state]
-  return (
-    <span className={`flex items-center gap-1.5 text-xs font-semibold ${map.cls}`} title={error ?? undefined}>
-      {map.icon} {map.text}
-    </span>
   )
 }

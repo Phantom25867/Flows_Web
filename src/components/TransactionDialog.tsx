@@ -14,7 +14,16 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
 }
 
 const PERIOD_LABELS: Record<RecurringPeriod, string> = { DAILY: 'Her gün', WEEKLY: 'Her hafta', MONTHLY: 'Her ay' }
-const WEEKDAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
+// Android Calendar.DAY_OF_WEEK: 1 = Pazar, 2 = Pazartesi … 7 = Cumartesi. Liste Pazartesi'den başlar.
+const WEEKDAYS: { value: number; label: string }[] = [
+  { value: 2, label: 'Pazartesi' },
+  { value: 3, label: 'Salı' },
+  { value: 4, label: 'Çarşamba' },
+  { value: 5, label: 'Perşembe' },
+  { value: 6, label: 'Cuma' },
+  { value: 7, label: 'Cumartesi' },
+  { value: 1, label: 'Pazar' },
+]
 
 export function newTransaction(type: TxType, currency: string): Transaction {
   const now = new Date()
@@ -33,8 +42,8 @@ export function newTransaction(type: TxType, currency: string): Transaction {
     isAiScanned: false,
     isRecurring: false,
     recurringPeriod: null,
-    // Android: 1 = Pazartesi … 7 = Pazar
-    recurringDayOfWeek: ((now.getDay() + 6) % 7) + 1,
+    // Android Calendar.DAY_OF_WEEK: 1 = Pazar … 7 = Cumartesi (JS getDay 0 = Pazar)
+    recurringDayOfWeek: now.getDay() + 1,
     recurringDayOfMonth: now.getDate(),
     recurringId: null,
   }
@@ -49,7 +58,7 @@ interface Props {
 export function TransactionDialog({ initial, isNew, onClose }: Props) {
   const { uid, categories } = useApp()
   const [t, setT] = useState<Transaction>(initial)
-  const [amountText, setAmountText] = useState(isNew ? '' : String(initial.amount).replace('.', ','))
+  const [amountText, setAmountText] = useState(initial.amount > 0 ? String(initial.amount).replace('.', ',') : '')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -238,8 +247,8 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
                 </select>
                 {t.recurringPeriod === 'WEEKLY' && (
                   <select className="input" value={t.recurringDayOfWeek} onChange={(e) => update({ recurringDayOfWeek: Number(e.target.value) })}>
-                    {WEEKDAYS.map((d, i) => (
-                      <option key={d} value={i + 1}>{d}</option>
+                    {WEEKDAYS.map((d) => (
+                      <option key={d.value} value={d.value}>{d.label}</option>
                     ))}
                   </select>
                 )}

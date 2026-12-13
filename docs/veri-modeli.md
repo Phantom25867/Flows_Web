@@ -69,7 +69,7 @@ Android `TransactionEntity` ile birebir aynı alanlar:
 | `isAiScanned` | bool | evet | fişten okunduysa `true` |
 | `isRecurring` | bool | evet | |
 | `recurringPeriod` | string \| null | evet | `DAILY`, `WEEKLY`, `MONTHLY`; tekrarlı değilse `null` |
-| `recurringDayOfWeek` | int | evet | 1–7 |
+| `recurringDayOfWeek` | int | evet | 1–7, Android `Calendar.DAY_OF_WEEK` (1 = Pazar, 2 = Pazartesi … 7 = Cumartesi) |
 | `recurringDayOfMonth` | int | evet | 1–31 |
 | `recurringId` | string \| null | evet | |
 | `updatedAt` | timestamp | evet | `serverTimestamp()` |
