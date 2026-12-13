@@ -7,15 +7,18 @@ import {
   type Contribution,
   type CustomCategory,
   type CustomSubCategory,
+  type Profile,
   type SharedSettings,
   type Transaction,
   EMPTY_BUDGET,
+  EMPTY_PROFILE,
   DEFAULT_SETTINGS,
   budgetFromDoc,
   categoryFromDoc,
   contributionFromDoc,
   isLegacyWebDoc,
   legacyToTransaction,
+  profileFromDoc,
   settingsFromDoc,
   subCategoryFromDoc,
   transactionFromDoc,
@@ -35,6 +38,7 @@ export function useUserData(uid: string) {
   const [budget, setBudget] = useState<Budget>(EMPTY_BUDGET)
   const [contributions, setContributions] = useState<Contribution[]>([])
   const [settings, setSettings] = useState<SharedSettings>(DEFAULT_SETTINGS)
+  const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
   const [loaded, setLoaded] = useState(false)
   const [sync, setSync] = useState<SyncState>('connecting')
   const [error, setError] = useState<string | null>(null)
@@ -95,6 +99,7 @@ export function useUserData(uid: string) {
           ),
         onError,
       ),
+      onSnapshot(doc(db, 'users', uid), (snap) => setProfile(profileFromDoc(snap.data())), onError),
       onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), (snap) => setSettings(settingsFromDoc(snap.data())), onError),
     ]
     return () => unsubs.forEach((u) => u())
@@ -111,7 +116,7 @@ export function useUserData(uid: string) {
     if (converted.length) void saveTransactions(uid, converted)
   }, [legacyCount, uid, categories, settings.mainCurrency])
 
-  return { transactions, categories, customCategories, customSubs, budget, contributions, settings, loaded, sync, error }
+  return { transactions, categories, customCategories, customSubs, budget, contributions, settings, profile, loaded, sync, error }
 }
 
 export type UserData = ReturnType<typeof useUserData>

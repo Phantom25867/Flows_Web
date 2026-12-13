@@ -3,6 +3,8 @@ import { mergeCategories, categoryIdByName } from './categories'
 import { convert } from './currency'
 import { parseAmount } from './format'
 import {
+  fullName,
+  splitName,
   budgetFromDoc,
   budgetToDoc,
   cssColor,
@@ -120,5 +122,17 @@ describe('dönem, para, biçim', () => {
       1,
     )
     expect(s).toMatchObject({ income: 1000, expense: 100, net: 900, count: 2, expenseByCategory: { exp_dining: 100 } })
+  })
+})
+
+describe('profil adı', () => {
+  it('ad ve soyaddan görünen ad', () => {
+    expect(fullName('  Gökhan ', ' Sanay')).toBe('Gökhan Sanay')
+    expect(fullName('Ali  Can', '')).toBe('Ali Can')
+  })
+  it('eski görünen adı ayırır', () => {
+    expect(splitName('Ali Can Yılmaz')).toEqual({ firstName: 'Ali Can', lastName: 'Yılmaz' })
+    expect(splitName('Ayşe')).toEqual({ firstName: 'Ayşe', lastName: '' })
+    expect(splitName('')).toEqual({ firstName: '', lastName: '' })
   })
 })

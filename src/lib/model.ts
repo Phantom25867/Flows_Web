@@ -284,6 +284,40 @@ export function contributionFromDoc(id: string, d: Raw): Contribution | null {
   return { id, amount, timestamp }
 }
 
+// ---------- Profil (users/{uid}) ----------
+
+export interface Profile {
+  firstName: string
+  lastName: string
+  displayName: string
+  /** Küçültülmüş profil fotoğrafı, "data:image/jpeg;base64,..." biçiminde; yoksa boş. */
+  photoData: string
+}
+
+export const EMPTY_PROFILE: Profile = { firstName: '', lastName: '', displayName: '', photoData: '' }
+
+export function profileFromDoc(d: Raw | undefined): Profile {
+  if (!d) return EMPTY_PROFILE
+  return {
+    firstName: str(d.firstName) ?? '',
+    lastName: str(d.lastName) ?? '',
+    displayName: str(d.displayName) ?? '',
+    photoData: str(d.photoData) ?? '',
+  }
+}
+
+/** Ad ve soyaddan görünen ad: boşlukları toparlar. */
+export function fullName(firstName: string, lastName: string): string {
+  return [firstName, lastName].map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean).join(' ')
+}
+
+/** Eski kayıtlarda yalnızca görünen ad vardır: son kelime soyad, kalanı ad sayılır. */
+export function splitName(displayName: string): { firstName: string; lastName: string } {
+  const parts = displayName.trim().split(/\s+/).filter(Boolean)
+  if (parts.length <= 1) return { firstName: parts[0] ?? '', lastName: '' }
+  return { firstName: parts.slice(0, -1).join(' '), lastName: parts[parts.length - 1]! }
+}
+
 export function settingsFromDoc(d: Raw | undefined): SharedSettings {
   if (!d) return DEFAULT_SETTINGS
   const cur = str(d.mainCurrency)

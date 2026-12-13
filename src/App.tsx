@@ -19,6 +19,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react'
 import { AppProvider, useApp, type DisplayTransaction } from './AppContext'
 import { AuthScreen } from './components/AuthScreen'
+import { Avatar } from './components/Avatar'
 import { Logo } from './components/Logo'
 import { TransactionDialog, newTransaction } from './components/TransactionDialog'
 import { useAuth } from './hooks/useAuth'
@@ -62,7 +63,7 @@ function Splash() {
 }
 
 function Shell() {
-  const { settings, loaded, sync, error, hideBalances, setHideBalances, user } = useApp()
+  const { settings, loaded, sync, error, hideBalances, setHideBalances, user, profile } = useApp()
   const [page, setPage] = useState<Page>(() => (location.hash.slice(1) as Page) || 'dashboard')
   const [period, setPeriod] = useState(() => periodOf(Date.now(), settings.budgetStartDay))
   const [editing, setEditing] = useState<{ t: Transaction; isNew: boolean } | null>(null)
@@ -107,8 +108,9 @@ function Shell() {
           ))}
         </nav>
         <div className="hidden md:block px-5 py-4 mt-auto text-xs text-gf-secondary space-y-3">
-          <button type="button" onClick={() => setPage('profile')} className="block w-full text-left truncate hover:text-white" title={user.email ?? ''}>
-            {user.displayName || user.email}
+          <button type="button" onClick={() => setPage('profile')} className="flex items-center gap-2 w-full text-left hover:text-white" title={user.email ?? ''}>
+            <Avatar size={28} />
+            <span className="truncate">{profile.displayName || user.displayName || user.email}</span>
           </button>
           <button type="button" onClick={() => void signOut(auth)} className="flex items-center gap-1.5 hover:text-white">
             <LogOut size={14} /> Çıkış yap

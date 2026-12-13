@@ -39,7 +39,10 @@ Android'deki `AuthUserManager` zaten yazıyor; aynen korunur.
 |---|---|---|
 | `uid` | string | belge kimliğiyle aynı olmalı |
 | `email` | string | |
-| `displayName` | string | |
+| `displayName` | string | ad + soyad (telefon bunu gösterir) |
+| `firstName` | string | en çok 100 karakter, web profil sayfasından |
+| `lastName` | string | en çok 100 karakter |
+| `photoData` | string | profil fotoğrafı: 256 px JPEG, `data:image/jpeg;base64,...`, en çok 200 000 karakter. Firebase Storage gerektirmez |
 | `createdAt` | timestamp | yalnızca ilk kayıtta |
 | `lastLoginAt` | timestamp | her girişte |
 | `cloudMigratedAt` | timestamp | Android yerel verisini buluta yükledikten sonra yazılır (aşağıya bakın) |

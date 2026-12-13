@@ -51,10 +51,21 @@ service cloud.firestore {
       allow read: if signedInAs(uid);
       allow delete: if false;
       allow create, update: if signedInAs(uid)
-        && data().keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'lastLoginAt', 'cloudMigratedAt'])
+        && data().keys().hasOnly([
+            'uid', 'email', 'displayName', 'firstName', 'lastName', 'photoData',
+            'createdAt', 'lastLoginAt', 'cloudMigratedAt'
+          ])
         && data().uid == uid
         && isShortString(data().get('email', ''), 320)
-        && isShortString(data().get('displayName', ''), 200);
+        && isShortString(data().get('displayName', ''), 200)
+        && isShortString(data().get('firstName', ''), 100)
+        && isShortString(data().get('lastName', ''), 100)
+        && validPhoto(data().get('photoData', ''));
+
+      // Profil fotoğrafı: tarayıcıda 256 px'e küçültülmüş JPEG, en çok ~200 KB metin.
+      function validPhoto(v) {
+        return v == '' || (isShortString(v, 200000) && v.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'));
+      }
 
       // ---------- İşlemler ----------
 

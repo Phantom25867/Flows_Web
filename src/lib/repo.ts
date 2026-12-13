@@ -1,5 +1,5 @@
 // Firestore yazımları. Her yazım updatedAt (sunucu zamanı) ve updatedBy: 'web' taşır.
-import { collection, deleteDoc, doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
 import {
   type Budget,
@@ -91,4 +91,20 @@ export function touchProfile(uid: string, email: string, displayName: string, is
   if (displayName.trim()) data.displayName = displayName.trim()
   if (isNew) data.createdAt = serverTimestamp()
   return fireAndLog(setDoc(doc(db, 'users', uid), data, { merge: true }), 'Profil')
+}
+
+/** Ad ve soyadı kaydeder; görünen ad (displayName) ikisinden oluşur, telefon da onu gösterir. */
+export function saveProfileName(uid: string, firstName: string, lastName: string, displayName: string) {
+  return fireAndLog(
+    setDoc(doc(db, 'users', uid), { uid, firstName, lastName, displayName }, { merge: true }),
+    'Profil adı',
+  )
+}
+
+/** Profil fotoğrafını kaydeder; null verilirse siler. */
+export function saveProfilePhoto(uid: string, photoData: string | null) {
+  return fireAndLog(
+    setDoc(doc(db, 'users', uid), { uid, photoData: photoData ?? deleteField() }, { merge: true }),
+    'Profil fotoğrafı',
+  )
 }

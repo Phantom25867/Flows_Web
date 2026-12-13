@@ -6,7 +6,7 @@ import {
   assertSucceeds,
   assertFails,
 } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, deleteDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, getDoc, deleteDoc, serverTimestamp, writeBatch, deleteField } from 'firebase/firestore';
 
 let env;
 
@@ -139,6 +139,17 @@ test('profil: android biçimi kabul, yetki alanı reddedilir', async () => {
   await assertFails(setDoc(ref, { role: 'admin' }, { merge: true }));
   await assertFails(setDoc(doc(alice(), 'users', 'alice2'), { uid: 'alice2' }));
   await assertFails(deleteDoc(ref));
+});
+
+test('profil: ad, soyad ve fotoğraf', async () => {
+  const ref = doc(alice(), 'users', 'alice');
+  const photo = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
+  await assertSucceeds(setDoc(ref, { uid: 'alice', firstName: 'Ali', lastName: 'Veli', displayName: 'Ali Veli' }, { merge: true }));
+  await assertSucceeds(setDoc(ref, { uid: 'alice', photoData: photo }, { merge: true }));
+  await assertSucceeds(setDoc(ref, { uid: 'alice', photoData: deleteField() }, { merge: true }));
+  await assertFails(setDoc(ref, { uid: 'alice', photoData: 'https://example.com/a.jpg' }, { merge: true }));
+  await assertFails(setDoc(ref, { uid: 'alice', photoData: 'data:image/jpeg;base64,' + 'A'.repeat(200001) }, { merge: true }));
+  await assertFails(setDoc(ref, { uid: 'alice', firstName: 'x'.repeat(101) }, { merge: true }));
 });
 
 // ---------- Kategoriler ----------
