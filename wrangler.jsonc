@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers: siteyi statik dosya olarak yayınlar.
+  "name": "flowsbudget-site",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "."
+  }
+}
