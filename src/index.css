@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-gf-bg: #0E1216;
+  --color-gf-surface: #151B22;
+  --color-gf-card: #182028;
+  --color-gf-card-active: #253341;
+  --color-gf-green: #10B981;
+  --color-gf-red: #EF4444;
+  --color-gf-orange: #F59E0B;
+  --color-gf-blue: #38BDF8;
+  --color-gf-secondary: #94A3B8;
+  --color-gf-divider: #24303C;
+}
+
+html, body, #root { min-height: 100%; }
+body { background-color: var(--color-gf-bg); color: #fff; -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-gf-bg); }
+::-webkit-scrollbar-thumb { background: var(--color-gf-divider); border-radius: 9999px; }
+
+/* Bileşen sınıfları: Tailwind yardımcı sınıfları (w-auto, pl-9 …) bunları ezebilsin diye katmanda. */
+@layer components {
+  .input {
+    width: 100%;
+    background: var(--color-gf-bg);
+    border: 1px solid var(--color-gf-divider);
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.875rem;
+    color: #fff;
+    outline: none;
+  }
+  .input:focus { border-color: var(--color-gf-green); }
+  .label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--color-gf-secondary); margin-bottom: 0.35rem; }
+  .btn-primary {
+    background: var(--color-gf-green); color: #04140d; font-weight: 700; border-radius: 0.75rem;
+    padding: 0.6rem 1rem; font-size: 0.875rem; transition: filter .15s;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: .5; }
+  .btn-ghost {
+    border: 1px solid var(--color-gf-divider); border-radius: 0.75rem; padding: 0.55rem 0.9rem;
+    font-size: 0.875rem; color: #e2e8f0; transition: background .15s;
+  }
+  .btn-ghost:hover { background: var(--color-gf-card-active); }
+  .card { background: var(--color-gf-surface); border: 1px solid var(--color-gf-divider); border-radius: 1rem; }
+}

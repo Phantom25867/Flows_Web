@@ -1,9 +1,15 @@
 {
-  // Cloudflare Workers: siteyi statik dosya olarak yayınlar.
+  // Cloudflare Workers: Vite ile derlenen siteyi (dist) statik dosya olarak yayınlar.
   "name": "flowsbudget-site",
   "compatibility_date": "2026-12-08",
+  "build": {
+    // wrangler deploy / preview öncesinde siteyi derler.
+    "command": "npm ci && npm run build"
+  },
   "assets": {
-    "directory": "."
+    "directory": "./dist",
+    // Tek sayfalık uygulama: bilinmeyen yollar index.html'e düşer.
+    "not_found_handling": "single-page-application"
   },
   // PR önizlemeleri (npx wrangler preview) için gerekli; boş kalabilir.
   "previews": {}

@@ -1,0 +1,322 @@
+// Ortak veri modeli: Android'deki CloudModels.kt ile birebir aynı alanlar.
+// Ayrıntılar: docs/veri-modeli.md, kurallar: firestore.rules
+
+export type TxType = 'EXPENSE' | 'INCOME' | 'TRANSFER'
+export type PaymentMethod = 'CREDIT_CARD' | 'DEBIT_CARD' | 'CASH'
+export type RecurringPeriod = 'DAILY' | 'WEEKLY' | 'MONTHLY'
+
+export const SOURCE = 'web'
+
+export interface Transaction {
+  id: string
+  title: string
+  amount: number
+  currencyCode: string
+  type: TxType
+  categoryId: string
+  subCategoryId: string | null
+  accountId: string
+  timestamp: number
+  note: string
+  paymentMethod: PaymentMethod
+  isAiScanned: boolean
+  isRecurring: boolean
+  recurringPeriod: RecurringPeriod | null
+  recurringDayOfWeek: number
+  recurringDayOfMonth: number
+  recurringId: string | null
+}
+
+export interface CustomCategory {
+  id: string
+  type: TxType
+  name: string
+  iconName: string
+  colorHex: string
+  sortOrder: number
+}
+
+export interface CustomSubCategory {
+  id: string
+  parentCategoryId: string
+  name: string
+  iconName: string
+  sortOrder: number
+}
+
+export interface Budget {
+  categoryLimits: Record<string, number>
+  savingsTarget: number
+  savingsCurrent: number
+}
+
+export interface Contribution {
+  id: string
+  amount: number
+  timestamp: number
+}
+
+export interface SharedSettings {
+  mainCurrency: string
+  country: string
+  budgetStartDay: number
+  storyHorizonDays: number
+  budgetAlertsEnabled: boolean
+  paymentRemindersEnabled: boolean
+}
+
+export const DEFAULT_SETTINGS: SharedSettings = {
+  mainCurrency: 'TRY',
+  country: 'tr-TR',
+  budgetStartDay: 1,
+  storyHorizonDays: 7,
+  budgetAlertsEnabled: true,
+  paymentRemindersEnabled: true,
+}
+
+export const EMPTY_BUDGET: Budget = { categoryLimits: {}, savingsTarget: 0, savingsCurrent: 0 }
+
+const TX_TYPES: TxType[] = ['EXPENSE', 'INCOME', 'TRANSFER']
+const PAYMENT_METHODS: PaymentMethod[] = ['CREDIT_CARD', 'DEBIT_CARD', 'CASH']
+const PERIODS: RecurringPeriod[] = ['DAILY', 'WEEKLY', 'MONTHLY']
+const CURRENCY = /^[A-Z]{3}$/
+const COLOR = /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/
+
+type Raw = Record<string, unknown>
+
+const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
+const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
+const bool = (v: unknown): boolean | undefined => (typeof v === 'boolean' ? v : undefined)
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+const money = (v: number) => (Number.isFinite(v) ? clamp(v, 0, 999_999_999_999) : 0)
+/** Kurallar tamsayı bekleyen alanlar için: ondalık değer gönderilmesin. */
+const int = (v: number) => Math.round(v)
+
+// ---------- İşlemler ----------
+
+/** Firestore'a yazılacak alanlar (updatedAt yazım sırasında eklenir). */
+export function transactionToDoc(t: Transaction): Raw {
+  return {
+    id: t.id,
+    title: t.title.slice(0, 200),
+    amount: money(t.amount),
+    currencyCode: CURRENCY.test(t.currencyCode) ? t.currencyCode : 'TRY',
+    type: t.type,
+    categoryId: t.categoryId,
+    subCategoryId: t.subCategoryId,
+    accountId: t.accountId || 'default',
+    timestamp: int(Math.max(0, t.timestamp)),
+    note: t.note.slice(0, 2000),
+    paymentMethod: PAYMENT_METHODS.includes(t.paymentMethod) ? t.paymentMethod : 'CREDIT_CARD',
+    isAiScanned: t.isAiScanned,
+    isRecurring: t.isRecurring,
+    recurringPeriod: t.isRecurring ? (t.recurringPeriod && PERIODS.includes(t.recurringPeriod) ? t.recurringPeriod : 'MONTHLY') : null,
+    recurringDayOfWeek: int(clamp(t.recurringDayOfWeek, 1, 7)),
+    recurringDayOfMonth: int(clamp(t.recurringDayOfMonth, 1, 31)),
+    recurringId: t.recurringId,
+    updatedBy: SOURCE,
+  }
+}
+
+/** Firestore belgesini okur; eksik ya da bozuksa null. */
+export function transactionFromDoc(id: string, d: Raw): Transaction | null {
+  const type = str(d.type) as TxType | undefined
+  if (!type || !TX_TYPES.includes(type)) return null
+  const amount = num(d.amount)
+  const categoryId = str(d.categoryId)
+  const timestamp = num(d.timestamp)
+  if (amount === undefined || !categoryId || timestamp === undefined) return null
+  const isRecurring = bool(d.isRecurring) ?? false
+  const period = str(d.recurringPeriod) as RecurringPeriod | undefined
+  const pm = str(d.paymentMethod) as PaymentMethod | undefined
+  return {
+    id,
+    title: str(d.title) ?? '',
+    amount,
+    currencyCode: (str(d.currencyCode) ?? 'TRY').toUpperCase(),
+    type,
+    categoryId,
+    subCategoryId: str(d.subCategoryId) ?? null,
+    accountId: str(d.accountId) || 'default',
+    timestamp,
+    note: str(d.note) ?? '',
+    paymentMethod: pm && PAYMENT_METHODS.includes(pm) ? pm : 'CREDIT_CARD',
+    isAiScanned: bool(d.isAiScanned) ?? false,
+    isRecurring,
+    recurringPeriod: isRecurring ? (period && PERIODS.includes(period) ? period : 'MONTHLY') : null,
+    recurringDayOfWeek: clamp(num(d.recurringDayOfWeek) ?? 1, 1, 7),
+    recurringDayOfMonth: clamp(num(d.recurringDayOfMonth) ?? 1, 1, 31),
+    recurringId: str(d.recurringId) ?? null,
+  }
+}
+
+/** Eski web sürümünün biçimi: { category: 'Beslenme', date: '2026-12-13', paymentMethod: 'Kredi Kartı' }. */
+export function isLegacyWebDoc(d: Raw): boolean {
+  return d.timestamp === undefined && typeof d.date === 'string'
+}
+
+const LEGACY_PAYMENT: Record<string, PaymentMethod> = {
+  'Kredi Kartı': 'CREDIT_CARD',
+  'Banka Kartı': 'DEBIT_CARD',
+  Nakit: 'CASH',
+}
+
+/**
+ * Eski web kaydını yeni modele çevirir. Kategori adı yerleşik bir kategoriyle eşleşmezse
+ * "Genel" (gider) ya da "Diğer Gelirler" (gelir) kullanılır ve eski ad nota eklenir.
+ */
+export function legacyToTransaction(
+  id: string,
+  d: Raw,
+  categoryIdByName: (name: string, type: TxType) => string | undefined,
+  mainCurrency: string,
+): Transaction | null {
+  const type: TxType = d.type === 'INCOME' ? 'INCOME' : 'EXPENSE'
+  const amount = typeof d.amount === 'number' ? d.amount : Number(d.amount)
+  if (!Number.isFinite(amount) || amount < 0) return null
+  const parsed = Date.parse(String(d.date))
+  if (Number.isNaN(parsed)) return null
+  const label = str(d.category) ?? ''
+  const matched = label ? categoryIdByName(label, type) : undefined
+  const fallback = type === 'INCOME' ? 'inc_other' : 'exp_general'
+  const note = [str(d.note), !matched && label ? `Kategori: ${label}` : undefined].filter(Boolean).join(' · ')
+  return {
+    id,
+    title: str(d.title) ?? '',
+    amount,
+    currencyCode: mainCurrency,
+    type,
+    categoryId: matched ?? fallback,
+    subCategoryId: null,
+    accountId: 'default',
+    // Gün içindeki saati bilinmediği için öğlen 12:00 alınır (saat dilimi kaymasın).
+    timestamp: parsed + 12 * 3_600_000,
+    note,
+    paymentMethod: LEGACY_PAYMENT[str(d.paymentMethod) ?? ''] ?? 'CREDIT_CARD',
+    isAiScanned: false,
+    isRecurring: false,
+    recurringPeriod: null,
+    recurringDayOfWeek: 1,
+    recurringDayOfMonth: 1,
+    recurringId: null,
+  }
+}
+
+// ---------- Kategoriler ----------
+
+export function categoryToDoc(c: CustomCategory): Raw {
+  return {
+    id: c.id,
+    type: c.type,
+    name: c.name.trim().slice(0, 60) || '?',
+    iconName: c.iconName.slice(0, 64) || 'category',
+    colorHex: COLOR.test(c.colorHex) ? c.colorHex : '#FF10B981',
+    sortOrder: int(c.sortOrder),
+    updatedBy: SOURCE,
+  }
+}
+
+export function categoryFromDoc(id: string, d: Raw): CustomCategory | null {
+  const type = str(d.type) as TxType | undefined
+  const name = str(d.name)
+  if (!type || !TX_TYPES.includes(type) || !name?.trim()) return null
+  return {
+    id,
+    type,
+    name,
+    iconName: str(d.iconName) ?? 'category',
+    colorHex: str(d.colorHex) ?? '#FF10B981',
+    sortOrder: num(d.sortOrder) ?? 999,
+  }
+}
+
+export function subCategoryToDoc(s: CustomSubCategory): Raw {
+  return {
+    id: s.id,
+    parentCategoryId: s.parentCategoryId,
+    name: s.name.trim().slice(0, 60) || '?',
+    iconName: s.iconName.slice(0, 64) || 'category',
+    sortOrder: int(s.sortOrder),
+    updatedBy: SOURCE,
+  }
+}
+
+export function subCategoryFromDoc(id: string, d: Raw): CustomSubCategory | null {
+  const parent = str(d.parentCategoryId)
+  const name = str(d.name)
+  if (!parent || !name?.trim()) return null
+  return { id, parentCategoryId: parent, name, iconName: str(d.iconName) ?? 'category', sortOrder: num(d.sortOrder) ?? 999 }
+}
+
+// ---------- Bütçe, birikim, ayarlar ----------
+
+export function budgetToDoc(b: Budget): Raw {
+  const limits: Record<string, number> = {}
+  for (const [k, v] of Object.entries(b.categoryLimits)) if (Number.isFinite(v) && v > 0) limits[k] = money(v)
+  return { categoryLimits: limits, savingsTarget: money(b.savingsTarget), savingsCurrent: money(b.savingsCurrent), updatedBy: SOURCE }
+}
+
+export function budgetFromDoc(d: Raw | undefined): Budget {
+  if (!d) return EMPTY_BUDGET
+  const limits: Record<string, number> = {}
+  const raw = d.categoryLimits
+  if (raw && typeof raw === 'object') {
+    for (const [k, v] of Object.entries(raw as Raw)) {
+      const n = num(v)
+      if (n !== undefined && n > 0) limits[k] = n
+    }
+  }
+  return {
+    categoryLimits: limits,
+    savingsTarget: Math.max(0, num(d.savingsTarget) ?? 0),
+    savingsCurrent: Math.max(0, num(d.savingsCurrent) ?? 0),
+  }
+}
+
+export function contributionToDoc(c: Contribution): Raw {
+  return { id: c.id, amount: money(c.amount), timestamp: int(Math.max(0, c.timestamp)), updatedBy: SOURCE }
+}
+
+export function contributionFromDoc(id: string, d: Raw): Contribution | null {
+  const amount = num(d.amount)
+  const timestamp = num(d.timestamp)
+  if (amount === undefined || amount < 0 || timestamp === undefined) return null
+  return { id, amount, timestamp }
+}
+
+export function settingsFromDoc(d: Raw | undefined): SharedSettings {
+  if (!d) return DEFAULT_SETTINGS
+  const cur = str(d.mainCurrency)
+  return {
+    mainCurrency: cur && CURRENCY.test(cur) ? cur : DEFAULT_SETTINGS.mainCurrency,
+    country: str(d.country) || DEFAULT_SETTINGS.country,
+    budgetStartDay: clamp(num(d.budgetStartDay) ?? 1, 1, 28),
+    storyHorizonDays: clamp(num(d.storyHorizonDays) ?? 7, 3, 30),
+    budgetAlertsEnabled: bool(d.budgetAlertsEnabled) ?? true,
+    paymentRemindersEnabled: bool(d.paymentRemindersEnabled) ?? true,
+  }
+}
+
+/** Ayarlar kısmen (merge) yazılır; yalnızca verilen alanlar gider. */
+export function settingsPatchToDoc(patch: Partial<SharedSettings>): Raw {
+  const out: Raw = { updatedBy: SOURCE }
+  if (patch.mainCurrency !== undefined && CURRENCY.test(patch.mainCurrency)) out.mainCurrency = patch.mainCurrency
+  if (patch.country !== undefined) out.country = patch.country.slice(0, 8)
+  if (patch.budgetStartDay !== undefined) out.budgetStartDay = int(clamp(patch.budgetStartDay, 1, 28))
+  if (patch.storyHorizonDays !== undefined) out.storyHorizonDays = int(clamp(patch.storyHorizonDays, 3, 30))
+  if (patch.budgetAlertsEnabled !== undefined) out.budgetAlertsEnabled = patch.budgetAlertsEnabled
+  if (patch.paymentRemindersEnabled !== undefined) out.paymentRemindersEnabled = patch.paymentRemindersEnabled
+  return out
+}
+
+/** Android'deki kimlik biçimleri: custom_expense_<uuid>, custom_sub_<uuid>. */
+export function newId(prefix = ''): string {
+  const uuid = crypto.randomUUID()
+  return prefix ? `${prefix}${uuid.replace(/-/g, '')}` : uuid
+}
+
+/** Android'deki renk biçimi #AARRGGBB; CSS #RRGGBBAA ister. */
+export function cssColor(hex: string): string {
+  if (/^#[0-9A-Fa-f]{8}$/.test(hex)) return `#${hex.slice(3)}${hex.slice(1, 3)}`
+  return hex
+}

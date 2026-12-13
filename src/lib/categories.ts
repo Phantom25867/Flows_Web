@@ -1,0 +1,53 @@
+import { BUILT_IN_CATEGORIES } from './builtInCategories'
+import { type CustomCategory, type CustomSubCategory, type TxType, cssColor } from './model'
+
+export interface CategoryView {
+  id: string
+  type: TxType
+  name: string
+  color: string // CSS rengi
+  isCustom: boolean
+  sortOrder: number
+  subcategories: { id: string; name: string; isCustom: boolean }[]
+}
+
+/** Yerleşik ve kullanıcının eklediği kategorileri tek listede birleştirir. */
+export function mergeCategories(custom: CustomCategory[], customSubs: CustomSubCategory[]): CategoryView[] {
+  const list: CategoryView[] = BUILT_IN_CATEGORIES.map((c) => ({
+    id: c.id,
+    type: c.type,
+    name: c.name,
+    color: c.color,
+    isCustom: false,
+    sortOrder: c.sortOrder,
+    subcategories: c.subcategories.map((s) => ({ ...s, isCustom: false })),
+  }))
+  for (const c of custom) {
+    if (list.some((x) => x.id === c.id)) continue
+    list.push({ id: c.id, type: c.type, name: c.name, color: cssColor(c.colorHex), isCustom: true, sortOrder: c.sortOrder, subcategories: [] })
+  }
+  for (const s of [...customSubs].sort((a, b) => a.sortOrder - b.sortOrder)) {
+    const parent = list.find((x) => x.id === s.parentCategoryId)
+    if (parent && !parent.subcategories.some((x) => x.id === s.id)) parent.subcategories.push({ id: s.id, name: s.name, isCustom: true })
+  }
+  return list.sort((a, b) => a.sortOrder - b.sortOrder)
+}
+
+const FALLBACK: CategoryView = {
+  id: 'unknown', type: 'EXPENSE', name: 'Bilinmeyen kategori', color: '#84918D', isCustom: true, sortOrder: 999, subcategories: [],
+}
+
+export function findCategory(list: CategoryView[], id: string): CategoryView {
+  return list.find((c) => c.id === id) ?? { ...FALLBACK, id }
+}
+
+export function subCategoryName(list: CategoryView[], categoryId: string, subId: string | null): string | null {
+  if (!subId) return null
+  return findCategory(list, categoryId).subcategories.find((s) => s.id === subId)?.name ?? null
+}
+
+/** Eski web kayıtlarındaki kategori adını kimliğe çevirir (büyük/küçük harf duyarsız). */
+export function categoryIdByName(list: CategoryView[], name: string, type: TxType): string | undefined {
+  const n = name.trim().toLocaleLowerCase('tr-TR')
+  return list.find((c) => c.type === type && c.name.toLocaleLowerCase('tr-TR') === n)?.id
+}
