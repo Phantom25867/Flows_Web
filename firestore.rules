@@ -1,0 +1,186 @@
+rules_version = '2';
+
+// Flows ortak veri modeli için güvenlik kuralları.
+// Ayrıntılı alan açıklamaları: docs/veri-modeli.md
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Yardımcılar ----------
+
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function isShortString(v, maxLen) {
+      return v is string && v.size() <= maxLen;
+    }
+
+    function isNonEmptyString(v, maxLen) {
+      return v is string && v.size() > 0 && v.size() <= maxLen;
+    }
+
+    function isNullableString(v, maxLen) {
+      return v == null || isShortString(v, maxLen);
+    }
+
+    function isMoney(v) {
+      return (v is int || v is float) && v >= 0 && v < 1000000000000;
+    }
+
+    function isMillis(v) {
+      return v is int && v >= 0;
+    }
+
+    // Her yazımda istemci serverTimestamp() ve kaynağını yazar.
+    function hasWriteMeta() {
+      return data().updatedAt == request.time
+        && data().updatedBy in ['android', 'web'];
+    }
+
+    function idMatches(docId) {
+      return data().id == docId;
+    }
+
+    // ---------- Profil ----------
+
+    match /users/{uid} {
+      allow read: if signedInAs(uid);
+      allow delete: if false;
+      allow create, update: if signedInAs(uid)
+        && data().keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'lastLoginAt', 'cloudMigratedAt'])
+        && data().uid == uid
+        && isShortString(data().get('email', ''), 320)
+        && isShortString(data().get('displayName', ''), 200);
+
+      // ---------- İşlemler ----------
+
+      match /transactions/{txId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid) && validTransaction(txId);
+      }
+
+      function validTransaction(txId) {
+        let d = data();
+        return d.keys().hasOnly([
+            'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
+            'accountId', 'timestamp', 'note', 'paymentMethod', 'isAiScanned', 'isRecurring',
+            'recurringPeriod', 'recurringDayOfWeek', 'recurringDayOfMonth', 'recurringId',
+            'updatedAt', 'updatedBy'
+          ])
+          && d.keys().hasAll([
+            'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
+            'accountId', 'timestamp', 'note', 'paymentMethod', 'isAiScanned', 'isRecurring',
+            'recurringPeriod', 'recurringDayOfWeek', 'recurringDayOfMonth', 'recurringId',
+            'updatedAt', 'updatedBy'
+          ])
+          && idMatches(txId)
+          && isShortString(d.title, 200)
+          && isMoney(d.amount)
+          && d.currencyCode is string && d.currencyCode.matches('^[A-Z]{3}$')
+          && d.type in ['EXPENSE', 'INCOME', 'TRANSFER']
+          && isNonEmptyString(d.categoryId, 128)
+          && isNullableString(d.subCategoryId, 128)
+          && isNonEmptyString(d.accountId, 128)
+          && isMillis(d.timestamp)
+          && isShortString(d.note, 2000)
+          && d.paymentMethod in ['CREDIT_CARD', 'DEBIT_CARD', 'CASH']
+          && d.isAiScanned is bool
+          && d.isRecurring is bool
+          && (d.recurringPeriod == null || d.recurringPeriod in ['DAILY', 'WEEKLY', 'MONTHLY'])
+          && d.recurringDayOfWeek is int && d.recurringDayOfWeek >= 1 && d.recurringDayOfWeek <= 7
+          && d.recurringDayOfMonth is int && d.recurringDayOfMonth >= 1 && d.recurringDayOfMonth <= 31
+          && isNullableString(d.recurringId, 128)
+          && hasWriteMeta();
+      }
+
+      // ---------- Özel kategoriler ----------
+
+      match /categories/{categoryId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid)
+          && data().keys().hasOnly(['id', 'type', 'name', 'iconName', 'colorHex', 'sortOrder', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['id', 'type', 'name', 'iconName', 'colorHex', 'sortOrder', 'updatedAt', 'updatedBy'])
+          && idMatches(categoryId)
+          && data().type in ['EXPENSE', 'INCOME', 'TRANSFER']
+          && isNonEmptyString(data().name, 60)
+          && isNonEmptyString(data().iconName, 64)
+          && data().colorHex is string && data().colorHex.matches('^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$')
+          && data().sortOrder is int
+          && hasWriteMeta();
+      }
+
+      match /subcategories/{subId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid)
+          && data().keys().hasOnly(['id', 'parentCategoryId', 'name', 'iconName', 'sortOrder', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['id', 'parentCategoryId', 'name', 'iconName', 'sortOrder', 'updatedAt', 'updatedBy'])
+          && idMatches(subId)
+          && isNonEmptyString(data().parentCategoryId, 128)
+          && isNonEmptyString(data().name, 60)
+          && isNonEmptyString(data().iconName, 64)
+          && data().sortOrder is int
+          && hasWriteMeta();
+      }
+
+      // ---------- Bütçe (limitler + birikim) ----------
+
+      match /budget/{docId} {
+        allow read: if signedInAs(uid);
+        allow delete: if false;
+        allow create, update: if signedInAs(uid)
+          && docId == 'current'
+          && data().keys().hasOnly(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
+          && data().categoryLimits is map
+          && data().categoryLimits.size() <= 100
+          && isMoney(data().savingsTarget)
+          && isMoney(data().savingsCurrent)
+          && hasWriteMeta();
+      }
+
+      match /savingsContributions/{contributionId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid)
+          && data().keys().hasOnly(['id', 'amount', 'timestamp', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['id', 'amount', 'timestamp', 'updatedAt', 'updatedBy'])
+          && idMatches(contributionId)
+          && isMoney(data().amount)
+          && isMillis(data().timestamp)
+          && hasWriteMeta();
+      }
+
+      // ---------- Ortak ayarlar ----------
+
+      match /settings/{docId} {
+        allow read: if signedInAs(uid);
+        allow delete: if false;
+        // Ayarlar merge ile kısmen yazılabilir; olmayan alanlar için varsayılan kullanılır.
+        allow create, update: if signedInAs(uid)
+          && docId == 'preferences'
+          && data().keys().hasOnly([
+              'mainCurrency', 'country', 'language', 'budgetStartDay', 'storyHorizonDays',
+              'budgetAlertsEnabled', 'paymentRemindersEnabled', 'updatedAt', 'updatedBy'
+            ])
+          && data().get('mainCurrency', 'TRY').matches('^[A-Z]{3}$')
+          && isShortString(data().get('country', ''), 8)
+          && isShortString(data().get('language', ''), 16)
+          && data().get('budgetStartDay', 1) is int
+          && data().get('budgetStartDay', 1) >= 1 && data().get('budgetStartDay', 1) <= 28
+          && data().get('storyHorizonDays', 7) is int
+          && data().get('storyHorizonDays', 7) >= 3 && data().get('storyHorizonDays', 7) <= 30
+          && data().get('budgetAlertsEnabled', true) is bool
+          && data().get('paymentRemindersEnabled', true) is bool
+          && hasWriteMeta();
+      }
+    }
+
+    // Tanımlanmamış her yol kapalı.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
