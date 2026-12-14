@@ -87,8 +87,9 @@ test('tanımlanmamış yollar kapalı', async () => {
 
 // ---------- İşlem doğrulama ----------
 
-test('web ve android kaynaklı işlem kabul edilir', async () => {
+test('web, android ve ios kaynaklı işlem kabul edilir', async () => {
   await assertSucceeds(setDoc(txRef(alice()), tx({ updatedBy: 'web' })));
+  await assertSucceeds(setDoc(txRef(alice()), tx({ updatedBy: 'ios' })));
   await assertSucceeds(setDoc(txRef(alice(), 'alice', 'tx2'), tx({
     id: 'tx2', type: 'INCOME', categoryId: 'inc_salary', amount: 48500, isRecurring: true,
     recurringPeriod: 'MONTHLY', recurringDayOfMonth: 15, recurringId: 'r1', subCategoryId: 'inc_salary_main',
@@ -107,7 +108,7 @@ test('hatalı işlemler reddedilir', async () => {
     tx({ recurringDayOfMonth: 32 }),
     tx({ timestamp: '2026-12-13' }),
     tx({ id: 'baska' }),
-    tx({ updatedBy: 'ios' }),
+    tx({ updatedBy: 'desktop' }),
     tx({ updatedAt: 123 }),
     tx({ receiptUri: 'content://x' }),
     tx({ title: 'x'.repeat(201) }),
@@ -138,6 +139,7 @@ test('profil: android biçimi kabul, yetki alanı reddedilir', async () => {
   await assertSucceeds(setDoc(ref, { cloudMigratedAt: serverTimestamp() }, { merge: true }));
   await assertFails(setDoc(ref, { role: 'admin' }, { merge: true }));
   await assertFails(setDoc(doc(alice(), 'users', 'alice2'), { uid: 'alice2' }));
+  // deletingAt yazılmadan profil silinemez.
   await assertFails(deleteDoc(ref));
 });
 
@@ -214,4 +216,96 @@ test('ana para birimi değişimi tek toplu yazımda geçer', async () => {
   });
   batch.set(doc(db, 'users/alice/savingsContributions/k1'), { id: 'k1', amount: 15, timestamp: 1, ...meta('web') });
   await assertSucceeds(batch.commit());
+});
+
+// ---------- Transferler ----------
+
+test('transfer: alan hesap ve tutar zorunlu', async () => {
+  const transfer = (o = {}) => tx({
+    type: 'TRANSFER', categoryId: 'transfer', accountId: 'default',
+    transferToAccountId: 'acc_usd', transferToAmount: 10.5, ...o,
+  });
+  await assertSucceeds(setDoc(txRef(alice()), transfer()));
+  await assertFails(setDoc(txRef(alice()), transfer({ transferToAccountId: '' })));
+  await assertFails(setDoc(txRef(alice()), transfer({ transferToAmount: -1 })));
+  const noTarget = transfer();
+  delete noTarget.transferToAccountId;
+  await assertFails(setDoc(txRef(alice()), noTarget));
+  // Gelir/giderde transfer alanları ya yoktur ya null'dır.
+  await assertSucceeds(setDoc(txRef(alice()), tx({ transferToAccountId: null, transferToAmount: null })));
+  await assertFails(setDoc(txRef(alice()), tx({ transferToAccountId: 'acc_usd', transferToAmount: 5 })));
+});
+
+// ---------- Hesaplar ----------
+
+function account(o = {}) {
+  return {
+    id: 'acc1', name: 'Banka', type: 'BANK', currencyCode: 'USD', openingBalance: -250.5,
+    colorHex: '#10B981', sortOrder: 1, isArchived: false, createdAt: 1765650000000, ...meta('ios'), ...o,
+  };
+}
+
+test('hesap: geçerli hesap yazılır, hatalılar reddedilir', async () => {
+  const ref = doc(alice(), 'users/alice/accounts/acc1');
+  await assertSucceeds(setDoc(ref, account()));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/accounts/default'), account({ id: 'default', name: '' })));
+  for (const bad of [
+    account({ type: 'WALLET' }),
+    account({ currencyCode: 'usd' }),
+    account({ openingBalance: '5' }),
+    account({ colorHex: 'green' }),
+    account({ isArchived: 'no' }),
+    account({ id: 'x' }),
+    account({ name: 'x'.repeat(61) }),
+  ]) {
+    await assertFails(setDoc(ref, bad));
+  }
+  await assertFails(setDoc(doc(alice(), 'users/alice/accounts/default'), account({ id: 'default', isArchived: true })));
+  await assertSucceeds(deleteDoc(ref));
+  await assertFails(deleteDoc(doc(alice(), 'users/alice/accounts/default')));
+});
+
+// ---------- Yatırımlar ----------
+
+test('yatırım varlığı ve alım/satım', async () => {
+  const db = alice();
+  const asset = {
+    id: 'a1', kind: 'GOLD', source: 'ALTINKAYNAK', symbol: 'tr_quarter', name: '', unit: 'PIECE',
+    currencyCode: 'TRY', sortOrder: 0, createdAt: 1765650000000, ...meta(),
+  };
+  await assertSucceeds(setDoc(doc(db, 'users/alice/assets/a1'), asset));
+  await assertFails(setDoc(doc(db, 'users/alice/assets/a1'), { ...asset, kind: 'BOND' }));
+  await assertFails(setDoc(doc(db, 'users/alice/assets/a1'), { ...asset, source: 'BINANCE' }));
+  const trade = {
+    id: 't1', assetId: 'a1', side: 'BUY', quantity: 2, unitPrice: 5400, timestamp: 1765650000000,
+    accountId: 'default', cashAmount: 10800, note: '', ...meta('web'),
+  };
+  await assertSucceeds(setDoc(doc(db, 'users/alice/assetTrades/t1'), trade));
+  await assertSucceeds(setDoc(doc(db, 'users/alice/assetTrades/t1'), { ...trade, accountId: null, cashAmount: null }));
+  await assertFails(setDoc(doc(db, 'users/alice/assetTrades/t1'), { ...trade, side: 'HOLD' }));
+  await assertFails(setDoc(doc(db, 'users/alice/assetTrades/t1'), { ...trade, quantity: 0 }));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/assetTrades/t1')));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/assets/a1')));
+});
+
+// ---------- Hesap silme ----------
+
+test('hesap silme: deletingAt sonrası her şey silinebilir', async () => {
+  const db = alice();
+  const profile = doc(db, 'users/alice');
+  await assertSucceeds(setDoc(profile, { uid: 'alice', email: 'a@example.com' }));
+  await assertSucceeds(setDoc(doc(db, 'users/alice/accounts/default'), account({ id: 'default' })));
+  await assertSucceeds(setDoc(doc(db, 'users/alice/budget/current'), {
+    categoryLimits: {}, savingsTarget: 0, savingsCurrent: 0, ...meta(),
+  }));
+  await assertSucceeds(setDoc(doc(db, 'users/alice/settings/preferences'), { mainCurrency: 'TRY', ...meta() }, { merge: true }));
+  await assertFails(deleteDoc(doc(db, 'users/alice/settings/preferences')));
+
+  await assertSucceeds(setDoc(profile, { deletingAt: serverTimestamp() }, { merge: true }));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/accounts/default')));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/budget/current')));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/settings/preferences')));
+  await assertSucceeds(deleteDoc(profile));
+  // Başkası silemez.
+  await assertFails(deleteDoc(doc(bob(), 'users/alice')));
 });

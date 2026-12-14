@@ -30,9 +30,16 @@ describe('işlem dönüşümü', () => {
   it('Android ile aynı alanları yazar', () => {
     expect(Object.keys(transactionToDoc(tx())).sort()).toEqual([
       'accountId', 'amount', 'categoryId', 'currencyCode', 'id', 'isAiScanned', 'isRecurring', 'note', 'paymentMethod',
-      'recurringDayOfMonth', 'recurringDayOfWeek', 'recurringId', 'recurringPeriod', 'subCategoryId', 'timestamp', 'title', 'type', 'updatedBy',
+      'recurringDayOfMonth', 'recurringDayOfWeek', 'recurringId', 'recurringPeriod', 'subCategoryId', 'timestamp', 'title', 'transferToAccountId', 'transferToAmount', 'type', 'updatedBy',
     ])
     expect(transactionToDoc(tx()).updatedBy).toBe('web')
+  })
+  it('transferin alan hesabı ve tutarı korunur', () => {
+    const t = tx({ type: 'TRANSFER', categoryId: 'transfer', transferToAccountId: 'acc_usd', transferToAmount: 12.5 })
+    const d = transactionToDoc(t)
+    expect(d.transferToAccountId).toBe('acc_usd')
+    expect(transactionFromDoc('t1', d)).toEqual(t)
+    expect(transactionToDoc(tx({ transferToAccountId: 'x', transferToAmount: 3 })).transferToAccountId).toBeNull()
   })
   it('gidiş-dönüşte aynı kalır', () => {
     const t = tx({ isRecurring: true, recurringPeriod: 'WEEKLY', recurringDayOfWeek: 3 })

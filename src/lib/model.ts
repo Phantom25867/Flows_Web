@@ -25,6 +25,9 @@ export interface Transaction {
   recurringDayOfWeek: number
   recurringDayOfMonth: number
   recurringId: string | null
+  /** Yalnızca transferde: paranın girdiği hesap ve o hesabın biriminde giren tutar. */
+  transferToAccountId?: string | null
+  transferToAmount?: number | null
 }
 
 export interface CustomCategory {
@@ -114,6 +117,9 @@ export function transactionToDoc(t: Transaction): Raw {
     recurringDayOfWeek: int(clamp(t.recurringDayOfWeek, 1, 7)),
     recurringDayOfMonth: int(clamp(t.recurringDayOfMonth, 1, 31)),
     recurringId: t.recurringId,
+    // Telefonda girilen transferler web'de düzenlense de alan hesap bilgisi kaybolmasın.
+    transferToAccountId: t.type === 'TRANSFER' ? (t.transferToAccountId ?? null) : null,
+    transferToAmount: t.type === 'TRANSFER' && t.transferToAmount != null ? money(t.transferToAmount) : null,
     updatedBy: SOURCE,
   }
 }
@@ -147,6 +153,9 @@ export function transactionFromDoc(id: string, d: Raw): Transaction | null {
     recurringDayOfWeek: clamp(num(d.recurringDayOfWeek) ?? 1, 1, 7),
     recurringDayOfMonth: clamp(num(d.recurringDayOfMonth) ?? 1, 1, 31),
     recurringId: str(d.recurringId) ?? null,
+    ...(type === 'TRANSFER'
+      ? { transferToAccountId: str(d.transferToAccountId) ?? null, transferToAmount: num(d.transferToAmount) ?? null }
+      : {}),
   }
 }
 

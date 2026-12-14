@@ -1,6 +1,6 @@
 # Flows ortak veri modeli (Firestore)
 
-Bu belge Flows Android uygulaması ile Flows Web'in **aynı veriyi anlık olarak paylaşması** için kullanılan Firestore yapısını tanımlar. Firestore iki istemci için de "asıl kaynak"tır:
+Bu belge Flows Android, Flows iOS ve Flows Web'in **aynı veriyi anlık olarak paylaşması** için kullanılan Firestore yapısını tanımlar. Firestore iki istemci için de "asıl kaynak"tır:
 
 - İki istemci de yazmayı doğrudan Firestore'a yapar.
 - İki istemci de `onSnapshot` / `addSnapshotListener` ile canlı dinler; bir cihazdaki değişiklik diğerinde saniyeler içinde görünür.
@@ -15,7 +15,7 @@ Firebase projesi: `flowsbudget` (iki istemci de aynı projeyi kullanır).
 - Belge kimlikleri istemcide üretilen UUID'lerdir (Android'deki mevcut `id` değerleri aynen kullanılır). Böylece aynı kayıt iki kez yüklenirse çoğalmaz, üzerine yazılır.
 - Tarih/saat alanları **epoch milisaniye (number)** olarak tutulur. Android'deki `Long` ile birebir aynıdır, web'de `new Date(ms)` ile kullanılır.
 - Tutarlar `number` (double) olarak tutulur.
-- Her yazımda `updatedAt` (sunucu zaman damgası, `serverTimestamp()`) ve `updatedBy` (`"android"` ya da `"web"`) yazılır.
+- Her yazımda `updatedAt` (sunucu zaman damgası, `serverTimestamp()`) ve `updatedBy` (`"android"`, `"ios"` ya da `"web"`) yazılır.
 - Çakışma politikası: **belge bazında son yazan kazanır.** Aynı işlem iki cihazda aynı anda düzenlenirse sonraki kayıt geçerli olur.
 - Silme gerçek silmedir (`deleteDoc`). Dinleyiciler `REMOVED` değişikliğini alıp yerel kopyadan siler.
 
@@ -29,6 +29,9 @@ users/{uid}/subcategories/{subId}        kullanıcının kendi eklediği alt kat
 users/{uid}/budget/current               kategori limitleri + birikim hedefi
 users/{uid}/savingsContributions/{id}    birikim katkıları
 users/{uid}/settings/preferences         cihazlar arasında ortak ayarlar
+users/{uid}/accounts/{accountId}         hesaplar (nakit, banka, kredi kartı, birikim)
+users/{uid}/assets/{assetId}             yatırım varlıkları (altın, gümüş, hisse, kripto)
+users/{uid}/assetTrades/{tradeId}        yatırım alım/satımları
 ```
 
 ### `users/{uid}` (profil)
@@ -46,6 +49,7 @@ Android'deki `AuthUserManager` zaten yazıyor; aynen korunur.
 | `createdAt` | timestamp | yalnızca ilk kayıtta |
 | `lastLoginAt` | timestamp | her girişte |
 | `cloudMigratedAt` | timestamp | Android yerel verisini buluta yükledikten sonra yazılır (aşağıya bakın) |
+| `deletingAt` | timestamp | hesap silme başladığında yazılır (aşağıya bakın) |
 
 `role` gibi yetki alanlarını istemci yazamaz.
 
@@ -73,7 +77,11 @@ Android `TransactionEntity` ile birebir aynı alanlar:
 | `recurringDayOfMonth` | int | evet | 1–31 |
 | `recurringId` | string \| null | evet | |
 | `updatedAt` | timestamp | evet | `serverTimestamp()` |
-| `updatedBy` | string | evet | `android` ya da `web` |
+| `transferToAccountId` | string \| null | hayır | yalnızca `TRANSFER`: paranın girdiği hesap; diğer türlerde yok ya da `null` |
+| `transferToAmount` | number \| null | hayır | yalnızca `TRANSFER`: alan hesabın biriminde giren tutar, ≥ 0 |
+| `updatedBy` | string | evet | `android`, `ios` ya da `web` |
+
+Transferler hiçbir zaman gelir ya da gider sayılmaz: toplamlar, bütçe ve raporlar yalnızca `INCOME`/`EXPENSE` ile filtreler.
 
 `receiptUri` buluta **yazılmaz**: telefondaki yerel dosya yolunu gösterir ve başka cihazda anlamsızdır. Fiş görselinin eşitlenmesi gerekirse ileride Firebase Storage ile ayrıca eklenir.
 
@@ -147,6 +155,70 @@ Cihaza özel kalan ve **eşitlenmeyen** ayarlar: uygulama dili, tema, tek el mod
 
 Web ayarları kısmen (`merge`) yazabilir; Android eksik alanları kendi değeriyle doldurur.
 
+### `accounts/{accountId}`
+
+Android `AccountEntity`, iOS `Account` ile aynı alanlar. `default` kimlikli hesap her kullanıcıda vardır, silinemez ve arşivlenemez; adı boşsa arayüz dilindeki "Ana hesap" gösterilir.
+
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string | belge kimliğiyle aynı |
+| `name` | string | 0–60 karakter |
+| `type` | string | `CASH`, `BANK`, `CREDIT_CARD`, `SAVINGS` |
+| `currencyCode` | string | hesabın kendi birimi |
+| `openingBalance` | number | açılış bakiyesi, eksi olabilir (kredi kartı borcu) |
+| `colorHex` | string | `#RRGGBB` ya da `#AARRGGBB` |
+| `sortOrder` | int | |
+| `isArchived` | bool | kaydı olan hesap silinmez, arşivlenir |
+| `createdAt` | number | epoch ms |
+| `updatedAt`, `updatedBy` | | |
+
+### `assets/{assetId}` ve `assetTrades/{tradeId}`
+
+`assets`:
+
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string | belge kimliğiyle aynı |
+| `kind` | string | `GOLD`, `SILVER`, `STOCK`, `CRYPTO` |
+| `source` | string | `ALTINKAYNAK`, `GOLD_API`, `YAHOO`, `COINGECKO` |
+| `symbol` | string | altında katalog kimliği (`tr_quarter`), hissede Yahoo sembolü, kriptoda CoinGecko kimliği |
+| `name` | string | altında boş olabilir (ad çeviriden gelir) |
+| `unit` | string | `GRAM`, `OUNCE`, `PIECE`, `SHARE`, `COIN` |
+| `currencyCode` | string | maliyetin ve fiyatların birimi |
+| `sortOrder` | int | |
+| `createdAt` | number | epoch ms |
+| `updatedAt`, `updatedBy` | | |
+
+Aynı `source` + `symbol` + `currencyCode` için tek varlık olmalıdır. İki cihaz aynı varlığı farklı kimlikle eklerse telefon ikincisini yerelde atlar.
+
+`assetTrades`:
+
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string | belge kimliğiyle aynı |
+| `assetId` | string | |
+| `side` | string | `BUY`, `SELL` |
+| `quantity` | number | > 0 |
+| `unitPrice` | number | varlığın biriminde |
+| `timestamp` | number | epoch ms |
+| `accountId` | string \| null | ödemenin çıktığı/girdiği hesap |
+| `cashAmount` | number \| null | hesabın biriminde tutar |
+| `note` | string | en çok 2000 karakter |
+| `updatedAt`, `updatedBy` | | |
+
+Alım/satımlar gelir ya da gider sayılmaz.
+
+## Hesap silme
+
+Uygulama mağazaları uygulama içinden hesap silmeyi zorunlu tutar. Her istemci aynı sırayı izler:
+
+1. Kullanıcı yeniden kimlik doğrular (Firebase son girişin yakın zamanda olmasını ister).
+2. `users/{uid}` belgesine `deletingAt: serverTimestamp()` yazılır. Kurallar varsayılan hesabı, `budget/current` ve `settings/preferences` belgelerini ancak bundan sonra sildirir.
+3. Bütün alt koleksiyonlar (`transactions`, `categories`, `subcategories`, `budget`, `savingsContributions`, `settings`, `accounts`, `assets`, `assetTrades`) 400'lük toplu silmelerle silinir.
+4. `users/{uid}` silinir, ardından Firebase Auth kullanıcısı silinir ve cihazdaki yerel veri temizlenir.
+
+Yarıda kesilirse aynı adımlar baştan çalıştırılabilir.
+
 ## Ana para birimi değişimi
 
 Ana para birimi değişince limitler, birikim hedefi/mevcut tutar ve katkılar yeni para birimine çevrilir. Yarım kalmasın diye bu değişiklik **tek bir toplu yazımla** (`writeBatch`) yapılır: `settings/preferences.mainCurrency` + `budget/current` + bütün `savingsContributions`. İşlemler de kalıcı olarak çevrilecekse onlar da aynı ya da ardışık toplu yazımlara girer (bir toplu yazım en fazla 500 işlem içerir).
@@ -170,4 +242,4 @@ npm install
 npm test          # Firestore emülatörünü açar, kural testlerini çalıştırır (Java gerekir)
 ```
 
-Yayına alma (yeni web sürümü hazır olduğunda): `npx firebase deploy --only firestore:rules`
+Yayına alma: `npx firebase deploy --only firestore:rules`. Kurallar eski istemcileri bozmaz (yalnızca yeni alan ve koleksiyonlara izin verir), bu yüzden telefon sürümlerinden önce yayına alınabilir.
