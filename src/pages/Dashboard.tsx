@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   CalendarClock,
   Check,
-  ChevronRight,
   PiggyBank,
   Plus,
   Smartphone,
@@ -17,6 +16,7 @@ import { useApp, type DisplayTransaction } from '../AppContext'
 import type { Page } from '../components/Sidebar'
 import { SpendingChart } from '../components/SpendingChart'
 import { TransactionRow } from '../components/TransactionRow'
+import { CardChevron, TapCard } from '../components/ui'
 import { budgetSnapshot, periodLengthDays, upcomingPayments } from '../lib/budget'
 import { findCategory } from '../lib/categories'
 import { iconFor } from '../lib/icons'
@@ -148,12 +148,15 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-5">
         {/* Ana değer: bu dönem ne kadar harcayabilirim? */}
-        <section className="card p-5 lg:col-span-2 flex flex-col relative overflow-hidden">
+        <TapCard label="Bütçe sayfasını aç" onOpen={() => onNavigate('budget')} className="p-5 lg:col-span-2 flex flex-col overflow-hidden">
           <div className="absolute -left-20 -top-24 w-64 h-64 rounded-full bg-gf-green/[0.07] blur-3xl pointer-events-none" aria-hidden="true" />
-          <p className="text-sm text-gf-secondary">
-            {greeting()}
-            {firstName ? `, ${firstName}` : ''}
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-gf-secondary">
+              {greeting()}
+              {firstName ? `, ${firstName}` : ''}
+            </p>
+            <CardChevron text="Bütçe" />
+          </div>
           <p className="text-xs font-semibold text-gf-secondary mt-3">{flow.isCurrent ? 'Bu dönem harcanabilir' : `${periodLabel(period, startDay)} kalan`}</p>
           <div className={`text-3xl md:text-4xl font-extrabold tracking-tight mt-1 break-words ${snap.safeToSpend < 0 ? 'text-gf-red' : ''}`}>
             {money(snap.safeToSpend)}
@@ -189,9 +192,9 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
             <MiniStat label="Gider" value={money(summary.expense)} icon={<ArrowDownRight size={14} />} tone="text-gf-red" />
             <MiniStat label="Net" value={money(summary.net)} tone={summary.net >= 0 ? 'text-gf-green' : 'text-gf-red'} />
           </div>
-        </section>
+        </TapCard>
 
-        <section className="card p-5 lg:col-span-3">
+        <TapCard label="Raporlar sayfasını aç" onOpen={() => onNavigate('reports')} className="p-5 lg:col-span-3">
           <div className="flex flex-wrap items-start gap-x-4 gap-y-2 mb-3">
             <div className="mr-auto">
               <h3 className="font-bold">Harcama akışı</h3>
@@ -213,6 +216,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
                 <span className="flex items-center gap-1.5"><span className="w-3 border-t-2 border-dashed border-gf-secondary/60" /> {SHORT[flow.prevP.month]}</span>
               )}
               {summary.income > 0 && <span className="flex items-center gap-1.5"><span className="w-3 border-t-2 border-dotted border-gf-orange/70" /> Gelir</span>}
+              <CardChevron />
             </div>
           </div>
           {flow.nowSpent === 0 && !flow.previous.some((v) => v > 0) ? (
@@ -220,6 +224,8 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
               <p className="text-sm text-gf-secondary">İlk harcamanı eklediğinde günlük harcama eğrin burada oluşur ve önceki dönemle karşılaştırılır.</p>
             </div>
           ) : (
+          // Grafik kartın üstünde durur ki bilgisayarda fareyle değerler görülebilsin; tıklayınca yine Raporlar açılır.
+          <div className="relative z-10 cursor-pointer" onClick={() => onNavigate('reports')}>
           <SpendingChart
             current={flow.current}
             previous={flow.previous}
@@ -228,8 +234,9 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
             money={(v) => money(v)}
             budgetLine={summary.income}
           />
+          </div>
           )}
-        </section>
+        </TapCard>
       </div>
 
       {unconvertedCount > 0 && (
@@ -240,10 +247,10 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-5 items-start">
         <div className="lg:col-span-3 space-y-4 md:space-y-5">
-          <section className="card p-5">
+          <TapCard label="Kategori limitlerini aç" onOpen={() => onNavigate('budget')} className="p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold">Kategorilere göre harcama</h3>
-              <LinkButton onClick={() => onNavigate('budget')}>Bütçe</LinkButton>
+              <CardChevron text="Bütçe" />
             </div>
             {breakdown.length === 0 ? (
               <p className="text-sm text-gf-secondary">Bu dönemde henüz harcama yok.</p>
@@ -282,13 +289,13 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
                 })}
               </ul>
             )}
-          </section>
+          </TapCard>
 
           {upcoming.length > 0 && (
-            <section className="card p-5">
+            <TapCard label="Yaklaşan ödemeleri aç" onOpen={() => onNavigate('upcoming')} className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold flex items-center gap-2"><CalendarClock size={17} className="text-gf-orange" /> Yaklaşan ödemeler</h3>
-                <LinkButton onClick={() => onNavigate('upcoming')}>Tümü</LinkButton>
+                <CardChevron text="Tümü" />
               </div>
               <ul className="grid sm:grid-cols-2 gap-2.5">
                 {upcoming.map((u) => {
@@ -308,15 +315,20 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
                   )
                 })}
               </ul>
-            </section>
+            </TapCard>
           )}
         </div>
 
         <section className="card p-5 lg:col-span-2 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
+          {/* İşlem satırları tek tek açıldığı için burada başlık satırının tamamı İşlemler sayfasını açar. */}
+          <button
+            type="button"
+            onClick={onShowAll}
+            className="group -mx-2 -mt-1 mb-2 px-2 py-1 rounded-xl flex items-center justify-between hover:bg-gf-card active:scale-[0.99] transition text-left"
+          >
             <h3 className="font-bold">Son işlemler</h3>
-            <LinkButton onClick={onShowAll}>Tümü</LinkButton>
-          </div>
+            <CardChevron text="Tümü" />
+          </button>
           {recent.length === 0 ? (
             <div className="text-center py-6">
               <p className="text-sm text-gf-secondary">Henüz işlem yok.</p>
@@ -356,13 +368,5 @@ function MiniStat({ label, value, icon, tone }: { label: string; value: string; 
       <div className={`flex items-center gap-1 text-[11px] font-semibold ${tone}`}>{icon}{label}</div>
       <div className="text-[13px] sm:text-sm font-bold mt-0.5 truncate" title={value}>{value}</div>
     </div>
-  )
-}
-
-function LinkButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="flex items-center gap-0.5 text-xs font-semibold text-gf-blue hover:underline">
-      {children} <ChevronRight size={14} />
-    </button>
   )
 }
