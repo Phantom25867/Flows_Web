@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 export function StatCard({ icon, label, value, tone, hint }: { icon: ReactNode; label: string; value: string; tone: string; hint?: string }) {
@@ -30,5 +31,42 @@ export function Empty({ icon, title, text }: { icon: ReactNode; title: string; t
       <div className="font-bold">{title}</div>
       <p className="text-sm text-gf-secondary mt-1 max-w-sm mx-auto">{text}</p>
     </div>
+  )
+}
+
+/**
+ * Telefondaki uygulama gibi: kartın tamamına dokununca ilgili sayfa açılır.
+ * Kartın üstüne görünmez bir buton yayılır (klavye ve ekran okuyucu için gerçek buton);
+ * kartın içinde kendi başına dokunulabilen bir öğe varsa ona `relative z-10` verilir.
+ */
+export function TapCard({
+  label,
+  onOpen,
+  className = '',
+  children,
+}: {
+  /** Ekran okuyucu için: "Bütçe sayfasını aç" gibi. */
+  label: string
+  onOpen: () => void
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <section
+      className={`card group relative transition-[transform,background-color,border-color] duration-150 hover:border-gf-secondary/50 hover:bg-[#1a232d] has-[>button:active]:scale-[0.985] has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-gf-green ${className}`}
+    >
+      <button type="button" onClick={onOpen} aria-label={label} className="absolute inset-0 z-[1] rounded-[inherit] cursor-pointer outline-none" />
+      {children}
+    </section>
+  )
+}
+
+/** Dokunulabilir kartın başlığının sağındaki ok (telefondaki gibi "detaya git" işareti). */
+export function CardChevron({ text }: { text?: string }) {
+  return (
+    <span className="flex items-center gap-0.5 text-xs font-semibold text-gf-secondary group-hover:text-white transition-colors" aria-hidden="true">
+      {text}
+      <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+    </span>
   )
 }
