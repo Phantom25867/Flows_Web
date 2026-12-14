@@ -1,5 +1,5 @@
 // Firestore yazımları. Her yazım updatedAt (sunucu zamanı) ve updatedBy: 'web' taşır.
-import { collection, deleteDoc, deleteField, doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, getDocsFromServer, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
 import {
   type Budget,
@@ -107,4 +107,29 @@ export function saveProfilePhoto(uid: string, photoData: string | null) {
     setDoc(doc(db, 'users', uid), { uid, photoData: photoData ?? deleteField() }, { merge: true }),
     'Profil fotoğrafı',
   )
+}
+
+/** Hesap silinirken temizlenen bütün alt koleksiyonlar (docs/veri-modeli.md → Hesap silme). */
+export const USER_COLLECTIONS = [
+  'transactions', 'categories', 'subcategories', 'budget', 'savingsContributions',
+  'settings', 'accounts', 'assets', 'assetTrades',
+] as const
+
+/**
+ * Kullanıcının Firestore'daki bütün verisini siler. Önce profile deletingAt yazılır (kurallar
+ * varsayılan hesabı, bütçeyi ve ayarları ancak bundan sonra sildirir), sonra alt koleksiyonlar
+ * 400'lük toplu silmelerle, en son profil silinir. Bu yazımlar beklenir: yarıda kalırsa hata fırlatır
+ * ve kullanıcı tekrar deneyebilir. Firebase Auth kullanıcısını çağıran siler.
+ */
+export async function deleteAllUserData(uid: string) {
+  await setDoc(doc(db, 'users', uid), { uid, deletingAt: serverTimestamp() }, { merge: true })
+  for (const name of USER_COLLECTIONS) {
+    const snap = await getDocsFromServer(userCol(uid, name))
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = writeBatch(db)
+      for (const d of snap.docs.slice(i, i + 400)) batch.delete(d.ref)
+      await batch.commit()
+    }
+  }
+  await deleteDoc(doc(db, 'users', uid))
 }
