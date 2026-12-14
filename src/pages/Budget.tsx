@@ -54,7 +54,7 @@ export function Budget({ period }: { period: Period }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatCard icon={<ArrowUpRight size={18} />} label="Gelir" value={money(snap.income)} tone="text-gf-green" />
         <StatCard
           icon={<ArrowDownRight size={18} />}

@@ -1,7 +1,9 @@
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Menu, Minus, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { AppProvider, useApp, type DisplayTransaction } from './AppContext'
 import { AuthScreen } from './components/AuthScreen'
+import { Avatar } from './components/Avatar'
+import { BottomNav } from './components/BottomNav'
 import { Logo } from './components/Logo'
 import { ALL_PAGES, Sidebar, type Page } from './components/Sidebar'
 import { TransactionDialog, newTransaction } from './components/TransactionDialog'
@@ -102,13 +104,12 @@ function Shell() {
         onCloseMobile={closeMobile}
       />
 
-      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pb-8">
-        <header className="flex flex-wrap items-center gap-2 sm:gap-3 py-4 mb-2">
-          <button type="button" className="md:hidden btn-ghost p-2" onClick={() => setMobileOpen(true)} aria-label="Menüyü aç">
-            <Menu size={18} />
-          </button>
+      {/* Telefonda alt menünün altında içerik kalmasın diye pb-28. */}
+      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pb-28 md:pb-8">
+        <header className="flex flex-wrap items-center gap-2 sm:gap-3 py-3 md:py-4 mb-2">
+          <Logo className="md:hidden w-8 h-8 shrink-0" />
           <div className="mr-auto min-w-0">
-            <h1 className="text-lg font-bold leading-tight">{meta.label}</h1>
+            <h1 className="text-lg font-bold leading-tight truncate">{meta.label}</h1>
             <p className="hidden sm:block text-xs text-gf-secondary">{meta.description}</p>
           </div>
 
@@ -141,26 +142,36 @@ function Shell() {
           >
             {hideBalances ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
+          {/* Telefonda Gelir/Gider butonları alt menüdeki + butonunda. */}
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-xl px-3 sm:px-4 py-2 text-sm font-bold bg-gf-green text-[#04140d] hover:brightness-110"
+            className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-green text-[#04140d] hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('INCOME', settings.mainCurrency), isNew: true })}
           >
             <Plus size={16} /> Gelir
           </button>
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-xl px-3 sm:px-4 py-2 text-sm font-bold bg-gf-red text-white hover:brightness-110"
+            className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-red text-white hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('EXPENSE', settings.mainCurrency), isNew: true })}
           >
             <Minus size={16} /> Gider
           </button>
+          <button type="button" className="md:hidden rounded-full" onClick={() => navigate('profile')} aria-label="Profil">
+            <Avatar size={34} />
+          </button>
         </header>
 
         {!loaded ? (
-          <div className="text-sm text-gf-secondary">Veriler yükleniyor…</div>
+          <LoadingSkeleton />
         ) : page === 'dashboard' ? (
-          <Dashboard period={period} onEdit={edit} onShowAll={() => navigate('transactions')} />
+          <Dashboard
+            period={period}
+            onEdit={edit}
+            onShowAll={() => navigate('transactions')}
+            onNavigate={navigate}
+            onAdd={(type) => setEditing({ t: newTransaction(type, settings.mainCurrency), isNew: true })}
+          />
         ) : page === 'transactions' ? (
           <Transactions period={period} onEdit={edit} />
         ) : page === 'budget' ? (
@@ -180,7 +191,30 @@ function Shell() {
         )}
       </main>
 
+      <BottomNav
+        page={page}
+        onNavigate={navigate}
+        onOpenMenu={() => setMobileOpen(true)}
+        onAdd={(type) => setEditing({ t: newTransaction(type, settings.mainCurrency), isNew: true })}
+      />
+
       {editing && <TransactionDialog initial={editing.t} isNew={editing.isNew} onClose={() => setEditing(null)} />}
+    </div>
+  )
+}
+
+/** Veriler gelene kadar sayfanın iskeleti (boş ekran yerine). */
+function LoadingSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label="Veriler yükleniyor">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div className="skeleton h-44 lg:col-span-2" />
+        <div className="skeleton h-44 lg:col-span-3" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div className="skeleton h-64 lg:col-span-3" />
+        <div className="skeleton h-64 lg:col-span-2" />
+      </div>
     </div>
   )
 }

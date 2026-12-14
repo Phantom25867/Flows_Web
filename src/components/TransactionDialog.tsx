@@ -1,5 +1,5 @@
 import { Trash2, X } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { iconFor } from '../lib/icons'
 import { useApp } from '../AppContext'
 import { CURRENCIES } from '../lib/currency'
@@ -65,6 +65,18 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
   const typeCategories = useMemo(() => categories.filter((c) => c.type === (t.type === 'INCOME' ? 'INCOME' : 'EXPENSE')), [categories, t.type])
   const selectedCategory = categories.find((c) => c.id === t.categoryId)
 
+  // Esc ile kapanır; pencere açıkken arkadaki sayfa kaymaz (telefonda önemli).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose])
+
   const update = (patch: Partial<Transaction>) => setT((prev) => ({ ...prev, ...patch }))
 
   function setType(type: TxType) {
@@ -105,7 +117,10 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="card w-full sm:max-w-lg max-h-[92vh] overflow-y-auto p-6 rounded-b-none sm:rounded-b-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label={isNew ? 'Yeni İşlem' : 'İşlemi Düzenle'}
+        className="card w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto p-5 sm:p-6 pb-0 sm:pb-0 rounded-b-none sm:rounded-b-2xl"
       >
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold">{isNew ? 'Yeni İşlem' : 'İşlemi Düzenle'}</h2>
@@ -266,7 +281,8 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
           {error && <p className="text-xs text-gf-red">{error}</p>}
         </div>
 
-        <div className="flex items-center gap-3 mt-6">
+        {/* Kaydet butonu telefonda da hep görünür: pencerenin altına yapışık. */}
+        <div className="sticky bottom-0 -mx-5 sm:-mx-6 px-5 sm:px-6 py-4 mt-4 bg-gf-surface border-t border-gf-divider flex items-center gap-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {!isNew &&
             (confirmDelete ? (
               <button type="button" onClick={remove} className="btn-ghost text-gf-red border-gf-red/40">Silmeyi onayla</button>

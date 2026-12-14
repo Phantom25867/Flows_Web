@@ -57,7 +57,7 @@ export function Reports({ period, onEdit }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           icon={<Percent size={18} />}
           label="Tasarruf oranı"
@@ -149,7 +149,7 @@ function TrendChart({ data, startDay, money }: { data: { p: Period; income: numb
         </table>
       ) : (
         <div className="flex gap-3">
-          <div className="relative w-20 shrink-0 text-[11px] text-gf-secondary" style={{ height: H }}>
+          <div className="relative w-16 sm:w-20 shrink-0 text-[10px] sm:text-[11px] text-gf-secondary" style={{ height: H }}>
             {ticks.map((t) => (
               <span key={t} className="absolute right-0 -translate-y-1/2 whitespace-nowrap" style={{ top: H - t * H }}>
                 {money(max * t)}
@@ -190,8 +190,8 @@ function TrendChart({ data, startDay, money }: { data: { p: Period; income: numb
             </div>
             <div className="flex mt-2">
               {data.map((d, i) => (
-                <div key={i} className={`flex-1 text-center text-[11px] ${i === data.length - 1 ? 'text-white font-semibold' : 'text-gf-secondary'}`}>
-                  {SHORT[d.p.month]} {String(d.p.year).slice(2)}
+                <div key={i} className={`flex-1 min-w-0 text-center text-[10px] sm:text-[11px] whitespace-nowrap ${i === data.length - 1 ? 'text-white font-semibold' : 'text-gf-secondary'}`}>
+                  {SHORT[d.p.month]}<span className="hidden sm:inline"> {String(d.p.year).slice(2)}</span>
                 </div>
               ))}
             </div>
