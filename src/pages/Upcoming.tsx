@@ -18,7 +18,7 @@ export function frequencyLabel(t: Pick<Transaction, 'recurringPeriod' | 'recurri
   return `Her ayın ${t.recurringDayOfMonth}. günü`
 }
 
-const dueText = (d: number) => (d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : `${d} gün sonra`)
+export const dueText = (d: number) => (d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : `${d} gün sonra`)
 
 interface Props {
   onEdit: (t: DisplayTransaction) => void

@@ -2,10 +2,13 @@ import type { ReactNode } from 'react'
 
 export function StatCard({ icon, label, value, tone, hint }: { icon: ReactNode; label: string; value: string; tone: string; hint?: string }) {
   return (
-    <div className="card p-5">
-      <div className={`flex items-center gap-2 text-xs font-semibold ${tone}`}>{icon} {label}</div>
-      <div className="text-2xl font-extrabold mt-2 tracking-tight">{value}</div>
-      {hint && <div className="text-xs text-gf-secondary mt-1">{hint}</div>}
+    // Telefonda iki sütun sığsın diye daha sıkı; uzun tutarlar alt satıra kırılır, taşmaz.
+    <div className="card p-4 sm:p-5 min-w-0">
+      <div className={`flex items-start gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold leading-tight ${tone}`}>
+        <span className="shrink-0 [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-[18px] sm:[&>svg]:h-[18px]">{icon}</span> {label}
+      </div>
+      <div className="text-lg sm:text-2xl font-extrabold mt-1.5 sm:mt-2 tracking-tight break-words">{value}</div>
+      {hint && <div className="text-[11px] sm:text-xs text-gf-secondary mt-1">{hint}</div>}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-gf-bg: #0E1216;
   --color-gf-surface: #151B22;
   --color-gf-card: #182028;
@@ -15,7 +15,19 @@
 }
 
 html, body, #root { min-height: 100%; }
-body { background-color: var(--color-gf-bg); color: #fff; -webkit-font-smoothing: antialiased; }
+body { background-color: var(--color-gf-bg); color: #fff; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+/* Tutarlar alt alta hizalı dursun diye rakamlar eşit genişlikte (finans panellerinde standart). */
+body { font-variant-numeric: tabular-nums; }
+/* Telefonda dokunurken mavi parlama olmasın. */
+button, a { -webkit-tap-highlight-color: transparent; }
+@keyframes gf-shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+.skeleton {
+  background: linear-gradient(90deg, var(--color-gf-surface) 25%, var(--color-gf-card-active) 50%, var(--color-gf-surface) 75%);
+  background-size: 200% 100%; animation: gf-shimmer 1.4s ease-in-out infinite; border-radius: 1rem;
+}
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+/* Alt menü, iPhone'daki ana ekran çubuğunun üstünde kalsın. */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-gf-bg); }
 ::-webkit-scrollbar-thumb { background: var(--color-gf-divider); border-radius: 9999px; }
