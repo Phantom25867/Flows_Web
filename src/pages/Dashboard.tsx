@@ -1,0 +1,368 @@
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarClock,
+  Check,
+  ChevronRight,
+  PiggyBank,
+  Plus,
+  Smartphone,
+  TrendingDown,
+  TrendingUp,
+  WalletCards,
+  X,
+} from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { useApp, type DisplayTransaction } from '../AppContext'
+import type { Page } from '../components/Sidebar'
+import { SpendingChart } from '../components/SpendingChart'
+import { TransactionRow } from '../components/TransactionRow'
+import { budgetSnapshot, periodLengthDays, upcomingPayments } from '../lib/budget'
+import { findCategory } from '../lib/categories'
+import { iconFor } from '../lib/icons'
+import { periodLabel, periodOf, periodRange, samePeriod, shift, type Period } from '../lib/period'
+import { cumulativeSpending, summarize } from '../lib/stats'
+import { dueText } from './Upcoming'
+
+interface Props {
+  period: Period
+  onEdit: (t: DisplayTransaction) => void
+  onShowAll: () => void
+  onNavigate: (p: Page) => void
+  onAdd: (type: 'INCOME' | 'EXPENSE') => void
+}
+
+const SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
+const ONBOARD_KEY = 'flows_onboarding_hidden'
+
+function greeting(h = new Date().getHours()): string {
+  if (h >= 5 && h < 12) return 'Günaydın'
+  if (h >= 12 && h < 18) return 'İyi günler'
+  if (h >= 18 && h < 23) return 'İyi akşamlar'
+  return 'İyi geceler'
+}
+
+export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Props) {
+  const { display, contributions, settings, categories, budget, money, unconvertedCount, profile, user } = useApp()
+  const startDay = settings.budgetStartDay
+  const summary = useMemo(() => summarize(display, period, startDay), [display, period, startDay])
+  const snap = useMemo(() => budgetSnapshot(display, contributions, period, startDay), [display, contributions, period, startDay])
+
+  // Harcama akışı: bu dönem (bugüne kadar) ve önceki dönemin aynı günleri.
+  const flow = useMemo(() => {
+    const now = Date.now()
+    const isCurrent = samePeriod(period, periodOf(now, startDay))
+    const range = periodRange(period, startDay)
+    const days = periodLengthDays(period, startDay)
+    const today = isCurrent ? Math.min(days, Math.floor((now - range[0]) / 86_400_000) + 1) : days
+    const prevP = shift(period, -1)
+    const prevDays = periodLengthDays(prevP, startDay)
+    const current = cumulativeSpending(display, range, days, today)
+    const previous = cumulativeSpending(display, periodRange(prevP, startDay), prevDays)
+    const nowSpent = current[current.length - 1] ?? 0
+    const prevSameDay = previous[Math.min(current.length, previous.length) - 1] ?? 0
+    return { range, days, current, previous, nowSpent, prevSameDay, prevP, isCurrent }
+  }, [display, period, startDay])
+
+  const breakdown = useMemo(() => {
+    const ids = new Set([...Object.keys(summary.expenseByCategory), ...Object.keys(budget.categoryLimits)])
+    return [...ids]
+      .map((id) => ({ category: findCategory(categories, id), spent: summary.expenseByCategory[id] ?? 0, limit: budget.categoryLimits[id] ?? 0 }))
+      .filter((x) => x.spent > 0 || x.limit > 0)
+      .sort((a, b) => b.spent - a.spent)
+  }, [summary, budget.categoryLimits, categories])
+
+  const upcoming = useMemo(() => upcomingPayments(display, settings.storyHorizonDays).slice(0, 4), [display, settings.storyHorizonDays])
+  const recent = display.slice(0, 6)
+  const savingsPct = budget.savingsTarget > 0 ? Math.min(100, (budget.savingsCurrent / budget.savingsTarget) * 100) : 0
+
+  const [onboardHidden, setOnboardHidden] = useState(() => localStorage.getItem(ONBOARD_KEY) === '1')
+  const steps = [
+    { done: display.length > 0, title: 'İlk işlemini ekle', text: 'Bir gelir ya da gider kaydet.', action: () => onAdd('EXPENSE'), icon: <Plus size={16} /> },
+    { done: Object.keys(budget.categoryLimits).length > 0, title: 'Kategori limiti koy', text: 'Market, ulaşım gibi kategorilere aylık sınır belirle.', action: () => onNavigate('budget'), icon: <WalletCards size={16} /> },
+    { done: budget.savingsTarget > 0, title: 'Birikim hedefi belirle', text: 'Kumbaran için bir hedef tutar gir.', action: () => onNavigate('savings'), icon: <PiggyBank size={16} /> },
+  ]
+  const doneCount = steps.filter((s) => s.done).length
+  const showOnboarding = !onboardHidden && doneCount < steps.length
+
+  const firstName = profile.firstName || (profile.displayName || user.displayName || '').split(' ')[0]
+  const diff = flow.nowSpent - flow.prevSameDay
+  const dayLabel = (i: number) => {
+    const d = new Date(flow.range[0])
+    d.setDate(d.getDate() + i)
+    return `${d.getDate()} ${SHORT[d.getMonth()]}`
+  }
+  const periodProgress = flow.isCurrent ? (flow.current.length / flow.days) * 100 : 100
+  const spentRatio = summary.income > 0 ? (summary.expense / summary.income) * 100 : 0
+
+  return (
+    <div className="space-y-4 md:space-y-5">
+      {showOnboarding && (
+        <section className="card p-5 relative overflow-hidden">
+          <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-gf-green/10 blur-2xl pointer-events-none" aria-hidden="true" />
+          <button
+            type="button"
+            className="absolute top-3 right-3 p-1.5 rounded-lg text-gf-secondary hover:text-white hover:bg-gf-card"
+            aria-label="Başlangıç adımlarını gizle"
+            onClick={() => {
+              localStorage.setItem(ONBOARD_KEY, '1')
+              setOnboardHidden(true)
+            }}
+          >
+            <X size={16} />
+          </button>
+          <div className="flex items-center gap-3 mb-4 pr-8">
+            <div>
+              <h3 className="font-bold">Flows'a hoş geldin{firstName ? `, ${firstName}` : ''}</h3>
+              <p className="text-xs text-gf-secondary mt-0.5">Birkaç adımda bütçeni hazırla. {doneCount}/{steps.length} tamamlandı.</p>
+            </div>
+          </div>
+          <div className="h-1.5 rounded-full bg-gf-bg overflow-hidden mb-4">
+            <div className="h-full bg-gf-green rounded-full transition-[width]" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+          </div>
+          <ol className="grid sm:grid-cols-3 gap-2.5">
+            {steps.map((s) => (
+              <li key={s.title}>
+                <button
+                  type="button"
+                  onClick={s.action}
+                  disabled={s.done}
+                  className={`w-full h-full text-left flex items-start gap-3 rounded-xl border p-3 transition-colors ${s.done ? 'border-gf-green/30 bg-gf-green/5' : 'border-gf-divider hover:bg-gf-card'}`}
+                >
+                  <span className={`w-8 h-8 shrink-0 rounded-lg grid place-items-center ${s.done ? 'bg-gf-green text-[#04140d]' : 'bg-gf-card-active text-gf-secondary'}`}>
+                    {s.done ? <Check size={16} strokeWidth={3} /> : s.icon}
+                  </span>
+                  <span className="min-w-0">
+                    <span className={`block text-sm font-semibold ${s.done ? 'text-gf-secondary line-through' : ''}`}>{s.title}</span>
+                    <span className="block text-xs text-gf-secondary mt-0.5">{s.text}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="flex items-center gap-2 text-xs text-gf-secondary mt-3">
+            <Smartphone size={14} className="shrink-0" /> Telefondaki Flows uygulamasına aynı hesapla girersen veriler iki yönde anında eşitlenir.
+          </p>
+        </section>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-5">
+        {/* Ana değer: bu dönem ne kadar harcayabilirim? */}
+        <section className="card p-5 lg:col-span-2 flex flex-col relative overflow-hidden">
+          <div className="absolute -left-20 -top-24 w-64 h-64 rounded-full bg-gf-green/[0.07] blur-3xl pointer-events-none" aria-hidden="true" />
+          <p className="text-sm text-gf-secondary">
+            {greeting()}
+            {firstName ? `, ${firstName}` : ''}
+          </p>
+          <p className="text-xs font-semibold text-gf-secondary mt-3">{flow.isCurrent ? 'Bu dönem harcanabilir' : `${periodLabel(period, startDay)} kalan`}</p>
+          <div className={`text-3xl md:text-4xl font-extrabold tracking-tight mt-1 break-words ${snap.safeToSpend < 0 ? 'text-gf-red' : ''}`}>
+            {money(snap.safeToSpend)}
+          </div>
+          <p className="text-xs text-gf-secondary mt-1.5">
+            {flow.isCurrent
+              ? snap.dailySafeLimit > 0
+                ? <>Günde <b className="text-white">{money(snap.dailySafeLimit)}</b> harcayabilirsin · {snap.remainingDays} gün kaldı</>
+                : snap.safeToSpend < 0
+                  ? 'Bu dönem gelirinden fazla harcandı.'
+                  : 'Gelir eklediğinde günlük harcama sınırın hesaplanır.'
+              : 'Dönem kapandı.'}
+          </p>
+
+          {flow.isCurrent && (
+            <div className="mt-4">
+              <div className="flex justify-between text-[11px] text-gf-secondary mb-1">
+                <span>Dönemin %{Math.round(periodProgress)}'i geçti</span>
+                {summary.income > 0 && <span>Gelirin %{Math.round(spentRatio)}'i harcandı</span>}
+              </div>
+              <div className="relative h-2 rounded-full bg-gf-bg overflow-hidden">
+                <div
+                  className={`absolute inset-y-0 left-0 rounded-full ${spentRatio > periodProgress ? 'bg-gf-orange' : 'bg-gf-green'}`}
+                  style={{ width: `${Math.min(100, spentRatio)}%` }}
+                />
+                <div className="absolute inset-y-0 w-0.5 bg-white/70" style={{ left: `${periodProgress}%` }} title="Bugün" />
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-2 mt-auto pt-5">
+            <MiniStat label="Gelir" value={money(summary.income)} icon={<ArrowUpRight size={14} />} tone="text-gf-green" />
+            <MiniStat label="Gider" value={money(summary.expense)} icon={<ArrowDownRight size={14} />} tone="text-gf-red" />
+            <MiniStat label="Net" value={money(summary.net)} tone={summary.net >= 0 ? 'text-gf-green' : 'text-gf-red'} />
+          </div>
+        </section>
+
+        <section className="card p-5 lg:col-span-3">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-2 mb-3">
+            <div className="mr-auto">
+              <h3 className="font-bold">Harcama akışı</h3>
+              <p className="text-xs text-gf-secondary mt-0.5">
+                {flow.previous.some((v) => v > 0) ? (
+                  <span className={`inline-flex items-center gap-1 font-semibold ${diff > 0 ? 'text-gf-red' : 'text-gf-green'}`}>
+                    {diff > 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+                    {money(Math.abs(diff))} {diff > 0 ? 'daha fazla' : 'daha az'}
+                  </span>
+                ) : (
+                  'Önceki dönemde harcama yok'
+                )}
+                {flow.previous.some((v) => v > 0) && <> · önceki dönemin aynı gününe göre</>}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-gf-secondary">
+              <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded bg-gf-green" /> Bu dönem</span>
+              {flow.previous.some((v) => v > 0) && (
+                <span className="flex items-center gap-1.5"><span className="w-3 border-t-2 border-dashed border-gf-secondary/60" /> {SHORT[flow.prevP.month]}</span>
+              )}
+              {summary.income > 0 && <span className="flex items-center gap-1.5"><span className="w-3 border-t-2 border-dotted border-gf-orange/70" /> Gelir</span>}
+            </div>
+          </div>
+          {flow.nowSpent === 0 && !flow.previous.some((v) => v > 0) ? (
+            <div className="h-44 md:h-52 grid place-items-center rounded-xl border border-dashed border-gf-divider text-center px-6">
+              <p className="text-sm text-gf-secondary">İlk harcamanı eklediğinde günlük harcama eğrin burada oluşur ve önceki dönemle karşılaştırılır.</p>
+            </div>
+          ) : (
+          <SpendingChart
+            current={flow.current}
+            previous={flow.previous}
+            days={flow.days}
+            dayLabel={dayLabel}
+            money={(v) => money(v)}
+            budgetLine={summary.income}
+          />
+          )}
+        </section>
+      </div>
+
+      {unconvertedCount > 0 && (
+        <p className="text-xs text-gf-orange bg-gf-orange/10 border border-gf-orange/30 rounded-lg px-3 py-2">
+          {unconvertedCount} işlem için döviz kuru alınamadı; toplamlara katılmadı. İnternet bağlantısı gelince kurlar güncellenir.
+        </p>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-5 items-start">
+        <div className="lg:col-span-3 space-y-4 md:space-y-5">
+          <section className="card p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold">Kategorilere göre harcama</h3>
+              <LinkButton onClick={() => onNavigate('budget')}>Bütçe</LinkButton>
+            </div>
+            {breakdown.length === 0 ? (
+              <p className="text-sm text-gf-secondary">Bu dönemde henüz harcama yok.</p>
+            ) : (
+              <ul className="space-y-3.5">
+                {breakdown.map(({ category, spent, limit }) => {
+                  const ratio = limit > 0 ? spent / limit : summary.expense > 0 ? spent / summary.expense : 0
+                  const over = limit > 0 && spent > limit
+                  const near = limit > 0 && !over && spent >= limit * 0.8
+                  const Icon = iconFor(category.icon)
+                  return (
+                    <li key={category.id} className="flex items-center gap-3">
+                      <span className="w-8 h-8 shrink-0 rounded-lg grid place-items-center" style={{ background: `${category.color.slice(0, 7)}26`, color: category.color }}>
+                        <Icon size={16} />
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2 text-sm mb-1.5">
+                          <span className="truncate">{category.name}</span>
+                          <span className={`shrink-0 ${over ? 'text-gf-red font-semibold' : near ? 'text-gf-orange font-semibold' : 'text-gf-secondary'}`}>
+                            {money(spent)}
+                            {limit > 0 && <span className="hidden sm:inline text-gf-secondary font-normal"> / {money(limit)}</span>}
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-gf-bg overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.min(100, ratio * 100)}%`,
+                              background: over ? 'var(--color-gf-red)' : near ? 'var(--color-gf-orange)' : category.color,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+
+          {upcoming.length > 0 && (
+            <section className="card p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-bold flex items-center gap-2"><CalendarClock size={17} className="text-gf-orange" /> Yaklaşan ödemeler</h3>
+                <LinkButton onClick={() => onNavigate('upcoming')}>Tümü</LinkButton>
+              </div>
+              <ul className="grid sm:grid-cols-2 gap-2.5">
+                {upcoming.map((u) => {
+                  const c = findCategory(categories, u.categoryId)
+                  const Icon = iconFor(c.icon)
+                  return (
+                    <li key={u.key} className="flex items-center gap-3 rounded-xl bg-gf-bg/60 border border-gf-divider p-3">
+                      <span className="w-9 h-9 shrink-0 rounded-xl grid place-items-center" style={{ background: `${c.color.slice(0, 7)}26`, color: c.color }}>
+                        <Icon size={17} />
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-semibold truncate">{u.title || c.name}</span>
+                        <span className={`block text-xs ${u.daysLeft <= 1 ? 'text-gf-orange font-semibold' : 'text-gf-secondary'}`}>{dueText(u.daysLeft)}</span>
+                      </span>
+                      <span className="text-sm font-bold shrink-0">{money(u.amount, u.currencyCode)}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <section className="card p-5 lg:col-span-2 flex flex-col">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-bold">Son işlemler</h3>
+            <LinkButton onClick={onShowAll}>Tümü</LinkButton>
+          </div>
+          {recent.length === 0 ? (
+            <div className="text-center py-6">
+              <p className="text-sm text-gf-secondary">Henüz işlem yok.</p>
+              <div className="flex justify-center gap-2 mt-3">
+                <button type="button" className="btn-ghost text-gf-green" onClick={() => onAdd('INCOME')}>+ Gelir</button>
+                <button type="button" className="btn-ghost text-gf-red" onClick={() => onAdd('EXPENSE')}>− Gider</button>
+              </div>
+            </div>
+          ) : (
+            <ul className="divide-y divide-gf-divider -mx-2">
+              {recent.map((t) => (
+                <TransactionRow key={t.id} t={t} onClick={() => onEdit(t)} />
+              ))}
+            </ul>
+          )}
+
+          {budget.savingsTarget > 0 && (
+            <button type="button" onClick={() => onNavigate('savings')} className="mt-auto pt-5 text-left group">
+              <div className="flex items-center justify-between text-sm mb-1.5">
+                <span className="flex items-center gap-2 font-semibold"><PiggyBank size={16} className="text-gf-blue" /> Birikim <span className="text-gf-secondary font-normal">%{Math.round(savingsPct)}</span></span>
+                <span className="text-gf-secondary group-hover:text-white">{money(budget.savingsCurrent)} / {money(budget.savingsTarget)}</span>
+              </div>
+              <div className="h-2 rounded-full bg-gf-bg overflow-hidden">
+                <div className="h-full rounded-full bg-gf-blue" style={{ width: `${savingsPct}%` }} />
+              </div>
+            </button>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function MiniStat({ label, value, icon, tone }: { label: string; value: string; icon?: ReactNode; tone: string }) {
+  return (
+    <div className="rounded-xl bg-gf-bg/60 border border-gf-divider px-2.5 py-2 min-w-0">
+      <div className={`flex items-center gap-1 text-[11px] font-semibold ${tone}`}>{icon}{label}</div>
+      <div className="text-[13px] sm:text-sm font-bold mt-0.5 truncate" title={value}>{value}</div>
+    </div>
+  )
+}
+
+function LinkButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="flex items-center gap-0.5 text-xs font-semibold text-gf-blue hover:underline">
+      {children} <ChevronRight size={14} />
+    </button>
+  )
+}

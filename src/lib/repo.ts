@@ -1,0 +1,110 @@
+// Firestore yazımları. Her yazım updatedAt (sunucu zamanı) ve updatedBy: 'web' taşır.
+import { collection, deleteDoc, deleteField, doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
+import { db } from './firebase'
+import {
+  type Budget,
+  type Contribution,
+  type CustomCategory,
+  type CustomSubCategory,
+  type SharedSettings,
+  type Transaction,
+  budgetToDoc,
+  categoryToDoc,
+  contributionToDoc,
+  settingsPatchToDoc,
+  subCategoryToDoc,
+  transactionToDoc,
+} from './model'
+
+const meta = <T extends object>(data: T) => ({ ...data, updatedAt: serverTimestamp() })
+const userCol = (uid: string, name: string) => collection(db, 'users', uid, name)
+
+// Yazımlar beklenmez: çevrimdışıyken de yerel önbelleğe hemen yansır.
+const fireAndLog = (p: Promise<unknown>, what: string) =>
+  p.catch((e) => console.warn(`[Flows] ${what} yazılamadı`, e))
+
+export function saveTransaction(uid: string, t: Transaction) {
+  return fireAndLog(setDoc(doc(userCol(uid, 'transactions'), t.id), meta(transactionToDoc(t))), 'İşlem')
+}
+
+export function deleteTransaction(uid: string, id: string) {
+  return fireAndLog(deleteDoc(doc(userCol(uid, 'transactions'), id)), 'İşlem silme')
+}
+
+/** Toplu yazım (en fazla 400'lük parçalar). */
+export async function saveTransactions(uid: string, list: Transaction[]) {
+  for (let i = 0; i < list.length; i += 400) {
+    const batch = writeBatch(db)
+    for (const t of list.slice(i, i + 400)) batch.set(doc(userCol(uid, 'transactions'), t.id), meta(transactionToDoc(t)))
+    await fireAndLog(batch.commit(), 'Toplu işlem')
+  }
+}
+
+export function saveCategory(uid: string, c: CustomCategory) {
+  return fireAndLog(setDoc(doc(userCol(uid, 'categories'), c.id), meta(categoryToDoc(c))), 'Kategori')
+}
+
+export function saveSubCategory(uid: string, s: CustomSubCategory) {
+  return fireAndLog(setDoc(doc(userCol(uid, 'subcategories'), s.id), meta(subCategoryToDoc(s))), 'Alt kategori')
+}
+
+export function saveBudget(uid: string, b: Budget) {
+  return fireAndLog(setDoc(doc(db, 'users', uid, 'budget', 'current'), meta(budgetToDoc(b))), 'Bütçe')
+}
+
+export function saveContribution(uid: string, c: Contribution) {
+  return fireAndLog(setDoc(doc(userCol(uid, 'savingsContributions'), c.id), meta(contributionToDoc(c))), 'Birikim katkısı')
+}
+
+export function deleteContribution(uid: string, id: string) {
+  return fireAndLog(deleteDoc(doc(userCol(uid, 'savingsContributions'), id)), 'Birikim katkısı silme')
+}
+
+export function saveSettings(uid: string, patch: Partial<SharedSettings>) {
+  return fireAndLog(
+    setDoc(doc(db, 'users', uid, 'settings', 'preferences'), meta(settingsPatchToDoc(patch)), { merge: true }),
+    'Ayarlar',
+  )
+}
+
+/**
+ * Ana para birimi değişimi: limitler, birikim ve katkılar yeni birime çevrilip ayarla
+ * birlikte tek toplu yazımda gider (yarım kalmasın diye).
+ */
+export function changeMainCurrency(
+  uid: string,
+  newCurrency: string,
+  budget: Budget,
+  contributions: Contribution[],
+) {
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'users', uid, 'settings', 'preferences'), meta(settingsPatchToDoc({ mainCurrency: newCurrency })), { merge: true })
+  batch.set(doc(db, 'users', uid, 'budget', 'current'), meta(budgetToDoc(budget)))
+  for (const c of contributions.slice(0, 450)) batch.set(doc(userCol(uid, 'savingsContributions'), c.id), meta(contributionToDoc(c)))
+  return fireAndLog(batch.commit(), 'Para birimi değişimi')
+}
+
+/** Kullanıcı profili (Android'deki AuthUserManager ile aynı alanlar). */
+export function touchProfile(uid: string, email: string, displayName: string, isNew: boolean) {
+  const data: Record<string, unknown> = { uid, email, lastLoginAt: serverTimestamp() }
+  // Boş ad, uygulamada girilmiş adın üzerine yazılmasın.
+  if (displayName.trim()) data.displayName = displayName.trim()
+  if (isNew) data.createdAt = serverTimestamp()
+  return fireAndLog(setDoc(doc(db, 'users', uid), data, { merge: true }), 'Profil')
+}
+
+/** Ad ve soyadı kaydeder; görünen ad (displayName) ikisinden oluşur, telefon da onu gösterir. */
+export function saveProfileName(uid: string, firstName: string, lastName: string, displayName: string) {
+  return fireAndLog(
+    setDoc(doc(db, 'users', uid), { uid, firstName, lastName, displayName }, { merge: true }),
+    'Profil adı',
+  )
+}
+
+/** Profil fotoğrafını kaydeder; null verilirse siler. */
+export function saveProfilePhoto(uid: string, photoData: string | null) {
+  return fireAndLog(
+    setDoc(doc(db, 'users', uid), { uid, photoData: photoData ?? deleteField() }, { merge: true }),
+    'Profil fotoğrafı',
+  )
+}
