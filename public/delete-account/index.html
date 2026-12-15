@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0E1216" />
+<title>Hesap Silme / Delete Account — Flows</title>
+<meta name="description" content="Flows hesabınızı ve verilerinizi nasıl silersiniz / How to delete your Flows account and data" />
+<link rel="icon" type="image/png" href="/favicon.png?v=2" />
+<style>
+  body{margin:0;background:#0E1216;color:#E2E8F0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+  h1{font-size:28px;margin:0 0 4px;color:#fff}
+  h2{font-size:19px;margin:28px 0 6px;color:#10B981}
+  p,li{color:#CBD5E1}
+  a{color:#38BDF8}
+  .muted{color:#94A3B8;font-size:14px}
+  nav{margin:16px 0 8px;display:flex;gap:12px}
+  nav a{border:1px solid #24303C;background:#151B22;border-radius:10px;padding:6px 14px;text-decoration:none;font-weight:600}
+  section{border-top:1px solid #24303C;margin-top:32px;padding-top:8px}
+  ul,ol{padding-left:20px}
+  .btn{display:inline-block;margin:8px 0;border-radius:10px;padding:10px 18px;background:#10B981;color:#0E1216;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#tr">Türkçe</a><a href="#en">English</a></nav>
+
+<section id="tr" lang="tr">
+<h1>Flows hesabını silme</h1>
+<p class="muted">Son güncelleme: 15 Aralık 2026. Bu sayfa Flows Android uygulaması (eski adıyla GoFlows), Flows iOS uygulaması ve Flows web sitesi (flowsbudget.app) için geçerlidir. Geliştirici: Gökhan Sanay.</p>
+
+<h2>Uygulamadan silme</h2>
+<ul>
+<li><b>Android ve iOS:</b> Ayarlar → Hesap → Hesabı sil. Şifrenizle (Google ile girdiyseniz Google hesabınızla) yeniden doğrulayıp onaylayın.</li>
+<li><b>Web:</b> Uygulama kurulu değilse ya da telefonunuza erişemiyorsanız aşağıdaki düğmeyle web uygulamasına aynı hesapla girin, Ayarlar → Hesabı sil adımını izleyin.</li>
+</ul>
+<a class="btn" href="/#settings">Web'de giriş yap ve hesabı sil</a>
+
+<h2>Giriş yapamıyorsanız</h2>
+<p>Şifrenizi hatırlamıyorsanız giriş ekranındaki "Şifremi unuttum" ile sıfırlayabilirsiniz. Hesabınıza hiç erişemiyorsanız kayıtlı e-posta adresinizden <a href="mailto:support@flowsbudget.app?subject=Flows%20hesap%20silme">support@flowsbudget.app</a> adresine "hesap silme" konulu bir e-posta gönderin; hesabınız ve verileriniz en geç 30 gün içinde silinir.</p>
+
+<h2>Neler silinir</h2>
+<ul>
+<li>Firebase Authentication'daki hesabınız (e-posta, görünen ad, giriş yöntemleri).</li>
+<li>Buluttaki (Firestore) bütün verileriniz: profil, işlemler, kategoriler, hesaplar, bütçe ve limitler, birikimler, yatırımlar ve ortak ayarlar.</li>
+<li>Silme işlemini yaptığınız cihazdaki yerel kopya.</li>
+</ul>
+<p>Silme hemen gerçekleşir ve geri alınamaz. Silme sonrası saklanan ek bir veri yoktur.</p>
+
+<h2>Neler silinmez</h2>
+<ul>
+<li>Kendi Google Drive'ınızdaki "Flows" klasörüne aldığınız yedekler ve e-postayla/dosya olarak paylaştığınız yedekler: bunlar size aittir, dilediğiniz zaman kendiniz silebilirsiniz.</li>
+<li>Başka cihazlardaki yerel kopya: uygulamayı o cihazlardan kaldırdığınızda silinir.</li>
+</ul>
+<p>Ayrıntılar için <a href="/privacy/">Gizlilik Politikası</a>.</p>
+</section>
+
+<section id="en" lang="en">
+<h1>Delete your Flows account</h1>
+<p class="muted">Last updated: 15 December 2026. This page applies to the Flows Android app (formerly GoFlows), the Flows iOS app and the Flows website (flowsbudget.app). Developer: Gökhan Sanay.</p>
+
+<h2>Delete in the app</h2>
+<ul>
+<li><b>Android and iOS:</b> Settings → Account → Delete account. Confirm with your password (or your Google account if you signed in with Google).</li>
+<li><b>Web:</b> If the app is not installed or you cannot use your phone, sign in to the web app with the same account using the button below and go to Settings → Delete account.</li>
+</ul>
+<a class="btn" href="/#settings">Sign in on the web and delete your account</a>
+
+<h2>If you cannot sign in</h2>
+<p>If you forgot your password, reset it with "Forgot password" on the sign-in screen. If you cannot access your account at all, email <a href="mailto:support@flowsbudget.app?subject=Flows%20account%20deletion">support@flowsbudget.app</a> from your registered address with the subject "account deletion"; your account and data will be deleted within 30 days.</p>
+
+<h2>What is deleted</h2>
+<ul>
+<li>Your Firebase Authentication account (email, display name, sign-in methods).</li>
+<li>All your cloud (Firestore) data: profile, transactions, categories, accounts, budget and limits, savings, investments and shared settings.</li>
+<li>The local copy on the device where you delete the account.</li>
+</ul>
+<p>Deletion happens immediately and cannot be undone. No additional data is retained after deletion.</p>
+
+<h2>What is not deleted</h2>
+<ul>
+<li>Backups you saved to the "Flows" folder in your own Google Drive or shared by email or as a file: they belong to you and you can delete them yourself at any time.</li>
+<li>The local copy on your other devices: it is removed when you uninstall the app there.</li>
+</ul>
+<p>See the <a href="/privacy/">Privacy Policy</a> for details.</p>
+</section>
+</main>
+</body>
+</html>
