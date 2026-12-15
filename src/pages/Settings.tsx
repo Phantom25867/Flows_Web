@@ -1,8 +1,18 @@
 import { useState } from 'react'
+import {
+  EmailAuthProvider,
+  GoogleAuthProvider,
+  deleteUser,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  type User,
+} from 'firebase/auth'
+import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
+import { db } from '../lib/firebase'
 import { COUNTRIES } from '../lib/countries'
 import { CURRENCIES, convert } from '../lib/currency'
-import { changeMainCurrency, saveSettings } from '../lib/repo'
+import { changeMainCurrency, deleteAllUserData, saveSettings } from '../lib/repo'
 
 export function Settings() {
   const { uid, settings, budget, contributions, rates, hideBalances, setHideBalances, user } = useApp()
@@ -132,7 +142,102 @@ export function Settings() {
           {rates && <> · Döviz kurları: {new Date(rates.updatedAt).toLocaleString('tr-TR')} (ExchangeRate-API)</>}
         </p>
       </section>
+
+      <DeleteAccount user={user} uid={uid} />
     </div>
+  )
+}
+
+/**
+ * Hesabı ve buluttaki bütün verileri kalıcı olarak siler (uygulama mağazalarının istediği
+ * uygulama içi silme). Firebase yakın zamanda giriş istediği için önce yeniden doğrulanır.
+ */
+function DeleteAccount({ user, uid }: { user: User; uid: string }) {
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [confirmText, setConfirmText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const usesPassword = user.providerData.some((p) => p.providerId === 'password')
+  const usesGoogle = user.providerData.some((p) => p.providerId === 'google.com')
+  const confirmWord = 'SİL'
+
+  async function run() {
+    setError(null)
+    setBusy(true)
+    try {
+      if (usesPassword) {
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? '', password))
+      } else if (usesGoogle) {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider())
+      }
+      await deleteAllUserData(uid)
+      await deleteUser(user)
+      // Bu tarayıcıdaki çevrimdışı kopya da silinir.
+      await terminate(db).catch(() => undefined)
+      await clearIndexedDbPersistence(db).catch(() => undefined)
+      window.location.reload()
+    } catch (err) {
+      const code = (err as { code?: string }).code ?? ''
+      setError(
+        code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+          ? 'Şifre hatalı.'
+          : code === 'auth/popup-closed-by-user'
+            ? 'Google penceresi kapatıldı.'
+            : code === 'auth/network-request-failed' || code === 'unavailable'
+              ? 'İnternet bağlantısı gerekli. Bağlanıp tekrar deneyin.'
+              : 'Hesap silinemedi. Lütfen tekrar deneyin.',
+      )
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card p-5 space-y-3 border border-gf-red/30">
+      <h3 className="font-bold text-gf-red">Hesabı sil</h3>
+      <p className="text-xs text-gf-secondary">
+        Hesabınız ve buluttaki bütün verileriniz (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar) kalıcı olarak
+        silinir. Bu işlem geri alınamaz. Telefondaki yerel kopya ve Google Drive yedekleri bundan etkilenmez.
+      </p>
+      {!open ? (
+        <button type="button" className="btn-ghost py-1.5 text-gf-red" onClick={() => setOpen(true)}>
+          Hesabımı sil
+        </button>
+      ) : (
+        <div className="space-y-3">
+          {usesPassword && (
+            <input
+              type="password"
+              className="input w-full"
+              placeholder="Şifreniz"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
+          <input
+            className="input w-full"
+            placeholder={`Onaylamak için ${confirmWord} yazın`}
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+          />
+          {error && <p className="text-xs text-gf-red">{error}</p>}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="btn-primary py-1.5 bg-gf-red"
+              disabled={busy || confirmText.trim().toLocaleUpperCase('tr-TR') !== confirmWord || (usesPassword && !password)}
+              onClick={() => void run()}
+            >
+              {busy ? 'Siliniyor…' : 'Kalıcı olarak sil'}
+            </button>
+            <button type="button" className="btn-ghost py-1.5" disabled={busy} onClick={() => { setOpen(false); setError(null) }}>
+              Vazgeç
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   )
 }
 

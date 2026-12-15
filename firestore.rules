@@ -35,10 +35,19 @@ service cloud.firestore {
       return v is int && v >= 0;
     }
 
+    // Hesap açılış bakiyesi gibi eksi olabilen tutarlar (kredi kartı borcu).
+    function isSignedMoney(v) {
+      return (v is int || v is float) && v > -1000000000000 && v < 1000000000000;
+    }
+
+    function isCurrency(v) {
+      return v is string && v.matches('^[A-Z]{3}$');
+    }
+
     // Her yazımda istemci serverTimestamp() ve kaynağını yazar.
     function hasWriteMeta() {
       return data().updatedAt == request.time
-        && data().updatedBy in ['android', 'web'];
+        && data().updatedBy in ['android', 'ios', 'web'];
     }
 
     function idMatches(docId) {
@@ -49,11 +58,12 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedInAs(uid);
-      allow delete: if false;
+      // Hesap silme: önce deletingAt yazılır, alt koleksiyonlar silinir, en son profil silinir.
+      allow delete: if signedInAs(uid) && deletingAccount();
       allow create, update: if signedInAs(uid)
         && data().keys().hasOnly([
             'uid', 'email', 'displayName', 'firstName', 'lastName', 'photoData',
-            'createdAt', 'lastLoginAt', 'cloudMigratedAt'
+            'createdAt', 'lastLoginAt', 'cloudMigratedAt', 'deletingAt'
           ])
         && data().uid == uid
         && isShortString(data().get('email', ''), 320)
@@ -80,7 +90,7 @@ service cloud.firestore {
             'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
             'accountId', 'timestamp', 'note', 'paymentMethod', 'isAiScanned', 'isRecurring',
             'recurringPeriod', 'recurringDayOfWeek', 'recurringDayOfMonth', 'recurringId',
-            'updatedAt', 'updatedBy'
+            'transferToAccountId', 'transferToAmount', 'updatedAt', 'updatedBy'
           ])
           && d.keys().hasAll([
             'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
@@ -105,6 +115,79 @@ service cloud.firestore {
           && d.recurringDayOfWeek is int && d.recurringDayOfWeek >= 1 && d.recurringDayOfWeek <= 7
           && d.recurringDayOfMonth is int && d.recurringDayOfMonth >= 1 && d.recurringDayOfMonth <= 31
           && isNullableString(d.recurringId, 128)
+          && validTransfer(d)
+          && hasWriteMeta();
+      }
+
+      // Transfer: alan hesap ve o hesabın biriminde giren tutar zorunludur.
+      // Gelir/giderde bu iki alan ya hiç yoktur ya da null'dır.
+      function validTransfer(d) {
+        return d.type == 'TRANSFER'
+          ? (isNonEmptyString(d.get('transferToAccountId', null), 128) && isMoney(d.get('transferToAmount', null)))
+          : (d.get('transferToAccountId', null) == null && d.get('transferToAmount', null) == null);
+      }
+
+      // ---------- Hesaplar ----------
+
+      match /accounts/{accountId} {
+        allow read: if signedInAs(uid);
+        // Varsayılan hesap silinemez (bütün eski kayıtlar ona bağlıdır).
+        allow delete: if signedInAs(uid) && (accountId != 'default' || deletingAccount());
+        allow create, update: if signedInAs(uid)
+          && data().keys().hasOnly(['id', 'name', 'type', 'currencyCode', 'openingBalance', 'colorHex', 'sortOrder', 'isArchived', 'createdAt', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['id', 'name', 'type', 'currencyCode', 'openingBalance', 'colorHex', 'sortOrder', 'isArchived', 'createdAt', 'updatedAt', 'updatedBy'])
+          && idMatches(accountId)
+          && isShortString(data().name, 60)
+          && data().type in ['CASH', 'BANK', 'CREDIT_CARD', 'SAVINGS']
+          && isCurrency(data().currencyCode)
+          && isSignedMoney(data().openingBalance)
+          && data().colorHex is string && data().colorHex.matches('^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$')
+          && data().sortOrder is int
+          && data().isArchived is bool
+          && (accountId != 'default' || data().isArchived == false)
+          && isMillis(data().createdAt)
+          && hasWriteMeta();
+      }
+
+      // Hesap silme akışı önce profile deletingAt yazar; varsayılan hesap ancak o zaman silinebilir.
+      function deletingAccount() {
+        return exists(/databases/$(database)/documents/users/$(uid))
+          && get(/databases/$(database)/documents/users/$(uid)).data.get('deletingAt', null) != null;
+      }
+
+      // ---------- Yatırımlar ----------
+
+      match /assets/{assetId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid)
+          && data().keys().hasOnly(['id', 'kind', 'source', 'symbol', 'name', 'unit', 'currencyCode', 'sortOrder', 'createdAt', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['id', 'kind', 'source', 'symbol', 'name', 'unit', 'currencyCode', 'sortOrder', 'createdAt', 'updatedAt', 'updatedBy'])
+          && idMatches(assetId)
+          && data().kind in ['GOLD', 'SILVER', 'STOCK', 'CRYPTO']
+          && data().source in ['ALTINKAYNAK', 'GOLD_API', 'YAHOO', 'COINGECKO']
+          && isNonEmptyString(data().symbol, 64)
+          && isShortString(data().name, 200)
+          && isNonEmptyString(data().unit, 16)
+          && isCurrency(data().currencyCode)
+          && data().sortOrder is int
+          && isMillis(data().createdAt)
+          && hasWriteMeta();
+      }
+
+      match /assetTrades/{tradeId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid)
+          && data().keys().hasOnly(['id', 'assetId', 'side', 'quantity', 'unitPrice', 'timestamp', 'accountId', 'cashAmount', 'note', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['id', 'assetId', 'side', 'quantity', 'unitPrice', 'timestamp', 'accountId', 'cashAmount', 'note', 'updatedAt', 'updatedBy'])
+          && idMatches(tradeId)
+          && isNonEmptyString(data().assetId, 128)
+          && data().side in ['BUY', 'SELL']
+          && isMoney(data().quantity) && data().quantity > 0
+          && isMoney(data().unitPrice)
+          && isMillis(data().timestamp)
+          && isNullableString(data().accountId, 128)
+          && (data().cashAmount == null || isMoney(data().cashAmount))
+          && isShortString(data().note, 2000)
           && hasWriteMeta();
       }
 
@@ -141,7 +224,7 @@ service cloud.firestore {
 
       match /budget/{docId} {
         allow read: if signedInAs(uid);
-        allow delete: if false;
+        allow delete: if signedInAs(uid) && deletingAccount();
         allow create, update: if signedInAs(uid)
           && docId == 'current'
           && data().keys().hasOnly(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
@@ -168,7 +251,7 @@ service cloud.firestore {
 
       match /settings/{docId} {
         allow read: if signedInAs(uid);
-        allow delete: if false;
+        allow delete: if signedInAs(uid) && deletingAccount();
         // Ayarlar merge ile kısmen yazılabilir; olmayan alanlar için varsayılan kullanılır.
         allow create, update: if signedInAs(uid)
           && docId == 'preferences'

@@ -25,27 +25,27 @@
 <nav><a href="#tr">Türkçe</a><a href="#en">English</a></nav>
 
 <section id="tr" lang="tr">
-<h1>Flows / GoFlows Gizlilik Politikası</h1>
-<p class="muted">Son güncelleme: 14 Aralık 2026. Bu politika, GoFlows Android uygulaması ve Flows Web (flowsbudget.app) için geçerlidir.</p>
+<h1>Flows Gizlilik Politikası</h1>
+<p class="muted">Son güncelleme: 14 Aralık 2026. Bu politika, Flows Android uygulaması (eski adıyla GoFlows), Flows iOS uygulaması ve Flows web sitesi (flowsbudget.app) için geçerlidir.</p>
 
 <h2>1. Kimiz</h2>
 <p>Flows, kişisel gelir-gider, bütçe ve birikim takibi için bir uygulamadır. Veri sorumlusu: Gökhan Sanay. İletişim: <a href="mailto:support@flowsbudget.app">support@flowsbudget.app</a></p>
 
 <h2>2. Hangi verileri işliyoruz</h2>
 <ul>
-<li><b>Hesap bilgileri:</b> Firebase Authentication ile e-posta/şifre (Android ve web) veya Google hesabı (web) ile giriş yaparsınız. E-posta adresiniz, görünen adınız ve kullanıcı kimliğiniz (uid) tutulur. Şifreniz Firebase tarafından saklanır; biz görmeyiz.</li>
+<li><b>Hesap bilgileri:</b> Firebase Authentication ile e-posta/şifre veya Google hesabı ile giriş yaparsınız (Android, iOS ve web). E-posta adresiniz, görünen adınız ve kullanıcı kimliğiniz (uid) tutulur. Şifreniz Firebase tarafından saklanır; biz görmeyiz.</li>
 <li><b>Profil:</b> Firestore'daki <code>users/{uid}</code> belgesine e-posta, ad, uid, son giriş ve oluşturulma zamanı yazılır. Web uygulamasında isterseniz küçültülmüş (256 px) profil fotoğrafı da bu belgede saklanır.</li>
-<li><b>Finansal veriler (Android):</b> İşlemler, kategoriler, hesaplar, bütçe/limit, birikim ve yatırım kayıtlarınız cihazınızda (Room veritabanı ve uygulama tercihleri) tutulur ve şu an Firestore'a gönderilmez.</li>
-<li><b>Finansal veriler (web):</b> İşlemler, kategoriler, bütçe, birikim katkıları ve ayarlar Firestore'da <code>users/{uid}/...</code> altında saklanır. Güvenlik kuralları bu verilere yalnızca ilgili kullanıcının erişmesine izin verir.</li>
-<li><b>Fiş tarama (Android):</b> Kamera ve ML Kit metin tanıma cihaz üzerinde çalışır. Fiş görüntüsü bize veya başka bir sunucuya gönderilmez. Japonca/Korece/Çince modeller ilk kullanımda Google Play Hizmetleri üzerinden indirilebilir.</li>
-<li><b>Sesle giriş (Android):</b> Mikrofon izni yalnızca siz sesli harcama girişini kullandığınızda kullanılır. Konuşma tanıma cihazınızın Android ses tanıma servisi (genellikle Google) tarafından yapılır; ses kaydı bize ulaşmaz.</li>
+<li><b>Finansal veriler:</b> İşlemler, kategoriler, hesaplar, bütçe/limit, birikim, yatırım kayıtları ve ortak ayarlar cihazlarınız arasında eşitlenmek için Firestore'da <code>users/{uid}/...</code> altında saklanır; telefonda ayrıca çevrimdışı kullanım için yerel bir kopya tutulur. Güvenlik kuralları bu verilere yalnızca ilgili kullanıcının erişmesine izin verir. Fiş görselleri buluta yüklenmez.</li>
+<li><b>Fiş tarama:</b> Kamera ve metin tanıma (Android'de ML Kit, iOS'ta Apple Vision) cihaz üzerinde çalışır. Fiş görüntüsü bize veya başka bir sunucuya gönderilmez. Japonca/Korece/Çince modeller ilk kullanımda Google Play Hizmetleri üzerinden indirilebilir.</li>
+<li><b>Sesle giriş:</b> Mikrofon izni yalnızca siz sesli harcama girişini kullandığınızda kullanılır. Konuşma tanıma cihazınızın ses tanıma servisi (Android'de genellikle Google, iOS'ta Apple) tarafından yapılır; ses kaydı bize ulaşmaz.</li>
+<li><b>Uygulama kilidi:</b> İsterseniz uygulama parmak izi, Face ID veya cihaz şifresiyle kilitlenir. Biyometrik veriler cihazınızdan çıkmaz; uygulama yalnızca doğrulamanın başarılı olup olmadığını öğrenir.</li>
 <li><b>Analitik (Android):</b> Uygulama Firebase Analytics SDK'sını içerir; Google anonim kullanım ve cihaz bilgisi toplayabilir. Finansal kayıtlarınız analitiğe gönderilmez.</li>
 <li><b>Döviz kurları ve fiyatlar:</b> Kurlar open.er-api.com'dan; yatırım fiyatları (altın, kripto, hisse) altinkaynak.com, gold-api.com, CoinGecko ve Yahoo Finance'ten alınır. Bu isteklerde yalnızca para birimi kodları ve sembol adları gider; hesabınıza veya verinize ait bilgi gitmez.</li>
 </ul>
 
 <h2>3. Yedekleme (isteğe bağlı)</h2>
 <ul>
-<li><b>Google Drive:</b> Siz bağlarsanız yedek dosyası kendi Drive'ınızda "GoFlows" klasörüne yüklenir. Yalnızca <code>drive.file</code> yetkisi istenir: uygulama sadece kendi oluşturduğu dosyaları görebilir, Drive'daki diğer dosyalarınıza erişemez. Erişim belirteci saklanmaz. Bağlantıyı Google Hesabı ayarlarından istediğiniz an kaldırabilirsiniz.</li>
+<li><b>Google Drive:</b> Siz bağlarsanız yedek dosyası kendi Drive'ınızda "Flows" klasörüne (eski sürümlerde "GoFlows") yüklenir. Yalnızca <code>drive.file</code> yetkisi istenir: uygulama sadece kendi oluşturduğu dosyaları görebilir, Drive'daki diğer dosyalarınıza erişemez. Erişim belirteci saklanmaz. Bağlantıyı Google Hesabı ayarlarından istediğiniz an kaldırabilirsiniz.</li>
 <li><b>E-posta / dosya:</b> Yedeği kendinize e-postayla veya dosya olarak gönderebilirsiniz; bu, cihazınızdaki uygulamalar üzerinden yapılır.</li>
 <li><b>Android bulut yedeği:</b> Cihazınızda açıksa, Android'in yedekleme servisi uygulama verilerini Google hesabınıza yedekleyebilir (ekran kilidi varsa uçtan uca şifreli).</li>
 </ul>
@@ -54,7 +54,7 @@
 <p>Verilerinizi yalnızca uygulamayı çalıştırmak (giriş, eşitleme, bütçe ve rapor hesapları, hatırlatma ve bildirimler) için kullanırız. Verilerinizi satmayız, reklam için kullanmayız ve üçüncü taraflarla paylaşmayız; yalnızca yukarıda anılan hizmet sağlayıcılar (Google Firebase/Drive ve fiyat/kur kaynakları) işlevin gerektirdiği ölçüde yer alır.</p>
 
 <h2>5. Saklama ve silme</h2>
-<p>Hesap verileriniz hesabınız var olduğu sürece saklanır. Hesabınızın ve Firestore'daki tüm verilerinizin silinmesini <a href="mailto:support@flowsbudget.app">support@flowsbudget.app</a> adresine kayıtlı e-postanızla yazarak isteyebilirsiniz. Cihazdaki veriler uygulamayı kaldırdığınızda silinir; Drive'daki yedekleri kendi Drive'ınızdan silebilirsiniz.</p>
+<p>Hesap verileriniz hesabınız var olduğu sürece saklanır. Hesabınızı ve buluttaki bütün verilerinizi uygulamadan kendiniz silebilirsiniz: Android ve iOS'ta Ayarlar → Hesap → Hesabı sil, web'de Ayarlar → Hesabı sil. Uygulamaya erişemiyorsanız silme isteğini <a href="mailto:support@flowsbudget.app">support@flowsbudget.app</a> adresine kayıtlı e-postanızla yazarak da iletebilirsiniz. Cihazdaki veriler uygulamayı kaldırdığınızda silinir; Drive'daki yedekleri kendi Drive'ınızdan silebilirsiniz.</p>
 
 <h2>6. Haklarınız</h2>
 <p>Verilerinize erişme, düzeltme, silme ve taşıma haklarına sahipsiniz (KVKK ve GDPR kapsamında). Uygulamadaki yedekleme/dışa aktarma ile verinizi alabilir, yukarıdaki adresten bize ulaşabilirsiniz.</p>
@@ -67,27 +67,27 @@
 </section>
 
 <section id="en" lang="en">
-<h1>Flows / GoFlows Privacy Policy</h1>
-<p class="muted">Last updated: December 14, 2026. This policy covers the GoFlows Android app and Flows Web (flowsbudget.app).</p>
+<h1>Flows Privacy Policy</h1>
+<p class="muted">Last updated: December 14, 2026. This policy covers the Flows Android app (formerly GoFlows), the Flows iOS app and the Flows website (flowsbudget.app).</p>
 
 <h2>1. Who we are</h2>
 <p>Flows is an app for tracking personal income, expenses, budgets and savings. Data controller: Gökhan Sanay. Contact: <a href="mailto:support@flowsbudget.app">support@flowsbudget.app</a></p>
 
 <h2>2. Data we process</h2>
 <ul>
-<li><b>Account data:</b> You sign in with Firebase Authentication using email/password (Android and web) or a Google account (web). We keep your email address, display name and user ID (uid). Your password is handled by Firebase; we never see it.</li>
+<li><b>Account data:</b> You sign in with Firebase Authentication using email/password or a Google account (Android, iOS and web). We keep your email address, display name and user ID (uid). Your password is handled by Firebase; we never see it.</li>
 <li><b>Profile:</b> The Firestore document <code>users/{uid}</code> stores your email, name, uid, last sign-in and creation time. On the web app, an optional downsized (256 px) profile photo is stored in the same document.</li>
-<li><b>Financial data (Android):</b> Transactions, categories, accounts, budgets/limits, savings and investment records are kept on your device (Room database and app preferences) and are currently not uploaded to Firestore.</li>
-<li><b>Financial data (web):</b> Transactions, categories, budget, savings contributions and settings are stored in Firestore under <code>users/{uid}/...</code>. Security rules allow only the owning user to access them.</li>
-<li><b>Receipt scanning (Android):</b> The camera and ML Kit text recognition run on your device. Receipt images are not sent to us or any other server. Japanese/Korean/Chinese models may be downloaded through Google Play services on first use.</li>
-<li><b>Voice entry (Android):</b> The microphone permission is used only when you use voice expense entry. Speech recognition is performed by your device's Android speech service (usually Google); the audio does not reach us.</li>
+<li><b>Financial data:</b> Transactions, categories, accounts, budgets/limits, savings, investment records and shared settings are stored in Firestore under <code>users/{uid}/...</code> so they sync between your devices; the phone apps also keep a local copy for offline use. Security rules allow only the owning user to access them. Receipt images are not uploaded.</li>
+<li><b>Receipt scanning:</b> The camera and text recognition (ML Kit on Android, Apple Vision on iOS) run on your device. Receipt images are not sent to us or any other server. Japanese/Korean/Chinese models may be downloaded through Google Play services on first use.</li>
+<li><b>Voice entry:</b> The microphone permission is used only when you use voice expense entry. Speech recognition is performed by your device's speech service (usually Google on Android, Apple on iOS); the audio does not reach us.</li>
+<li><b>App lock:</b> If you turn it on, the app is unlocked with your fingerprint, Face ID or device passcode. Biometric data never leaves your device; the app only learns whether the check succeeded.</li>
 <li><b>Analytics (Android):</b> The app includes the Firebase Analytics SDK; Google may collect anonymous usage and device information. Your financial records are not sent to analytics.</li>
 <li><b>Exchange rates and prices:</b> Rates come from open.er-api.com; investment prices (gold, crypto, stocks) from altinkaynak.com, gold-api.com, CoinGecko and Yahoo Finance. These requests contain only currency codes and symbols, nothing about you or your data.</li>
 </ul>
 
 <h2>3. Backups (optional)</h2>
 <ul>
-<li><b>Google Drive:</b> If you connect it, the backup file is uploaded to a "GoFlows" folder in your own Drive. Only the <code>drive.file</code> scope is requested: the app can see only files it created and cannot access your other Drive files. The access token is not stored. You can revoke access at any time in your Google Account settings.</li>
+<li><b>Google Drive:</b> If you connect it, the backup file is uploaded to a "Flows" folder (named "GoFlows" in older versions) in your own Drive. Only the <code>drive.file</code> scope is requested: the app can see only files it created and cannot access your other Drive files. The access token is not stored. You can revoke access at any time in your Google Account settings.</li>
 <li><b>Email / file:</b> You can send the backup to yourself by email or as a file, using apps on your device.</li>
 <li><b>Android cloud backup:</b> If enabled on your device, Android's backup service may back up app data to your Google account (end-to-end encrypted when a screen lock is set).</li>
 </ul>
@@ -96,7 +96,7 @@
 <p>We use your data only to run the app (sign-in, sync, budget and report calculations, reminders and notifications). We do not sell your data, use it for advertising or share it with third parties, except the service providers named above (Google Firebase/Drive and the rate/price sources) to the extent the feature requires.</p>
 
 <h2>5. Retention and deletion</h2>
-<p>Account data is kept while your account exists. To have your account and all your Firestore data deleted, write to <a href="mailto:support@flowsbudget.app">support@flowsbudget.app</a> from your registered email. On-device data is removed when you uninstall the app; you can delete Drive backups from your own Drive.</p>
+<p>Account data is kept while your account exists. You can delete your account and all your cloud data yourself in the app: Settings → Account → Delete account on Android and iOS, Settings → Delete account on the web. If you cannot access the app, you can also request deletion by writing to <a href="mailto:support@flowsbudget.app">support@flowsbudget.app</a> from your registered email. On-device data is removed when you uninstall the app; you can delete Drive backups from your own Drive.</p>
 
 <h2>6. Your rights</h2>
 <p>You have the right to access, correct, delete and port your data (under KVKK and GDPR). You can export your data with the in-app backup, and contact us at the address above.</p>
