@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { setDictionary } from '../i18n'
+import trDict from '../i18n/locales/tr.json'
 import { mergeCategories, categoryIdByName } from './categories'
 import { convert } from './currency'
 import { parseAmount } from './format'
@@ -25,6 +27,9 @@ const tx = (over: Partial<Transaction> = {}): Transaction => ({
   paymentMethod: 'CREDIT_CARD', isAiScanned: false, isRecurring: false, recurringPeriod: null,
   recurringDayOfWeek: 1, recurringDayOfMonth: 1, recurringId: null, ...over,
 })
+
+// Metin beklentileri Türkçe arayüze göre yazıldı.
+beforeAll(() => setDictionary('tr', trDict))
 
 describe('işlem dönüşümü', () => {
   it('Android ile aynı alanları yazar', () => {

@@ -1,3 +1,5 @@
+import { uiLocale } from '../i18n'
+
 // Bütçe dönemi: başlangıç günü 1 değilse ay, o günden başlar. Android: yearMonthOf / periodStartMillis.
 
 export interface Period {
@@ -33,14 +35,13 @@ export function samePeriod(a: Period, b: Period): boolean {
   return a.year === b.year && a.month === b.month
 }
 
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
-const SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
-
+/** "Aralık 2026"; başlangıç günü 1 değilse aralık da eklenir: "Aralık 2026 (15 Ara – 14 Oca)". */
 export function periodLabel(p: Period, startDay: number): string {
-  const base = `${MONTHS[p.month]} ${p.year}`
-  if (clampDay(startDay) <= 1) return base
+  const locale = uiLocale()
+  const base = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(p.year, p.month, 1))
+  const label = base.charAt(0).toLocaleUpperCase(locale) + base.slice(1)
+  if (clampDay(startDay) <= 1) return label
   const [start, end] = periodRange(p, startDay)
-  const s = new Date(start)
-  const e = new Date(end - 1)
-  return `${base} (${s.getDate()} ${SHORT[s.getMonth()]} – ${e.getDate()} ${SHORT[e.getMonth()]})`
+  const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
+  return `${label} (${short.format(start)} – ${short.format(end - 1)})`
 }

@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, CalendarClock, Pencil, Wallet } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
+import { t, tp } from '../i18n'
 import { Progress, StatCard } from '../components/ui'
 import { budgetSnapshot } from '../lib/budget'
 import { parseAmount } from '../lib/format'
@@ -75,32 +76,32 @@ export function Budget({ period }: { period: Period }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard icon={<ArrowUpRight size={18} />} label="Gelir" value={money(snap.income)} tone="text-gf-green" />
+        <StatCard icon={<ArrowUpRight size={18} />} label={t('gelir')} value={money(snap.income)} tone="text-gf-green" />
         <StatCard
           icon={<ArrowDownRight size={18} />}
-          label="Harcanan"
+          label={t('web_spent')}
           value={money(snap.fixedExpense + snap.variableExpense)}
           tone="text-gf-red"
-          hint={`Sabit ${money(snap.fixedExpense)} · Değişken ${money(snap.variableExpense)}`}
+          hint={`${t('sabit', money(snap.fixedExpense))} · ${t('degisken', money(snap.variableExpense))}`}
         />
         <StatCard
           icon={<CalendarClock size={18} />}
-          label="Ödenmemiş sabit ödemeler"
+          label={t('web_unpaid_fixed')}
           value={money(snap.unpaidReserve)}
           tone="text-gf-orange"
-          hint={snap.isCurrent ? `${snap.unpaidCount} ödeme bu dönem için ayrıldı` : 'Yalnızca içinde bulunulan dönemde hesaplanır'}
+          hint={snap.isCurrent ? tp('web_reserved_payments', snap.unpaidCount, snap.unpaidCount) : t('web_current_period_only')}
         />
         <StatCard
           icon={<Wallet size={18} />}
-          label="Harcanabilir"
+          label={t('harcanabilir_net_butce')}
           value={money(snap.safeToSpend)}
           tone={snap.safeToSpend >= 0 ? 'text-gf-green' : 'text-gf-red'}
           hint={
             snap.isCurrent
               ? snap.dailySafeLimit > 0
-                ? `Günde ${money(snap.dailySafeLimit)} · ${snap.remainingDays} gün kaldı`
-                : 'Bu dönem için harcanabilir tutar kalmadı'
-              : `Birikime ayrılan ${money(snap.savingsAllocated)}`
+                ? tp('gun_kaldi_gunluk_guvenli', snap.remainingDays, snap.remainingDays, money(snap.dailySafeLimit))
+                : t('bu_ayki_harcanabilir_butcen')
+              : t('birikim_2', money(snap.savingsAllocated))
           }
         />
       </div>
@@ -108,10 +109,8 @@ export function Budget({ period }: { period: Period }) {
       <section className="card p-5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-auto">
-            <h3 className="font-bold">Aylık toplam bütçe</h3>
-            <p className="text-xs text-gf-secondary mt-0.5">
-              Dönemdeki bütün harcamalar bu sınıra sayılır. Telefonla eşitlenir; %80'e gelince ve aşılınca telefon bildirim gönderir.
-            </p>
+            <h3 className="font-bold">{t('aylik_toplam_butce')}</h3>
+            <p className="text-xs text-gf-secondary mt-0.5">{t('aylik_toplam_butce_aciklama')}</p>
           </div>
           {editingTotal ? (
             <form onSubmit={saveTotal} className="flex items-center gap-1.5">
@@ -119,17 +118,17 @@ export function Budget({ period }: { period: Period }) {
                 autoFocus
                 inputMode="decimal"
                 className="input w-32 py-1 px-2"
-                placeholder="Sınır yok"
-                aria-label="Aylık toplam bütçe"
+                placeholder={t('fam_limit_none')}
+                aria-label={t('aylik_toplam_butce')}
                 value={totalDraft}
                 onChange={(e) => setTotalDraft(e.target.value)}
               />
-              <button type="submit" className="btn-primary py-1 px-3 text-xs">Kaydet</button>
-              <button type="button" className="btn-ghost py-1 px-2 text-xs" onClick={() => setEditingTotal(false)}>Vazgeç</button>
+              <button type="submit" className="btn-primary py-1 px-3 text-xs">{t('kaydet')}</button>
+              <button type="button" className="btn-ghost py-1 px-2 text-xs" onClick={() => setEditingTotal(false)}>{t('vazgec')}</button>
             </form>
           ) : (
             <button type="button" className="btn-ghost py-1 px-3 text-xs flex items-center gap-1.5" onClick={startTotalEdit}>
-              <Pencil size={13} /> {monthlyLimit > 0 ? 'Düzenle' : 'Sınır koy'}
+              <Pencil size={13} /> {monthlyLimit > 0 ? t('duzenle') : t('web_set_limit')}
             </button>
           )}
         </div>
@@ -140,15 +139,15 @@ export function Budget({ period }: { period: Period }) {
                 <b className="text-white">{money(totalSpent)}</b> / {money(monthlyLimit)}
               </span>
               <span className={totalRemaining >= 0 ? 'text-gf-green font-semibold' : 'text-gf-red font-semibold'}>
-                {totalRemaining >= 0 ? `Kalan ${money(totalRemaining)}` : `Aşım ${money(-totalRemaining)}`}
+                {totalRemaining >= 0 ? t('kalan', money(totalRemaining)) : t('asim', money(-totalRemaining))}
               </span>
             </div>
             <Progress
               ratio={totalSpent / monthlyLimit}
               color={totalSpent > monthlyLimit ? 'var(--color-gf-red)' : totalSpent >= monthlyLimit * 0.8 ? 'var(--color-gf-orange)' : 'var(--color-gf-green)'}
-              label="Aylık toplam bütçe kullanımı"
+              label={`${t('aylik_toplam_butce')} · ${t('kullanim')}`}
             />
-            {dailyShare > 0 && <p className="text-xs text-gf-secondary mt-2">Dönem sonuna kadar günde {money(dailyShare)} harcayabilirsin.</p>}
+            {dailyShare > 0 && <p className="text-xs text-gf-secondary mt-2">{t('aylik_toplam_butce_gunluk', money(dailyShare))}</p>}
           </div>
         )}
       </section>
@@ -156,21 +155,19 @@ export function Budget({ period }: { period: Period }) {
       <section className="card p-5">
         <div className="flex flex-wrap items-center gap-3 mb-4">
           <div className="mr-auto">
-            <h3 className="font-bold">Kategori limitleri</h3>
-            <p className="text-xs text-gf-secondary mt-0.5">
-              Limitler ana para biriminde tutulur ve telefondaki uygulamayla eşitlenir. %80'e gelince ve aşılınca telefon bildirim gönderir.
-            </p>
+            <h3 className="font-bold">{t('kategori_limitleri')}</h3>
+            <p className="text-xs text-gf-secondary mt-0.5">{t('web_limits_desc')}</p>
           </div>
           <label className="flex items-center gap-2 text-xs text-gf-secondary cursor-pointer">
             <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} className="accent-[var(--color-gf-green)]" />
-            Tüm gider kategorilerini göster
+            {t('web_show_all_expense_cats')}
           </label>
         </div>
 
         {totalLimit > 0 && (
           <div className="rounded-xl bg-gf-bg/60 border border-gf-divider p-4 mb-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-2">
-              <span className="font-semibold">Limitli kategorilerde toplam</span>
+              <span className="font-semibold">{t('web_limited_total')}</span>
               <span className="text-gf-secondary">
                 <b className="text-white">{money(totalLimitedSpent)}</b> / {money(totalLimit)}
               </span>
@@ -178,20 +175,18 @@ export function Budget({ period }: { period: Period }) {
             <Progress
               ratio={totalLimitedSpent / totalLimit}
               color={totalLimitedSpent > totalLimit ? 'var(--color-gf-red)' : totalLimitedSpent >= totalLimit * 0.8 ? 'var(--color-gf-orange)' : 'var(--color-gf-green)'}
-              label="Toplam limit kullanımı"
+              label={t('web_limited_total')}
             />
             {overCount > 0 && (
               <p className="flex items-center gap-1.5 text-xs text-gf-red mt-2">
-                <AlertTriangle size={13} /> {overCount} kategoride limit aşıldı
+                <AlertTriangle size={13} /> {tp('web_over_count', overCount, overCount)}
               </p>
             )}
           </div>
         )}
 
         {rows.length === 0 ? (
-          <p className="text-sm text-gf-secondary py-6 text-center">
-            Bu dönemde harcama ya da limit yok. “Tüm gider kategorilerini göster” ile bir kategoriye limit koyabilirsiniz.
-          </p>
+          <p className="text-sm text-gf-secondary py-6 text-center">{t('web_limits_empty')}</p>
         ) : (
           <ul className="divide-y divide-gf-divider">
             {rows.map(({ category, spent, limit }) => {
@@ -214,32 +209,32 @@ export function Budget({ period }: { period: Period }) {
                               autoFocus
                               inputMode="decimal"
                               className="input w-28 py-1 px-2"
-                              placeholder="Limit yok"
-                              aria-label={`${category.name} limiti`}
+                              placeholder={t('fam_limit_none')}
+                              aria-label={t('fam_limit_set_title', category.name)}
                               value={draft}
                               onChange={(e) => setDraft(e.target.value)}
                               onKeyDown={(e) => e.key === 'Escape' && setEditingId(null)}
                             />
-                            <button type="submit" className="btn-primary py-1 px-2.5 text-xs">Kaydet</button>
+                            <button type="submit" className="btn-primary py-1 px-2.5 text-xs">{t('kaydet')}</button>
                           </form>
                         ) : (
                           <button
                             type="button"
                             onClick={() => startEdit(category.id)}
                             className="flex items-center gap-1.5 text-gf-secondary hover:text-white"
-                            aria-label={`${category.name} limitini düzenle`}
+                            aria-label={t('web_edit_limit', category.name)}
                           >
                             <span className={over ? 'text-gf-red font-semibold' : near ? 'text-gf-orange font-semibold' : ''}>{money(spent)}</span>
-                            <span>/ {limit > 0 ? money(limit) : 'limit yok'}</span>
+                            <span>/ {limit > 0 ? money(limit) : t('fam_limit_none')}</span>
                             <Pencil size={13} />
                           </button>
                         )}
                       </div>
                       {limit > 0 && (
                         <div className="mt-2 flex items-center gap-3">
-                          <div className="flex-1"><Progress ratio={spent / limit} color={barColor} label={`${category.name} limit kullanımı`} /></div>
-                          <span className={`text-xs w-24 text-right ${over ? 'text-gf-red' : 'text-gf-secondary'}`}>
-                            {over ? `${money(spent - limit)} aşıldı` : `${money(limit - spent)} kaldı`}
+                          <div className="flex-1"><Progress ratio={spent / limit} color={barColor} label={`${category.name} · ${t('kullanim')}`} /></div>
+                          <span className={`text-xs shrink-0 whitespace-nowrap text-right ${over ? 'text-gf-red' : 'text-gf-secondary'}`}>
+                            {over ? t('asim', money(spent - limit)) : t('kalan', money(limit - spent))}
                           </span>
                         </div>
                       )}

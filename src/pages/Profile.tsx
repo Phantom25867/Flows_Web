@@ -2,8 +2,9 @@ import { sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth'
 import { Camera, KeyRound, LogOut, Mail, Pencil, Trash2 } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
+import { t } from '../i18n'
 import { Avatar } from '../components/Avatar'
-import { COUNTRIES } from '../lib/countries'
+import { countryName } from '../lib/countries'
 import { currencyOf } from '../lib/currency'
 import { auth } from '../lib/firebase'
 import { formatDate } from '../lib/format'
@@ -25,7 +26,7 @@ export function Profile() {
   const hasOwnPhoto = !!profile.photoData
   const firstTx = transactions.length ? transactions[transactions.length - 1].timestamp : null
   const customCount = categories.filter((c) => c.isCustom).length
-  const country = COUNTRIES.find((c) => c.tag === settings.country)?.name ?? settings.country
+  const country = countryName(settings.country)
   const currency = currencyOf(settings.mainCurrency)
 
   function startEditing() {
@@ -44,7 +45,7 @@ export function Profile() {
     if (!first) return
     void saveProfileName(uid, first, last, display)
     setEditing(false)
-    setMessage({ text: 'Adınız ve soyadınız güncellendi.' })
+    setMessage({ text: t('web_name_updated') })
     try {
       await updateProfile(user, { displayName: display })
     } catch (err) {
@@ -60,9 +61,9 @@ export function Profile() {
     try {
       const data = await photoToDataUrl(file)
       void saveProfilePhoto(uid, data)
-      setMessage({ text: 'Profil fotoğrafınız güncellendi.' })
+      setMessage({ text: t('profil_resmi_guncellendi') })
     } catch (err) {
-      setMessage({ text: err instanceof Error ? err.message : 'Fotoğraf yüklenemedi.', error: true })
+      setMessage({ text: err instanceof Error ? err.message : t('gorsel_kaydedilemedi'), error: true })
     } finally {
       setBusy(false)
     }
@@ -70,13 +71,13 @@ export function Profile() {
 
   function removePhoto() {
     void saveProfilePhoto(uid, null)
-    setMessage({ text: 'Profil fotoğrafınız kaldırıldı.' })
+    setMessage({ text: t('web_photo_removed') })
   }
 
   async function resetPassword() {
     if (!user.email) return
     await sendPasswordResetEmail(auth, user.email)
-    setMessage({ text: `Şifre değiştirme bağlantısı ${user.email} adresine gönderildi.` })
+    setMessage({ text: t('sifre_sifirlama_baglantisi_adres', user.email) })
   }
 
   return (
@@ -88,7 +89,7 @@ export function Profile() {
             onClick={() => fileRef.current?.click()}
             disabled={busy}
             className="relative group rounded-full"
-            aria-label="Profil fotoğrafını değiştir"
+            aria-label={t('profil_resmini_degistir')}
           >
             <Avatar size={96} className={busy ? 'opacity-50' : ''} />
             <span className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-gf-green text-black grid place-items-center border-2 border-gf-card group-hover:scale-110 transition">
@@ -98,7 +99,7 @@ export function Profile() {
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onPhotoPicked(e)} data-testid="photo-input" />
           {hasOwnPhoto && (
             <button type="button" onClick={removePhoto} className="text-xs text-gf-secondary hover:text-gf-red flex items-center gap-1">
-              <Trash2 size={12} /> Fotoğrafı kaldır
+              <Trash2 size={12} /> {t('web_remove_photo')}
             </button>
           )}
         </div>
@@ -107,25 +108,25 @@ export function Profile() {
             <form onSubmit={saveName} className="space-y-3">
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="text-xs text-gf-secondary">Ad</span>
+                  <span className="text-xs text-gf-secondary">{t('web_first_name')}</span>
                   <input autoFocus required className="input mt-1" maxLength={100} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                 </label>
                 <label className="block">
-                  <span className="text-xs text-gf-secondary">Soyad</span>
+                  <span className="text-xs text-gf-secondary">{t('web_last_name')}</span>
                   <input className="input mt-1" maxLength={100} value={lastName} onChange={(e) => setLastName(e.target.value)} />
                 </label>
               </div>
               <div className="flex gap-2">
-                <button type="submit" className="btn-primary">Kaydet</button>
-                <button type="button" className="btn-ghost" onClick={() => setEditing(false)}>Vazgeç</button>
+                <button type="submit" className="btn-primary">{t('kaydet')}</button>
+                <button type="button" className="btn-ghost" onClick={() => setEditing(false)}>{t('vazgec')}</button>
               </div>
             </form>
           ) : (
             <>
-              <h3 className="text-xl font-bold">{shownName || 'Adsız kullanıcı'}</h3>
+              <h3 className="text-xl font-bold">{shownName || t('web_unnamed_user')}</h3>
               <p className="text-sm text-gf-secondary flex items-center gap-1.5 mt-1"><Mail size={14} /> {user.email}</p>
               <button type="button" onClick={startEditing} className="btn-ghost mt-3 flex items-center gap-1.5 text-sm">
-                <Pencil size={14} /> Ad ve soyadı düzenle
+                <Pencil size={14} /> {t('profili_duzenle')}
               </button>
             </>
           )}
@@ -143,25 +144,25 @@ export function Profile() {
       )}
 
       <section className="card p-5 grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <Info label="İşlem sayısı" value={String(transactions.length)} />
-        <Info label="İlk işlem" value={firstTx ? formatDate(firstTx, settings.country) : '—'} />
-        <Info label="Özel kategori" value={String(customCount)} />
-        <Info label="Ana para birimi" value={`${currency.symbol} ${currency.code}`} />
-        <Info label="Ülke" value={country} />
+        <Info label={t('islem_adedi')} value={String(transactions.length)} />
+        <Info label={t('web_first_transaction')} value={firstTx ? formatDate(firstTx) : '—'} />
+        <Info label={t('web_custom_categories')} value={String(customCount)} />
+        <Info label={t('ana_para_birimi')} value={`${currency.symbol} ${currency.code}`} />
+        <Info label={t('ulke')} value={country} />
         <Info
-          label="Üyelik"
-          value={user.metadata.creationTime ? formatDate(Date.parse(user.metadata.creationTime), settings.country) : '—'}
+          label={t('web_member_since')}
+          value={user.metadata.creationTime ? formatDate(Date.parse(user.metadata.creationTime)) : '—'}
         />
       </section>
 
       <section className="card p-5 flex flex-wrap gap-3">
         {hasPassword && (
           <button type="button" onClick={() => void resetPassword()} className="btn-ghost flex items-center gap-1.5">
-            <KeyRound size={15} /> Şifre değiştir
+            <KeyRound size={15} /> {t('web_change_password')}
           </button>
         )}
         <button type="button" onClick={() => void signOut(auth)} className="btn-ghost flex items-center gap-1.5 text-gf-red">
-          <LogOut size={15} /> Çıkış yap
+          <LogOut size={15} /> {t('cikis_yap')}
         </button>
       </section>
     </div>

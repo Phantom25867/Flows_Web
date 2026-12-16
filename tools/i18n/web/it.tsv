@@ -1,0 +1,138 @@
+web_add_to_savings	Aggiungi ai risparmi
+web_all_time	Sempre
+web_amount_capped	L'importo è stato limitato per non superare l'obiettivo.
+web_auth_subtitle	Accedi con l'account Flows del telefono; i tuoi dati si sincronizzano subito.
+web_back_to_current	Torna al periodo in corso
+web_based_on_days#one	Su %1$s giorno
+web_based_on_days#other	Su %1$s giorni
+web_categories	Categorie
+web_categories_sync_hint	Le categorie aggiunte compaiono su tutti i tuoi dispositivi.
+web_change_password	Cambia password
+web_chart	Grafico
+web_chart_aria	%1$s spesi finora in questo periodo; %2$s nello stesso giorno del periodo precedente.
+web_chart_empty	Quando aggiungi la prima spesa, qui compare la curva delle spese giornaliere confrontata con il periodo precedente.
+web_color	Colore %1$s
+web_confirm_delete	Conferma eliminazione
+web_contribution_history	Storico dei versamenti
+web_copied	Copiato
+web_copy	Copia
+web_current_period_only	Calcolato solo per il periodo in corso
+web_custom	Personalizzata
+web_custom_categories	Categorie personalizzate
+web_daily_avg_spending	Spesa media giornaliera
+web_delete_confirm_word	ELIMINA
+web_edit_limit	Modifica limite di %1$s
+web_enter_title	Inserisci un titolo.
+web_expense_amount	Spesa %1$s
+web_expense_breakdown	Ripartizione delle spese
+web_expense_vs_prev	Spese rispetto al periodo precedente
+web_first_name	Nome
+web_first_transaction	Prima transazione
+web_google_popup_closed	La finestra di Google è stata chiusa.
+web_greeting_day	Buon pomeriggio
+web_greeting_evening	Buonasera
+web_greeting_morning	Buongiorno
+web_greeting_night	Buonanotte
+web_image_open_failed	Impossibile aprire questa immagine. Prova un JPG o PNG.
+web_income_sources	Fonti di entrata
+web_income_spent	Entrate spese: %1$s
+web_invalid_amount	Inserisci un importo valido.
+web_invalid_email	Inserisci un indirizzo email valido.
+web_last_name	Cognome
+web_left_in_period	Rimanente (%1$s)
+web_less_amount	%1$s in meno
+web_limited_total	Totale nelle categorie con limite
+web_limits_desc	I limiti sono nella valuta principale e si sincronizzano su tutti i dispositivi. Il telefono ti avvisa all'80%% e quando vengono superati.
+web_limits_empty	Nessuna spesa o limite in questo periodo. Usa "Mostra tutte le categorie di spesa" per impostare un limite.
+web_loading	Caricamento dati
+web_main_menu	Menu principale
+web_mark_paid	Pagato
+web_member_since	Iscritto dal
+web_menu	Menu
+web_more_amount	%1$s in più
+web_name_updated	Il tuo nome è stato aggiornato.
+web_nav_analysis	Analisi
+web_nav_budget_desc	Importo disponibile e limiti di categoria
+web_nav_categories_desc	Categorie di entrata e di spesa
+web_nav_planning	Pianificazione
+web_nav_profile_desc	Nome, foto e dati dell'account
+web_nav_reports_desc	Confronti e ripartizioni per periodo
+web_nav_transactions_desc	Tutte le entrate e le spese
+web_net	Netto
+web_new_expense_category	Nuova categoria di spesa
+web_new_income_category	Nuova categoria di entrata
+web_no_contributions	Ancora nessun versamento
+web_no_contributions_text	Gli importi aggiunti ai risparmi compaiono qui con la data.
+web_no_prev_spending	Nessuna spesa nel periodo precedente
+web_no_recurring	Nessuna transazione ricorrente
+web_no_report_data	Nessun dato per i report
+web_no_report_data_text	Nessuna transazione in questo periodo né nei 5 precedenti. I report compaiono qui man mano che aggiungi transazioni.
+web_no_spending_period	Ancora nessuna spesa in questo periodo.
+web_no_target_yet	Nessun obiettivo ancora. Impostane uno qui sotto.
+web_no_upcoming	Nessun pagamento in arrivo
+web_no_upcoming_text	Nessuna spesa ricorrente non pagata in questo intervallo. Attiva "Ricorrente" quando aggiungi una spesa per seguirla qui.
+web_onboard_hide	Nascondi i primi passi
+web_onboard_limit_text	Imposta limiti mensili per categorie come spesa o trasporti.
+web_onboard_limit_title	Imposta un limite di categoria
+web_onboard_progress	Prepara il tuo budget in pochi passi. %1$s/%2$s completati.
+web_onboard_savings_text	Inserisci un importo obiettivo per i tuoi risparmi.
+web_onboard_savings_title	Imposta un obiettivo di risparmio
+web_onboard_sync	Accedi all'app Flows sul telefono con lo stesso account e i dati si sincronizzano subito in entrambe le direzioni.
+web_onboard_tx_text	Registra un'entrata o una spesa.
+web_onboard_tx_title	Aggiungi la tua prima transazione
+web_open	Apri %1$s
+web_over_count#one	Limite superato in %1$s categoria
+web_over_count#other	Limite superato in %1$s categorie
+web_overspent_period	In questo periodo hai speso più delle tue entrate.
+web_percent_done	%1$s completato
+web_period	Periodo
+web_period_closed	Questo periodo è terminato.
+web_period_elapsed	Periodo trascorso: %1$s
+web_photo_removed	La tua foto profilo è stata rimossa.
+web_plans_hint	Fai clic su un piano per modificarlo; la modifica compare anche sul telefono.
+web_prev_period	Periodo precedente
+web_profile	Profilo
+web_reminders_phone	I promemoria di pagamento arrivano come notifiche dall'app sul telefono.
+web_remove_photo	Rimuovi foto
+web_reserved_payments#one	%1$s pagamento riservato per questo periodo
+web_reserved_payments#other	%1$s pagamenti riservati per questo periodo
+web_savings_deducted	L'importo aggiunto viene sottratto dal budget disponibile di questo periodo.
+web_savings_fix_hint	Corregge solo il totale, senza aggiungere voci allo storico.
+web_send_link	Invia link
+web_set_limit	Imposta limite
+web_set_target_first	Imposta prima un obiettivo di risparmio.
+web_shared_settings	Impostazioni condivise
+web_shared_settings_hint	Queste impostazioni si sincronizzano su tutti i tuoi dispositivi.
+web_show_all_expense_cats	Mostra tutte le categorie di spesa
+web_show_balances	Mostra saldi
+web_signed_in_as	Accesso come %1$s
+web_spendable_this_period	Disponibile da spendere in questo periodo
+web_spending_by_category	Spese per categoria
+web_spending_flow	Andamento delle spese
+web_spent	Speso
+web_subcategory	Sottocategoria
+web_sync_connecting	Connessione…
+web_sync_offline	Offline, si sincronizzerà più tardi
+web_sync_pending	Invio…
+web_sync_synced	Sincronizzato con tutti i dispositivi
+web_table	Tabella
+web_target	Obiettivo
+web_target_already_reached	Hai già raggiunto il tuo obiettivo.
+web_this_device	Questo dispositivo
+web_this_period	Questo periodo
+web_time_range	Intervallo di tempo
+web_top5_expenses	Le 5 spese maggiori
+web_total	Totale
+web_trend_aria	%1$s: entrate %2$s, spese %3$s
+web_trend_title	Ultimi %1$s periodi: entrate e spese
+web_tx_count#one	%1$s transazione
+web_tx_count#other	%1$s transazioni
+web_type_to_confirm	Scrivi %1$s per confermare
+web_unknown_category	Categoria sconosciuta
+web_unnamed_user	Utente senza nome
+web_unpaid_fixed	Pagamenti ricorrenti non pagati
+web_upcoming_desc	Spese ricorrenti non pagate in scadenza nei prossimi %1$s giorni.
+web_vs_prev_same_day	rispetto allo stesso giorno del periodo precedente
+web_welcome	Benvenuto in Flows
+web_welcome_name	Benvenuto in Flows, %1$s
+web_wrong_password	Password errata.

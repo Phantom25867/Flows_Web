@@ -1,5 +1,6 @@
 // Aile bütçesi: saf modeller ve hesaplar. Android: data/family/FamilyModels.kt, iOS: Domain/FamilyModels.swift.
 // Veri modeli: docs/veri-modeli.md → "Aile bütçesi".
+import { t } from '../i18n'
 import { type Budget, type Transaction, transactionFromDoc } from './model'
 
 export const MAX_MEMBERS = 6
@@ -94,7 +95,7 @@ export function nextOwner(h: Household, leavingUid: string): string | null {
 }
 
 export function memberName(h: Household, uid: string): string {
-  return h.memberNames[uid]?.trim() || (h.memberUids.includes(uid) ? 'Üye' : 'Eski üye')
+  return h.memberNames[uid]?.trim() || (h.memberUids.includes(uid) ? t('fam_unnamed_member') : t('fam_former_member'))
 }
 
 export interface FamilySummary {

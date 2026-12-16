@@ -21,6 +21,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Çeviriler (tsv ↔ json, 10 dil)
+        run: npm run i18n -- --check
       - name: Tür denetimi ve derleme
         run: npm run build
       - name: Birim testleri

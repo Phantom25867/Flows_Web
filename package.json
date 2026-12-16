@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "i18n": "node tools/i18n/generate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

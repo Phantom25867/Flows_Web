@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { setDictionary } from '../i18n'
+import trDict from '../i18n/locales/tr.json'
 import {
   type FamilyTransaction,
   familyLimitState,
@@ -16,6 +18,9 @@ const tx = (p: Partial<FamilyTransaction>): FamilyTransaction => ({
   accountId: 'family', timestamp: 100, note: '', paymentMethod: 'CASH', isAiScanned: false, isRecurring: false,
   recurringPeriod: null, recurringDayOfWeek: 1, recurringDayOfMonth: 1, recurringId: null, createdBy: 'a', ...p,
 })
+
+// Metin beklentileri Türkçe arayüze göre yazıldı.
+beforeAll(() => setDictionary('tr', trDict))
 
 describe('aile', () => {
   it('davet kodu kurallara uyar', () => {

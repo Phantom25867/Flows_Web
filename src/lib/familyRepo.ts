@@ -16,12 +16,12 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
+import { t } from '../i18n'
 import { db } from './firebase'
 import {
   type FamilyTransaction,
   type Household,
   INVITE_DAYS,
-  MAX_MEMBERS,
   generateInviteCode,
   householdFromDoc,
   inviteFromDoc,
@@ -68,14 +68,14 @@ export async function createInvite(uid: string, hid: string): Promise<{ code: st
     rememberInvite(hid, code)
     return { code, expiresAt }
   }
-  throw new FamilyError('Davet kodu oluşturulamadı. Lütfen tekrar deneyin.')
+  throw new FamilyError(t('fam_err_generic'))
 }
 
 export async function joinWithCode(uid: string, displayName: string, code: string): Promise<void> {
   const snap = await getDoc(doc(db, 'invites', code))
   const invite = snap.exists() ? inviteFromDoc(code, snap.data()) : null
-  if (!invite) throw new FamilyError('Bu davet kodu bulunamadı.')
-  if (invite.expiresAt <= Date.now()) throw new FamilyError('Bu davet kodunun süresi dolmuş. Yeni bir kod isteyin.')
+  if (!invite) throw new FamilyError(t('fam_err_code_not_found'))
+  if (invite.expiresAt <= Date.now()) throw new FamilyError(t('fam_err_code_expired'))
   try {
     await updateDoc(hRef(invite.householdId), {
       memberUids: arrayUnion(uid),
@@ -85,8 +85,8 @@ export async function joinWithCode(uid: string, displayName: string, code: strin
     })
   } catch (e) {
     const c = (e as { code?: string }).code
-    if (c === 'not-found') throw new FamilyError('Bu davetin ailesi artık yok.')
-    if (c === 'permission-denied') throw new FamilyError(`Aileye katılınamadı. Aile dolu olabilir (en çok ${MAX_MEMBERS} kişi).`)
+    if (c === 'not-found') throw new FamilyError(t('fam_err_code_not_found'))
+    if (c === 'permission-denied') throw new FamilyError(t('fam_err_full'))
     throw e
   }
 }
@@ -100,7 +100,7 @@ export async function removeMember(h: Household, uid: string): Promise<void> {
   }
   if (uid === h.ownerUid) {
     const next = nextOwner(h, uid)
-    if (!next) throw new FamilyError('Ailede tek kişi kaldınız; ayrılmak yerine aileyi silin.')
+    if (!next) throw new FamilyError(t('fam_leave_confirm_last'))
     patch.ownerUid = next
   }
   await updateDoc(hRef(h.id), patch)

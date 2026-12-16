@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { BUILT_IN_CATEGORIES } from './builtInCategories'
 import { type CustomCategory, type CustomSubCategory, type TxType, cssColor } from './model'
 
@@ -17,12 +18,13 @@ export function mergeCategories(custom: CustomCategory[], customSubs: CustomSubC
   const list: CategoryView[] = BUILT_IN_CATEGORIES.map((c) => ({
     id: c.id,
     type: c.type,
-    name: c.name,
+    // Yerleşik kategorinin adı, kimliğiyle aynı çeviri anahtarındadır (Android: nameKey).
+    name: t(c.id),
     icon: c.icon,
     color: c.color,
     isCustom: false,
     sortOrder: c.sortOrder,
-    subcategories: c.subcategories.map((s) => ({ ...s, isCustom: false })),
+    subcategories: c.subcategories.map((s) => ({ id: s.id, name: t(s.id), icon: s.icon, isCustom: false })),
   }))
   for (const c of custom) {
     if (list.some((x) => x.id === c.id)) continue
@@ -35,12 +37,12 @@ export function mergeCategories(custom: CustomCategory[], customSubs: CustomSubC
   return list.sort((a, b) => a.sortOrder - b.sortOrder)
 }
 
-const FALLBACK: CategoryView = {
-  id: 'unknown', type: 'EXPENSE', name: 'Bilinmeyen kategori', icon: 'category', color: '#84918D', isCustom: true, sortOrder: 999, subcategories: [],
-}
+const fallback = (): CategoryView => ({
+  id: 'unknown', type: 'EXPENSE', name: t('web_unknown_category'), icon: 'category', color: '#84918D', isCustom: true, sortOrder: 999, subcategories: [],
+})
 
 export function findCategory(list: CategoryView[], id: string): CategoryView {
-  return list.find((c) => c.id === id) ?? { ...FALLBACK, id }
+  return list.find((c) => c.id === id) ?? { ...fallback(), id }
 }
 
 export function subCategoryName(list: CategoryView[], categoryId: string, subId: string | null): string | null {
@@ -48,8 +50,12 @@ export function subCategoryName(list: CategoryView[], categoryId: string, subId:
   return findCategory(list, categoryId).subcategories.find((s) => s.id === subId)?.name ?? null
 }
 
-/** Eski web kayıtlarındaki kategori adını kimliğe çevirir (büyük/küçük harf duyarsız). */
+/**
+ * Eski web kayıtlarındaki kategori adını kimliğe çevirir (büyük/küçük harf duyarsız).
+ * Eski kayıtlar Türkçe adla yazıldı; yerleşik kategorilerde Türkçe ad da, arayüz dilindeki ad da tanınır.
+ */
 export function categoryIdByName(list: CategoryView[], name: string, type: TxType): string | undefined {
   const n = name.trim().toLocaleLowerCase('tr-TR')
-  return list.find((c) => c.type === type && c.name.toLocaleLowerCase('tr-TR') === n)?.id
+  const builtIn = BUILT_IN_CATEGORIES.find((c) => c.type === type && c.name.toLocaleLowerCase('tr-TR') === n)
+  return builtIn?.id ?? list.find((c) => c.type === type && c.name.toLocaleLowerCase('tr-TR') === n)?.id
 }

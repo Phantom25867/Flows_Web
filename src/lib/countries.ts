@@ -1,3 +1,5 @@
+import { uiLocale } from '../i18n'
+
 // Ülkeler (Android: AppCountry). country alanı dil etiketidir (tr-TR); sayı biçimini belirler.
 export const COUNTRIES: { tag: string; name: string; currency: string }[] = [
   { tag: 'tr-TR', name: 'Türkiye', currency: 'TRY' },
@@ -37,3 +39,13 @@ export const COUNTRIES: { tag: string; name: string; currency: string }[] = [
   { tag: 'en-ZA', name: 'Güney Afrika', currency: 'ZAR' },
   { tag: 'az-AZ', name: 'Azerbaycan', currency: 'AZN' },
 ]
+
+/** Ülke adı arayüz dilinde (Android: Locale.getDisplayCountry). */
+export function countryName(tag: string): string {
+  const region = tag.split('-')[1] ?? tag
+  try {
+    return new Intl.DisplayNames([uiLocale()], { type: 'region' }).of(region) ?? region
+  } catch {
+    return COUNTRIES.find((c) => c.tag === tag)?.name ?? region
+  }
+}

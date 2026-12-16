@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { useApp } from '../AppContext'
+import { t, tp } from '../i18n'
 import { upcomingPayments } from '../lib/budget'
 import { auth } from '../lib/firebase'
 import { periodOf } from '../lib/period'
@@ -37,35 +38,36 @@ export interface PageMeta {
   icon: LucideIcon
 }
 
+// Metinler modül yüklenirken bir kez çevrilir; dil değişince sayfa yeniden yüklendiği için güncel kalır.
 export const NAV: { title: string | null; items: PageMeta[] }[] = [
   {
     title: null,
     items: [
-      { id: 'dashboard', label: 'Genel Bakış', description: 'Bu dönemin özeti', icon: LayoutDashboard },
-      { id: 'transactions', label: 'İşlemler', description: 'Tüm gelir ve giderler', icon: ListOrdered },
+      { id: 'dashboard', label: t('genel_bakis'), description: t('aylik_gelir_gider_ve'), icon: LayoutDashboard },
+      { id: 'transactions', label: t('islemler'), description: t('web_nav_transactions_desc'), icon: ListOrdered },
     ],
   },
   {
-    title: 'Planlama',
+    title: t('web_nav_planning'),
     items: [
-      { id: 'budget', label: 'Bütçe', description: 'Harcanabilir tutar ve kategori limitleri', icon: WalletCards },
-      { id: 'savings', label: 'Birikim', description: 'Birikim hedefi ve kumbara', icon: PiggyBank },
-      { id: 'upcoming', label: 'Yaklaşan Ödemeler', description: 'Tekrarlayan ödemeler ve vadeleri', icon: CalendarClock },
-      { id: 'family', label: 'Aile Bütçesi', description: 'Ailenizle ortak harcamalar ve limitler', icon: Users },
+      { id: 'budget', label: t('butce'), description: t('web_nav_budget_desc'), icon: WalletCards },
+      { id: 'savings', label: t('birikim'), description: t('hedeflenen_birikim_ve_kumbara'), icon: PiggyBank },
+      { id: 'upcoming', label: t('yaklasan_odemeler'), description: t('yaklasan_faturalar_ve_sabit'), icon: CalendarClock },
+      { id: 'family', label: t('fam_title'), description: t('fam_card_desc'), icon: Users },
     ],
   },
   {
-    title: 'Analiz',
+    title: t('web_nav_analysis'),
     items: [
-      { id: 'reports', label: 'Raporlar', description: 'Dönemler arası karşılaştırma ve dağılımlar', icon: BarChart3 },
-      { id: 'categories', label: 'Kategoriler', description: 'Gelir ve gider kategorileri', icon: Shapes },
+      { id: 'reports', label: t('raporlar'), description: t('web_nav_reports_desc'), icon: BarChart3 },
+      { id: 'categories', label: t('web_categories'), description: t('web_nav_categories_desc'), icon: Shapes },
     ],
   },
   {
-    title: 'Hesap',
+    title: t('hesap'),
     items: [
-      { id: 'profile', label: 'Profil', description: 'Ad, fotoğraf ve hesap bilgileri', icon: UserRound },
-      { id: 'settings', label: 'Ayarlar', description: 'Para birimi, dönem ve bildirim ayarları', icon: SettingsIcon },
+      { id: 'profile', label: t('web_profile'), description: t('web_nav_profile_desc'), icon: UserRound },
+      { id: 'settings', label: t('ayarlar'), description: t('para_birimi_dil_ve'), icon: SettingsIcon },
     ],
   },
 ]
@@ -101,20 +103,20 @@ export function Sidebar({ page, onNavigate, collapsed, onToggleCollapsed, mobile
 
   const badgeFor = (id: Page) =>
     id === 'upcoming' && badges.upcoming > 0
-      ? { n: badges.upcoming, cls: 'bg-gf-orange/15 text-gf-orange', title: `${badges.upcoming} yaklaşan ödeme` }
+      ? { n: badges.upcoming, cls: 'bg-gf-orange/15 text-gf-orange', title: tp('payment_count', badges.upcoming, badges.upcoming) }
       : id === 'budget' && badges.over > 0
-        ? { n: badges.over, cls: 'bg-gf-red/15 text-gf-red', title: `${badges.over} kategoride limit aşıldı` }
+        ? { n: badges.over, cls: 'bg-gf-red/15 text-gf-red', title: tp('web_over_count', badges.over, badges.over) }
         : null
 
   // Mobil çekmecede her zaman tam genişlik gösterilir.
   const mini = collapsed && !mobileOpen
-  const name = profile.displayName || user.displayName || 'Adsız kullanıcı'
+  const name = profile.displayName || user.displayName || t('web_unnamed_user')
 
   return (
     <>
       {mobileOpen && <div className="fixed inset-0 z-30 bg-black/60 md:hidden" onClick={onCloseMobile} aria-hidden="true" />}
       <aside
-        aria-label="Ana menü"
+        aria-label={t('web_main_menu')}
         className={`fixed md:sticky top-0 z-40 h-dvh shrink-0 flex flex-col bg-gf-surface border-r border-gf-divider transition-[width,transform] duration-200
           ${mini ? 'md:w-[76px]' : 'md:w-64'} w-72
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
@@ -125,7 +127,7 @@ export function Sidebar({ page, onNavigate, collapsed, onToggleCollapsed, mobile
             <>
               <span className="text-xl font-black tracking-tight">Flows</span>
               <span className="text-[10px] font-extrabold text-gf-green border border-gf-green/35 bg-gf-green/15 px-1.5 py-0.5 rounded-md">WEB</span>
-              <button type="button" onClick={onCloseMobile} className="md:hidden ml-auto p-1.5 text-gf-secondary hover:text-white" aria-label="Menüyü kapat">
+              <button type="button" onClick={onCloseMobile} className="md:hidden ml-auto p-1.5 text-gf-secondary hover:text-white" aria-label={t('kapat')}>
                 <X size={18} />
               </button>
             </>
@@ -194,7 +196,7 @@ export function Sidebar({ page, onNavigate, collapsed, onToggleCollapsed, mobile
                 </span>
               )}
             </button>
-            <button type="button" onClick={() => void signOut(auth)} className="p-2 rounded-lg text-gf-secondary hover:text-gf-red hover:bg-gf-card" aria-label="Çıkış yap" title="Çıkış yap">
+            <button type="button" onClick={() => void signOut(auth)} className="p-2 rounded-lg text-gf-secondary hover:text-gf-red hover:bg-gf-card" aria-label={t('cikis_yap')} title={t('cikis_yap')}>
               <LogOut size={17} />
             </button>
           </div>
@@ -202,10 +204,10 @@ export function Sidebar({ page, onNavigate, collapsed, onToggleCollapsed, mobile
             type="button"
             onClick={onToggleCollapsed}
             className={`hidden md:flex items-center gap-2 w-full rounded-lg text-xs text-gf-secondary hover:text-white hover:bg-gf-card ${mini ? 'justify-center h-8' : 'px-3 h-8'}`}
-            aria-label={mini ? 'Menüyü genişlet' : 'Menüyü daralt'}
-            title={mini ? 'Menüyü genişlet' : undefined}
+            aria-label={mini ? t('genislet') : t('daralt')}
+            title={mini ? t('genislet') : undefined}
           >
-            {mini ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} /> Menüyü daralt</>}
+            {mini ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} /> {t('daralt')}</>}
           </button>
         </div>
       </aside>
@@ -215,11 +217,11 @@ export function Sidebar({ page, onNavigate, collapsed, onToggleCollapsed, mobile
 
 function SyncStatus({ state, error, mini }: { state: ReturnType<typeof useApp>['sync']; error: string | null; mini: boolean }) {
   const map = {
-    connecting: { icon: <RefreshCw size={14} className="animate-spin" />, text: 'Bağlanıyor…', cls: 'text-gf-secondary', dot: 'bg-gf-secondary' },
-    synced: { icon: <CloudCheck size={14} />, text: 'Telefonla eşitlendi', cls: 'text-gf-green', dot: 'bg-gf-green' },
-    pending: { icon: <RefreshCw size={14} className="animate-spin" />, text: 'Gönderiliyor…', cls: 'text-gf-blue', dot: 'bg-gf-blue' },
-    offline: { icon: <CloudOff size={14} />, text: 'Çevrimdışı, sonra eşitlenecek', cls: 'text-gf-orange', dot: 'bg-gf-orange' },
-    error: { icon: <CloudOff size={14} />, text: 'Eşitleme hatası', cls: 'text-gf-red', dot: 'bg-gf-red' },
+    connecting: { icon: <RefreshCw size={14} className="animate-spin" />, text: t('web_sync_connecting'), cls: 'text-gf-secondary', dot: 'bg-gf-secondary' },
+    synced: { icon: <CloudCheck size={14} />, text: t('web_sync_synced'), cls: 'text-gf-green', dot: 'bg-gf-green' },
+    pending: { icon: <RefreshCw size={14} className="animate-spin" />, text: t('web_sync_pending'), cls: 'text-gf-blue', dot: 'bg-gf-blue' },
+    offline: { icon: <CloudOff size={14} />, text: t('web_sync_offline'), cls: 'text-gf-orange', dot: 'bg-gf-orange' },
+    error: { icon: <CloudOff size={14} />, text: t('bulut_esitleme_hatasi'), cls: 'text-gf-red', dot: 'bg-gf-red' },
   }[state]
   return (
     <div
