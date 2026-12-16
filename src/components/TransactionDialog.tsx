@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { iconFor } from '../lib/icons'
 import { useApp } from '../AppContext'
 import { CURRENCIES } from '../lib/currency'
-import { fromDateInput, parseAmount, toDateInput } from '../lib/format'
+import { amountInput, decimalSeparator, fromDateInput, parseAmount, toDateInput } from '../lib/format'
 import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType, newId } from '../lib/model'
 import { deleteTransaction, saveTransaction } from '../lib/repo'
 
@@ -56,9 +56,9 @@ interface Props {
 }
 
 export function TransactionDialog({ initial, isNew, onClose }: Props) {
-  const { uid, categories } = useApp()
+  const { uid, categories, settings } = useApp()
   const [t, setT] = useState<Transaction>(initial)
-  const [amountText, setAmountText] = useState(initial.amount > 0 ? String(initial.amount).replace('.', ',') : '')
+  const [amountText, setAmountText] = useState(initial.amount > 0 ? amountInput(initial.amount, settings.country) : '')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -87,7 +87,7 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const amount = parseAmount(amountText)
+    const amount = parseAmount(amountText, settings.country)
     if (!Number.isFinite(amount) || amount <= 0) {
       setError('Geçerli bir tutar girin.')
       return
@@ -151,7 +151,7 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
                 inputMode="decimal"
                 autoFocus={isNew}
                 className="input text-lg font-bold"
-                placeholder="0,00"
+                placeholder={`0${decimalSeparator(settings.country)}00`}
                 value={amountText}
                 onChange={(e) => setAmountText(e.target.value)}
               />
