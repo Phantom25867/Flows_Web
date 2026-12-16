@@ -6,7 +6,10 @@ import {
   assertSucceeds,
   assertFails,
 } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, deleteDoc, serverTimestamp, writeBatch, deleteField } from 'firebase/firestore';
+import {
+  doc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, serverTimestamp, writeBatch, deleteField,
+  collection, query, where, arrayUnion, arrayRemove,
+} from 'firebase/firestore';
 
 let env;
 
@@ -308,4 +311,150 @@ test('hesap silme: deletingAt sonrası her şey silinebilir', async () => {
   await assertSucceeds(deleteDoc(profile));
   // Başkası silemez.
   await assertFails(deleteDoc(doc(bob(), 'users/alice')));
+});
+
+// ---------- Aile bütçesi ----------
+
+const carol = () => env.authenticatedContext('carol').firestore();
+const DAY = 24 * 60 * 60 * 1000;
+
+function household(o = {}) {
+  return {
+    id: 'h1', name: 'Evimiz', ownerUid: 'alice', memberUids: ['alice'], memberNames: { alice: 'Alice' },
+    mainCurrency: 'TRY', createdAt: 1765650000000, ...meta('web'), ...o,
+  };
+}
+
+function invite(o = {}) {
+  return {
+    code: 'ABC234', householdId: 'h1', createdBy: 'alice', createdAt: Date.now(), expiresAt: Date.now() + 3 * DAY, ...o,
+  };
+}
+
+async function seedHousehold(o = {}) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'households/h1'), { ...household(o), updatedAt: new Date() });
+  });
+}
+
+async function seedInvite(o = {}) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'invites/ABC234'), invite(o));
+  });
+}
+
+const familyTx = (o = {}) => tx({ createdBy: 'alice', ...o });
+
+test('aile: kuran kişi tek üye ve yönetici olarak oluşturur', async () => {
+  await assertSucceeds(setDoc(doc(alice(), 'households/h1'), household()));
+  await assertFails(setDoc(doc(alice(), 'households/h2'), household({ id: 'h2', memberUids: ['alice', 'bob'] })));
+  await assertFails(setDoc(doc(alice(), 'households/h3'), household({ id: 'h3', ownerUid: 'bob', memberUids: ['bob'] })));
+  await assertFails(setDoc(doc(alice(), 'households/h4'), household({ id: 'h4', name: '' })));
+  await assertFails(setDoc(doc(alice(), 'households/h5'), household({ id: 'h5', joinCode: 'ABC234' })));
+  await assertFails(setDoc(doc(anon(), 'households/h6'), household({ id: 'h6' })));
+});
+
+test('aile: yalnızca üyeler okur, listeleme yalnızca kendi ailesi için', async () => {
+  await seedHousehold();
+  await assertSucceeds(getDoc(doc(alice(), 'households/h1')));
+  await assertFails(getDoc(doc(bob(), 'households/h1')));
+  await assertSucceeds(getDocs(query(collection(alice(), 'households'), where('memberUids', 'array-contains', 'alice'))));
+  await assertFails(getDocs(collection(bob(), 'households')));
+});
+
+test('aile: geçerli davet koduyla katılma', async () => {
+  await seedHousehold();
+  await seedInvite();
+  const ref = doc(bob(), 'households/h1');
+  // Kodsuz ya da başkasını ekleyerek katılamaz.
+  await assertFails(updateDoc(ref, { memberUids: arrayUnion('bob'), 'memberNames.bob': 'Bob', ...meta('web') }));
+  await assertFails(updateDoc(ref, { memberUids: arrayUnion('bob', 'carol'), 'memberNames.bob': 'Bob', joinCode: 'ABC234', ...meta('web') }));
+  await assertFails(updateDoc(ref, { memberUids: arrayUnion('bob'), joinCode: 'XYZ999', ...meta('web') }));
+  // Katılırken yönetici değiştirilemez.
+  await assertFails(updateDoc(ref, { memberUids: arrayUnion('bob'), ownerUid: 'bob', joinCode: 'ABC234', ...meta('web') }));
+  await assertSucceeds(updateDoc(ref, { memberUids: arrayUnion('bob'), 'memberNames.bob': 'Bob', joinCode: 'ABC234', ...meta('android') }));
+  await assertSucceeds(getDoc(ref));
+});
+
+test('aile: süresi dolmuş ya da başka aileye ait davet geçmez', async () => {
+  await seedHousehold();
+  await seedInvite({ expiresAt: Date.now() - 1000 });
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayUnion('bob'), joinCode: 'ABC234', ...meta('web') }));
+  await seedInvite({ householdId: 'h9' });
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayUnion('bob'), joinCode: 'ABC234', ...meta('web') }));
+});
+
+test('aile: en fazla 6 üye', async () => {
+  await seedHousehold({ memberUids: ['alice', 'u2', 'u3', 'u4', 'u5', 'u6'] });
+  await seedInvite();
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayUnion('bob'), joinCode: 'ABC234', ...meta('web') }));
+});
+
+test('aile: üye ayrılır, yönetici çıkarır, yöneticilik devredilir', async () => {
+  await seedHousehold({ memberUids: ['alice', 'bob', 'carol'], memberNames: { alice: 'A', bob: 'B', carol: 'C' } });
+  // Üye başkasını çıkaramaz, yönetici olamaz.
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayRemove('carol'), ...meta('web') }));
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { ownerUid: 'bob', ...meta('web') }));
+  // Üye başkasının adını değiştiremez, kendi adını değiştirir.
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { 'memberNames.carol': 'X', ...meta('web') }));
+  await assertSucceeds(updateDoc(doc(bob(), 'households/h1'), { 'memberNames.bob': 'Bobby', ...meta('web') }));
+  // Üye kendisi ayrılır.
+  await assertSucceeds(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayRemove('bob'), 'memberNames.bob': deleteField(), ...meta('web') }));
+  await assertFails(getDoc(doc(bob(), 'households/h1')));
+  // Yönetici üye çıkarır.
+  await assertSucceeds(updateDoc(doc(alice(), 'households/h1'), { memberUids: arrayRemove('carol'), 'memberNames.carol': deleteField(), ...meta('web') }));
+  // Kalan tek üye olan yönetici yöneticiliği dışarıdaki birine veremez.
+  await assertFails(updateDoc(doc(alice(), 'households/h1'), { ownerUid: 'bob', ...meta('web') }));
+});
+
+test('aile: yönetici ayrılırken yöneticiliği devreder', async () => {
+  await seedHousehold({ memberUids: ['alice', 'bob'], memberNames: { alice: 'A', bob: 'B' } });
+  // Yönetici devretmeden ayrılamaz.
+  await assertFails(updateDoc(doc(alice(), 'households/h1'), { memberUids: arrayRemove('alice'), ...meta('web') }));
+  await assertSucceeds(updateDoc(doc(alice(), 'households/h1'), {
+    memberUids: arrayRemove('alice'), ownerUid: 'bob', 'memberNames.alice': deleteField(), ...meta('web'),
+  }));
+});
+
+test('aile: yalnızca yönetici siler', async () => {
+  await seedHousehold({ memberUids: ['alice', 'bob'] });
+  await assertFails(deleteDoc(doc(bob(), 'households/h1')));
+  await assertSucceeds(deleteDoc(doc(alice(), 'households/h1')));
+});
+
+test('aile işlemleri: üyeler yazar, ekleyen kaydedilir ve değişmez', async () => {
+  await seedHousehold({ memberUids: ['alice', 'bob'] });
+  const ref = (db) => doc(db, 'households/h1/transactions/tx1');
+  await assertSucceeds(setDoc(ref(alice()), familyTx()));
+  // Ekleyen başkası gösterilemez, alan zorunlu.
+  await assertFails(setDoc(doc(bob(), 'households/h1/transactions/tx2'), familyTx({ id: 'tx2', createdBy: 'alice' })));
+  await assertFails(setDoc(doc(bob(), 'households/h1/transactions/tx3'), tx({ id: 'tx3' })));
+  // Diğer üye düzenleyebilir ama ekleyeni değiştiremez.
+  await assertSucceeds(setDoc(ref(bob()), familyTx({ amount: 99 })));
+  await assertFails(setDoc(ref(bob()), familyTx({ createdBy: 'bob' })));
+  await assertSucceeds(getDoc(ref(bob())));
+  await assertFails(getDoc(ref(carol())));
+  await assertFails(setDoc(doc(carol(), 'households/h1/transactions/tx4'), familyTx({ id: 'tx4', createdBy: 'carol' })));
+  await assertSucceeds(deleteDoc(ref(bob())));
+});
+
+test('aile bütçesi: üyeler limit yazar', async () => {
+  await seedHousehold({ memberUids: ['alice', 'bob'] });
+  const body = { categoryLimits: { exp_dining: 8000 }, savingsTarget: 0, savingsCurrent: 0, ...meta('ios') };
+  await assertSucceeds(setDoc(doc(bob(), 'households/h1/budget/current'), body));
+  await assertFails(setDoc(doc(carol(), 'households/h1/budget/current'), body));
+  await assertFails(setDoc(doc(bob(), 'households/h1/budget/other'), body));
+});
+
+test('davet kodu: üye açar, en çok 7 gün, kodu bilen okur, listelenemez', async () => {
+  await seedHousehold();
+  await assertSucceeds(setDoc(doc(alice(), 'invites/ABC234'), invite()));
+  await assertFails(setDoc(doc(alice(), 'invites/ABC235'), invite({ code: 'ABC235', expiresAt: Date.now() + 8 * DAY })));
+  await assertFails(setDoc(doc(alice(), 'invites/abc234'), invite({ code: 'abc234' })));
+  await assertFails(setDoc(doc(alice(), 'invites/ABCDE0'), invite({ code: 'ABCDE0' })));
+  await assertFails(setDoc(doc(bob(), 'invites/BCD234'), invite({ code: 'BCD234', createdBy: 'bob' })));
+  await assertSucceeds(getDoc(doc(bob(), 'invites/ABC234')));
+  await assertFails(getDocs(collection(bob(), 'invites')));
+  await assertFails(deleteDoc(doc(bob(), 'invites/ABC234')));
+  await assertSucceeds(deleteDoc(doc(alice(), 'invites/ABC234')));
 });

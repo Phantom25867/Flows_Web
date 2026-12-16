@@ -32,6 +32,11 @@ users/{uid}/settings/preferences         cihazlar arasında ortak ayarlar
 users/{uid}/accounts/{accountId}         hesaplar (nakit, banka, kredi kartı, birikim)
 users/{uid}/assets/{assetId}             yatırım varlıkları (altın, gümüş, hisse, kripto)
 users/{uid}/assetTrades/{tradeId}        yatırım alım/satımları
+
+households/{hid}                         aile (ortak bütçe alanı)
+households/{hid}/transactions/{txId}     aile işlemleri
+households/{hid}/budget/current          aile limitleri
+invites/{code}                           aile davet kodları
 ```
 
 ### `users/{uid}` (profil)
@@ -207,6 +212,61 @@ Aynı `source` + `symbol` + `currencyCode` için tek varlık olmalıdır. İki c
 | `updatedAt`, `updatedBy` | | |
 
 Alım/satımlar gelir ya da gider sayılmaz.
+
+## Aile bütçesi
+
+Kişisel bütçe olduğu gibi kalır. Kullanıcı bunun yanında **bir** aileye üye olabilir. Aile, üyelerin birlikte gördüğü ve yazdığı ayrı bir alandır: ortak işlemler (her biri kimin eklediğini taşır) ve ortak kategori limitleri. Yatırımlar, hesaplar, özel kategoriler ve birikim kişisel kalır; aile işlemleri yerleşik kategorileri kullanır ve `accountId` her zaman `"family"`dir.
+
+Kararlar (Aralık 2026):
+- Bir ailede en çok **6** üye olur. Aileyi kuran kişi **yöneticidir**: üye çıkarır, aileyi siler, ayrılırken yöneticiliği başka üyeye devreder.
+- Bütün üyeler bütün aile işlemlerini ekleyebilir, düzenleyebilir ve silebilir (çiftler için en basit kullanım). Kaydı ekleyen (`createdBy`) sonradan değişmez.
+- Davet: üye 6 karakterlik bir kod üretir, kod 7 gün geçerlidir ve süre içinde birden çok kişi kullanabilir. Kod e-posta ya da mesajla kullanıcının kendisi tarafından paylaşılır; uygulama kimseye bir şey göndermez.
+- Ücretli "Aile" planı: ödeme altyapısı henüz yok. Kapalı testte aile özelliği herkese açıktır; ödeme eklendiğinde yalnızca **aile kurmak** ücretli plana bağlanacak, davetle katılmak ücretsiz kalacak.
+
+### `households/{hid}`
+
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string | belge kimliğiyle aynı (UUID) |
+| `name` | string | 1–60 karakter, örn. "Evimiz" |
+| `ownerUid` | string | yönetici; `memberUids` içinde olmalı |
+| `memberUids` | list<string> | 1–6 üye, tekrarsız. Kullanıcının ailesi `where('memberUids', 'array-contains', uid)` ile bulunur |
+| `memberNames` | map<uid, string> | üyelerin görünen adı (en çok 100 karakter); her üye yalnızca kendi adını yazar |
+| `mainCurrency` | string | aile toplamlarının ve limitlerinin para birimi |
+| `joinCode` | string | son katılımda kullanılan davet kodu (kuralların daveti doğrulaması için); oluştururken yoktur |
+| `createdAt` | number | epoch ms |
+| `updatedAt`, `updatedBy` | | |
+
+Güncellemeler `updateDoc` ile yapılır (tam belge yazılmaz), böylece iki üyenin aynı anda yaptığı değişiklikler birbirini ezmez:
+
+- **Katılma:** `{ memberUids: arrayUnion(uid), 'memberNames.<uid>': ad, joinCode: kod, updatedAt, updatedBy }`. Kural, `invites/{kod}` belgesinin bu aileye ait ve süresi dolmamış olduğunu kontrol eder. Katılan kişi başka alan değiştiremez.
+- **Ayrılma:** `{ memberUids: arrayRemove(uid), 'memberNames.<uid>': deleteField(), ... }`. Yönetici ayrılırken aynı yazımda `ownerUid`'i kalan bir üyeye verir; son üye ayrılmaz, aileyi siler.
+- **Üye çıkarma:** yalnızca yönetici, aynı biçimde başka üyenin kimliğiyle.
+- **Ad / para birimi:** herhangi bir üye `name` ve `mainCurrency` alanlarını değiştirebilir.
+
+### `households/{hid}/transactions/{txId}`
+
+Kişisel işlemle aynı alanlar, artı `createdBy` (string, ekleyen üyenin uid'i; oluştururken yazan kişi olmalı, güncellemede değişemez). `accountId` `"family"`, `categoryId` yerleşik kategori kimliğidir. Transfer aile alanında kullanılmaz. Raporlar üye bazında `createdBy` ile, adlar `memberNames` ile gösterilir; ayrılmış üyenin adı yoksa "Eski üye" yazılır.
+
+### `households/{hid}/budget/current`
+
+Kişisel `budget/current` ile aynı biçim. Tutarlar ailenin `mainCurrency` biriminde. Aile birikimi şimdilik kullanılmaz (`savingsTarget` ve `savingsCurrent` 0 yazılır).
+
+### `invites/{code}`
+
+| Alan | Tür | Not |
+|---|---|---|
+| `code` | string | belge kimliğiyle aynı; `A–Z` ve `2–9`, karışan `0 O 1 I L` yok, 6 karakter |
+| `householdId` | string | |
+| `createdBy` | string | kodu açan üye |
+| `createdAt` | number | epoch ms |
+| `expiresAt` | number | epoch ms, en çok 7 gün sonrası |
+
+Kodu bilen her oturum açmış kullanıcı belgeyi tek tek okuyabilir (kodlar listelenemez). Kodu açan kişi ya da aile yöneticisi silebilir; süresi dolmuş kodu herkes silebilir.
+
+### Aile ve hesap silme
+
+Hesap silinirken, kişisel veriden **önce** aileden çıkılır: kullanıcı tek üyeyse aile silinir (önce `transactions`, `budget`, ailenin davet kodları, sonra `households/{hid}`); yöneticiyse yöneticilik en eski diğer üyeye devredilip ayrılınır; değilse yalnızca ayrılınır. Kullanıcının eklediği aile işlemleri ailede kalır (ortak kayıt oldukları için).
 
 ## Hesap silme
 

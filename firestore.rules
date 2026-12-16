@@ -54,6 +54,63 @@ service cloud.firestore {
       return data().id == docId;
     }
 
+    // ---------- İşlem doğrulama (kişisel ve aile alanında ortak) ----------
+
+    // extraKeys: alanın kendi ek alanları (aile işleminde 'createdBy').
+    function validTransaction(txId, extraKeys) {
+      let d = data();
+      return d.keys().hasOnly([
+          'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
+          'accountId', 'timestamp', 'note', 'paymentMethod', 'isAiScanned', 'isRecurring',
+          'recurringPeriod', 'recurringDayOfWeek', 'recurringDayOfMonth', 'recurringId',
+          'transferToAccountId', 'transferToAmount', 'updatedAt', 'updatedBy'
+        ].concat(extraKeys))
+        && d.keys().hasAll([
+          'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
+          'accountId', 'timestamp', 'note', 'paymentMethod', 'isAiScanned', 'isRecurring',
+          'recurringPeriod', 'recurringDayOfWeek', 'recurringDayOfMonth', 'recurringId',
+          'updatedAt', 'updatedBy'
+        ].concat(extraKeys))
+        && idMatches(txId)
+        && isShortString(d.title, 200)
+        && isMoney(d.amount)
+        && d.currencyCode is string && d.currencyCode.matches('^[A-Z]{3}$')
+        && d.type in ['EXPENSE', 'INCOME', 'TRANSFER']
+        && isNonEmptyString(d.categoryId, 128)
+        && isNullableString(d.subCategoryId, 128)
+        && isNonEmptyString(d.accountId, 128)
+        && isMillis(d.timestamp)
+        && isShortString(d.note, 2000)
+        && d.paymentMethod in ['CREDIT_CARD', 'DEBIT_CARD', 'CASH']
+        && d.isAiScanned is bool
+        && d.isRecurring is bool
+        && (d.recurringPeriod == null || d.recurringPeriod in ['DAILY', 'WEEKLY', 'MONTHLY'])
+        && d.recurringDayOfWeek is int && d.recurringDayOfWeek >= 1 && d.recurringDayOfWeek <= 7
+        && d.recurringDayOfMonth is int && d.recurringDayOfMonth >= 1 && d.recurringDayOfMonth <= 31
+        && isNullableString(d.recurringId, 128)
+        && validTransfer(d)
+        && hasWriteMeta();
+    }
+
+    // Transfer: alan hesap ve o hesabın biriminde giren tutar zorunludur.
+    // Gelir/giderde bu iki alan ya hiç yoktur ya da null'dır.
+    function validTransfer(d) {
+      return d.type == 'TRANSFER'
+        ? (isNonEmptyString(d.get('transferToAccountId', null), 128) && isMoney(d.get('transferToAmount', null)))
+        : (d.get('transferToAccountId', null) == null && d.get('transferToAmount', null) == null);
+    }
+
+    // Bütçe belgesi (kişisel ve aile alanında aynı biçim).
+    function validBudget() {
+      return data().keys().hasOnly(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
+        && data().keys().hasAll(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
+        && data().categoryLimits is map
+        && data().categoryLimits.size() <= 100
+        && isMoney(data().savingsTarget)
+        && isMoney(data().savingsCurrent)
+        && hasWriteMeta();
+    }
+
     // ---------- Profil ----------
 
     match /users/{uid} {
@@ -81,50 +138,7 @@ service cloud.firestore {
 
       match /transactions/{txId} {
         allow read, delete: if signedInAs(uid);
-        allow create, update: if signedInAs(uid) && validTransaction(txId);
-      }
-
-      function validTransaction(txId) {
-        let d = data();
-        return d.keys().hasOnly([
-            'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
-            'accountId', 'timestamp', 'note', 'paymentMethod', 'isAiScanned', 'isRecurring',
-            'recurringPeriod', 'recurringDayOfWeek', 'recurringDayOfMonth', 'recurringId',
-            'transferToAccountId', 'transferToAmount', 'updatedAt', 'updatedBy'
-          ])
-          && d.keys().hasAll([
-            'id', 'title', 'amount', 'currencyCode', 'type', 'categoryId', 'subCategoryId',
-            'accountId', 'timestamp', 'note', 'paymentMethod', 'isAiScanned', 'isRecurring',
-            'recurringPeriod', 'recurringDayOfWeek', 'recurringDayOfMonth', 'recurringId',
-            'updatedAt', 'updatedBy'
-          ])
-          && idMatches(txId)
-          && isShortString(d.title, 200)
-          && isMoney(d.amount)
-          && d.currencyCode is string && d.currencyCode.matches('^[A-Z]{3}$')
-          && d.type in ['EXPENSE', 'INCOME', 'TRANSFER']
-          && isNonEmptyString(d.categoryId, 128)
-          && isNullableString(d.subCategoryId, 128)
-          && isNonEmptyString(d.accountId, 128)
-          && isMillis(d.timestamp)
-          && isShortString(d.note, 2000)
-          && d.paymentMethod in ['CREDIT_CARD', 'DEBIT_CARD', 'CASH']
-          && d.isAiScanned is bool
-          && d.isRecurring is bool
-          && (d.recurringPeriod == null || d.recurringPeriod in ['DAILY', 'WEEKLY', 'MONTHLY'])
-          && d.recurringDayOfWeek is int && d.recurringDayOfWeek >= 1 && d.recurringDayOfWeek <= 7
-          && d.recurringDayOfMonth is int && d.recurringDayOfMonth >= 1 && d.recurringDayOfMonth <= 31
-          && isNullableString(d.recurringId, 128)
-          && validTransfer(d)
-          && hasWriteMeta();
-      }
-
-      // Transfer: alan hesap ve o hesabın biriminde giren tutar zorunludur.
-      // Gelir/giderde bu iki alan ya hiç yoktur ya da null'dır.
-      function validTransfer(d) {
-        return d.type == 'TRANSFER'
-          ? (isNonEmptyString(d.get('transferToAccountId', null), 128) && isMoney(d.get('transferToAmount', null)))
-          : (d.get('transferToAccountId', null) == null && d.get('transferToAmount', null) == null);
+        allow create, update: if signedInAs(uid) && validTransaction(txId, []);
       }
 
       // ---------- Hesaplar ----------
@@ -227,13 +241,7 @@ service cloud.firestore {
         allow delete: if signedInAs(uid) && deletingAccount();
         allow create, update: if signedInAs(uid)
           && docId == 'current'
-          && data().keys().hasOnly(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
-          && data().keys().hasAll(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
-          && data().categoryLimits is map
-          && data().categoryLimits.size() <= 100
-          && isMoney(data().savingsTarget)
-          && isMoney(data().savingsCurrent)
-          && hasWriteMeta();
+          && validBudget();
       }
 
       match /savingsContributions/{contributionId} {
@@ -270,6 +278,144 @@ service cloud.firestore {
           && data().get('paymentRemindersEnabled', true) is bool
           && hasWriteMeta();
       }
+    }
+
+    // ---------- Aile bütçesi ----------
+    // Ayrıntılar: docs/veri-modeli.md → "Aile bütçesi".
+
+    function householdPath(hid) {
+      return /databases/$(database)/documents/households/$(hid);
+    }
+
+    function isHouseholdMember(hid) {
+      return request.auth != null
+        && exists(householdPath(hid))
+        && request.auth.uid in get(householdPath(hid)).data.memberUids;
+    }
+
+    // Davet kodu: 6 karakter, karışan harf/rakamlar (0, O, 1, I, L) yok.
+    function isInviteCode(v) {
+      return v is string && v.matches('^[A-HJKMNP-Z2-9]{6}$');
+    }
+
+    function validInviteFor(code, hid) {
+      let path = /databases/$(database)/documents/invites/$(code);
+      return isInviteCode(code)
+        && exists(path)
+        && get(path).data.householdId == hid
+        && get(path).data.expiresAt > request.time.toMillis();
+    }
+
+    function validHouseholdFields() {
+      let d = data();
+      return d.keys().hasOnly([
+          'id', 'name', 'ownerUid', 'memberUids', 'memberNames', 'mainCurrency', 'joinCode',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && d.keys().hasAll(['id', 'name', 'ownerUid', 'memberUids', 'memberNames', 'mainCurrency', 'createdAt', 'updatedAt', 'updatedBy'])
+        && isNonEmptyString(d.name, 60)
+        && d.memberUids is list && d.memberUids.size() >= 1 && d.memberUids.size() <= 6
+        && d.memberUids.toSet().size() == d.memberUids.size()
+        && d.ownerUid in d.memberUids
+        && d.memberNames is map && d.memberNames.size() <= 6
+        && isCurrency(d.mainCurrency)
+        && isMillis(d.createdAt)
+        && hasWriteMeta();
+    }
+
+    // Üye adları: herkes yalnızca kendi adını yazar; ayrılan üyenin adı silinebilir.
+    function memberNamesChangeOk(removed) {
+      let changed = data().memberNames.diff(resource.data.memberNames).affectedKeys();
+      return changed.hasOnly([request.auth.uid].toSet().union(removed))
+        && (data().memberNames.get(request.auth.uid, '') == '' || isShortString(data().memberNames[request.auth.uid], 100));
+    }
+
+    match /households/{hid} {
+      allow get: if isHouseholdMember(hid);
+      // Kullanıcının ailesi: where('memberUids', 'array-contains', uid)
+      allow list: if request.auth != null && request.auth.uid in resource.data.memberUids;
+
+      // Aileyi kuran kişi tek üyedir ve yöneticidir.
+      allow create: if request.auth != null
+        && validHouseholdFields()
+        && data().id == hid
+        && data().ownerUid == request.auth.uid
+        && data().memberUids == [request.auth.uid]
+        && data().memberNames.keys().hasOnly([request.auth.uid])
+        && data().get('joinCode', null) == null;
+
+      allow update: if request.auth != null && validHouseholdFields()
+        && data().id == resource.data.id
+        && data().createdAt == resource.data.createdAt
+        && (
+          // 1) Davet koduyla katılma: yalnızca kendini ekler.
+          (
+            !(request.auth.uid in resource.data.memberUids)
+            && data().diff(resource.data).affectedKeys().hasOnly(['memberUids', 'memberNames', 'joinCode', 'updatedAt', 'updatedBy'])
+            && data().memberUids.toSet() == resource.data.memberUids.toSet().union([request.auth.uid].toSet())
+            && data().memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([request.auth.uid])
+            && validInviteFor(data().joinCode, hid)
+          )
+          ||
+          // 2) Üyenin düzenlemesi: ad ve para birimi; üye eklenemez.
+          //    Yönetici üye çıkarabilir ve yöneticiliği başka üyeye devredebilir; diğer üyeler yalnızca kendileri ayrılabilir.
+          (
+            request.auth.uid in resource.data.memberUids
+            && data().memberUids.toSet().hasOnly(resource.data.memberUids.toSet())
+            && data().get('joinCode', null) == resource.data.get('joinCode', null)
+            && (
+              request.auth.uid == resource.data.ownerUid
+                ? true
+                : (data().ownerUid == resource.data.ownerUid
+                   && resource.data.memberUids.toSet().difference(data().memberUids.toSet()).hasOnly([request.auth.uid]))
+            )
+            && memberNamesChangeOk(resource.data.memberUids.toSet().difference(data().memberUids.toSet()))
+          )
+        );
+
+      // Aileyi yalnızca yönetici siler (önce alt koleksiyonlar silinir).
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerUid;
+
+      // Aile işlemleri: her kayıt ekleyeni (createdBy) taşır; ekleyen sonradan değişmez.
+      match /transactions/{txId} {
+        allow read, delete: if isHouseholdMember(hid);
+        allow create: if isHouseholdMember(hid)
+          && validTransaction(txId, ['createdBy'])
+          && data().createdBy == request.auth.uid;
+        allow update: if isHouseholdMember(hid)
+          && validTransaction(txId, ['createdBy'])
+          && data().createdBy == resource.data.createdBy;
+      }
+
+      match /budget/{docId} {
+        allow read, delete: if isHouseholdMember(hid);
+        allow create, update: if isHouseholdMember(hid) && docId == 'current' && validBudget();
+      }
+    }
+
+    // Davet kodları: kod belge kimliğidir. Kodu bilen okuyabilir (listelenemez), 7 günden uzun geçerli olamaz.
+    match /invites/{code} {
+      allow get: if request.auth != null;
+      allow list, update: if false;
+      allow create: if request.auth != null
+        && isInviteCode(code)
+        && data().keys().hasOnly(['code', 'householdId', 'createdBy', 'createdAt', 'expiresAt'])
+        && data().keys().hasAll(['code', 'householdId', 'createdBy', 'createdAt', 'expiresAt'])
+        && data().code == code
+        && data().createdBy == request.auth.uid
+        && isNonEmptyString(data().householdId, 128)
+        && isHouseholdMember(data().householdId)
+        && isMillis(data().createdAt)
+        && data().expiresAt is int
+        && data().expiresAt > request.time.toMillis()
+        && data().expiresAt <= request.time.toMillis() + 7 * 24 * 60 * 60 * 1000;
+      // Kodu açan ya da aile yöneticisi siler; süresi dolan kodu herkes temizleyebilir.
+      allow delete: if request.auth != null && (
+        resource.data.createdBy == request.auth.uid
+        || resource.data.expiresAt <= request.time.toMillis()
+        || (exists(householdPath(resource.data.householdId))
+            && get(householdPath(resource.data.householdId)).data.ownerUid == request.auth.uid)
+      );
     }
 
     // Tanımlanmamış her yol kapalı.
