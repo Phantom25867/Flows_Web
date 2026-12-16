@@ -1,6 +1,8 @@
 // Ortak veri modeli: Android'deki CloudModels.kt ile birebir aynı alanlar.
 // Ayrıntılar: docs/veri-modeli.md, kurallar: firestore.rules
 
+import { countryForLanguages } from './countries'
+
 export type TxType = 'EXPENSE' | 'INCOME' | 'TRANSFER'
 export type PaymentMethod = 'CREDIT_CARD' | 'DEBIT_CARD' | 'CASH'
 export type RecurringPeriod = 'DAILY' | 'WEEKLY' | 'MONTHLY'
@@ -77,6 +79,17 @@ export const DEFAULT_SETTINGS: SharedSettings = {
   storyHorizonDays: 7,
   budgetAlertsEnabled: true,
   paymentRemindersEnabled: true,
+}
+
+/**
+ * Bulutta henüz ayar yoksa (web'de ilk kez kayıt olan kullanıcı) ülke ve ana para birimi
+ * tarayıcı dilinden seçilir; Brezilya'daki kullanıcı R$, Polonya'daki zł görür, ₺ değil.
+ */
+export function browserDefaultSettings(
+  languages: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language],
+): SharedSettings {
+  const c = countryForLanguages(languages)
+  return { ...DEFAULT_SETTINGS, country: c.tag, mainCurrency: c.currency }
 }
 
 export const EMPTY_BUDGET: Budget = { categoryLimits: {}, savingsTarget: 0, savingsCurrent: 0 }
@@ -333,12 +346,12 @@ export function splitName(displayName: string): { firstName: string; lastName: s
   return { firstName: parts.slice(0, -1).join(' '), lastName: parts[parts.length - 1]! }
 }
 
-export function settingsFromDoc(d: Raw | undefined): SharedSettings {
-  if (!d) return DEFAULT_SETTINGS
+export function settingsFromDoc(d: Raw | undefined, defaults: SharedSettings = DEFAULT_SETTINGS): SharedSettings {
+  if (!d) return defaults
   const cur = str(d.mainCurrency)
   return {
-    mainCurrency: cur && CURRENCY.test(cur) ? cur : DEFAULT_SETTINGS.mainCurrency,
-    country: str(d.country) || DEFAULT_SETTINGS.country,
+    mainCurrency: cur && CURRENCY.test(cur) ? cur : defaults.mainCurrency,
+    country: str(d.country) || defaults.country,
     budgetStartDay: clamp(num(d.budgetStartDay) ?? 1, 1, 28),
     storyHorizonDays: clamp(num(d.storyHorizonDays) ?? 7, 3, 30),
     budgetAlertsEnabled: bool(d.budgetAlertsEnabled) ?? true,

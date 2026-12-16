@@ -29,7 +29,7 @@ import {
   saveFamilyTransaction,
   transferOwnership,
 } from '../lib/familyRepo'
-import { formatDate, fromDateInput, parseAmount, toDateInput } from '../lib/format'
+import { amountInput, formatDate, fromDateInput, parseAmount, toDateInput } from '../lib/format'
 import { iconFor } from '../lib/icons'
 import { type Budget, newId } from '../lib/model'
 import { type Period, periodRange } from '../lib/period'
@@ -440,14 +440,15 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 function FamilyTxDialog({ hid, initial, isNew, currency, onClose }: { hid: string; initial: FamilyTransaction; isNew: boolean; currency: string; onClose: () => void }) {
+  const { settings } = useApp()
   const [t, setT] = useState(initial)
-  const [amount, setAmount] = useState(isNew ? '' : String(initial.amount).replace('.', ','))
+  const [amount, setAmount] = useState(isNew ? '' : amountInput(initial.amount, settings.country))
   const [err, setErr] = useState<string | null>(null)
   const cats = BUILT_IN_CATEGORIES.filter((c) => c.type === t.type)
 
   function save(e: FormEvent) {
     e.preventDefault()
-    const v = parseAmount(amount)
+    const v = parseAmount(amount, settings.country)
     if (!Number.isFinite(v) || v <= 0) return setErr('Geçerli bir tutar girin.')
     void saveFamilyTransaction(hid, { ...t, amount: v, currencyCode: isNew ? currency : t.currencyCode })
     onClose()
@@ -501,14 +502,15 @@ function FamilyTxDialog({ hid, initial, isNew, currency, onClose }: { hid: strin
 }
 
 function LimitsDialog({ hid, budget, currency, onClose }: { hid: string; budget: Budget; currency: string; onClose: () => void }) {
+  const { settings } = useApp()
   const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(Object.entries(budget.categoryLimits).map(([k, v]) => [k, String(v).replace('.', ',')])),
+    Object.fromEntries(Object.entries(budget.categoryLimits).map(([k, v]) => [k, amountInput(v, settings.country)])),
   )
   function save(e: FormEvent) {
     e.preventDefault()
     const limits: Record<string, number> = {}
     for (const [k, s] of Object.entries(values)) {
-      const v = parseAmount(s)
+      const v = parseAmount(s, settings.country)
       if (Number.isFinite(v) && v > 0) limits[k] = v
     }
     void saveFamilyBudget(hid, { ...budget, categoryLimits: limits })
