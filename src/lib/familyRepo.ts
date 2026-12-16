@@ -40,6 +40,9 @@ export class FamilyError extends Error {}
 const cleanName = (n: string) => n.trim().slice(0, 100)
 
 export async function createHousehold(uid: string, displayName: string, name: string, mainCurrency: string): Promise<string> {
+  // Telefonlardaki gibi: sunucuda zaten bir aile varsa ikincisi kurulmaz.
+  const existing = await getDocsFromServer(query(collection(db, 'households'), where('memberUids', 'array-contains', uid)))
+  if (!existing.empty) throw new FamilyError(t('fam_err_already'))
   const id = crypto.randomUUID()
   await setDoc(hRef(id), {
     id,
@@ -65,13 +68,15 @@ export async function createInvite(uid: string, hid: string): Promise<{ code: st
     const now = Date.now()
     const expiresAt = now + INVITE_DAYS * 24 * 3_600_000 - 60_000
     await setDoc(ref, { code, householdId: hid, createdBy: uid, createdAt: now, expiresAt })
-    rememberInvite(hid, code)
+    rememberInvite(hid, code, expiresAt)
     return { code, expiresAt }
   }
   throw new FamilyError(t('fam_err_generic'))
 }
 
 export async function joinWithCode(uid: string, displayName: string, code: string): Promise<void> {
+  const mine = await getDocsFromServer(query(collection(db, 'households'), where('memberUids', 'array-contains', uid)))
+  if (!mine.empty) throw new FamilyError(t('fam_err_already'))
   const snap = await getDoc(doc(db, 'invites', code))
   const invite = snap.exists() ? inviteFromDoc(code, snap.data()) : null
   if (!invite) throw new FamilyError(t('fam_err_code_not_found'))
@@ -165,6 +170,7 @@ export function saveFamilyBudget(hid: string, b: Budget) {
 
 // Davet kodları listelenemez; bu tarayıcıda açılanları hatırlarız.
 const inviteKey = (hid: string) => `flows_family_invites_${hid}`
+const lastInviteKey = (hid: string) => `flows_family_last_invite_${hid}`
 function knownInvites(hid: string): string[] {
   try {
     return JSON.parse(localStorage.getItem(inviteKey(hid)) ?? '[]') as string[]
@@ -172,9 +178,22 @@ function knownInvites(hid: string): string[] {
     return []
   }
 }
-function rememberInvite(hid: string, code: string) {
+function rememberInvite(hid: string, code: string, expiresAt: number) {
   localStorage.setItem(inviteKey(hid), JSON.stringify([...knownInvites(hid), code].slice(-20)))
+  localStorage.setItem(lastInviteKey(hid), JSON.stringify({ code, expiresAt }))
 }
 function forgetInvites(hid: string) {
   localStorage.removeItem(inviteKey(hid))
+  localStorage.removeItem(lastInviteKey(hid))
+}
+
+/** Bu tarayıcıda açılan, süresi dolmamış son davet kodu (sayfa yenilenince kod kaybolmasın). */
+export function lastOpenInvite(hid: string, now = Date.now()): { code: string; expiresAt: number } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(lastInviteKey(hid)) ?? 'null') as { code?: unknown; expiresAt?: unknown } | null
+    if (v && typeof v.code === 'string' && typeof v.expiresAt === 'number' && v.expiresAt > now) return { code: v.code, expiresAt: v.expiresAt }
+  } catch {
+    // bozuk kayıt: yok say
+  }
+  return null
 }

@@ -1,4 +1,4 @@
-import { Copy, Crown, LogOut, Minus, Pencil, Plus, Trash2, UserMinus, Users, X } from 'lucide-react'
+import { Copy, Crown, LogOut, Minus, Pencil, Plus, Share2, Trash2, UserMinus, Users, X } from 'lucide-react'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useApp } from '../AppContext'
 import { t } from '../i18n'
@@ -24,6 +24,7 @@ import {
   deleteFamilyTransaction,
   deleteHousehold,
   joinWithCode,
+  lastOpenInvite,
   removeMember,
   renameHousehold,
   saveFamilyBudget,
@@ -38,12 +39,13 @@ import { type Period, periodRange } from '../lib/period'
 // FamilyRow'da `t` işlem parametresi olduğu için çeviri fonksiyonunun takma adı.
 const tr = t
 
-const errorText = (e: unknown) =>
-  e instanceof FamilyError
-    ? e.message
-    : (e as { code?: string }).code === 'unavailable'
-      ? t('fam_err_offline')
-      : t('fam_err_generic')
+const errorText = (e: unknown) => {
+  if (e instanceof FamilyError) return e.message
+  const code = (e as { code?: string }).code
+  if (code === 'unavailable') return t('fam_err_offline')
+  if (code === 'permission-denied') return t('fam_err_denied')
+  return t('fam_err_generic')
+}
 
 /** Aile işlemleri yalnızca yerleşik kategorileri kullanır; ad arayüz dilindedir. */
 const categoryOf = (id: string) => {
@@ -54,8 +56,10 @@ const categoryOf = (id: string) => {
 export function Family({ period }: { period: Period }) {
   const { uid } = useApp()
   const family = useFamily(uid)
+  // Aile okunamadıysa kurma/katılma formu gösterilmez (ailesi olan biri ikinci aile kurmasın).
+  if (family.household === undefined && family.error) return <FamilyLoadError message={family.error} />
   if (family.household === undefined) return <div className="skeleton h-64" aria-busy="true" aria-label={t('fam_loading')} />
-  if (family.household === null) return <NoFamily error={family.error} />
+  if (family.household === null) return <NoFamily />
   return <FamilyHome h={family.household} transactions={family.transactions} budget={family.budget} period={period} />
 }
 
@@ -64,15 +68,25 @@ function useMyName() {
   return profile.displayName || user.displayName || user.email?.split('@')[0] || ''
 }
 
+function FamilyLoadError({ message }: { message: string }) {
+  return (
+    <section className="card p-5 max-w-3xl space-y-3" role="alert">
+      <div className="flex items-center gap-2 font-bold"><Users size={18} className="text-gf-orange" /> {t('fam_title')}</div>
+      <p className="text-sm text-gf-secondary">{message}</p>
+      <button type="button" className="btn-primary" onClick={() => window.location.reload()}>{t('tekrar_dene')}</button>
+    </section>
+  )
+}
+
 // ---------- Aile yokken: kur ya da katıl ----------
 
-function NoFamily({ error }: { error: string | null }) {
+function NoFamily() {
   const { uid, settings } = useApp()
   const myName = useMyName()
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState<'create' | 'join' | null>(null)
-  const [msg, setMsg] = useState<string | null>(error)
+  const [msg, setMsg] = useState<string | null>(null)
 
   async function create(e: FormEvent) {
     e.preventDefault()
@@ -287,7 +301,7 @@ function FamilyRow({ t, h, onClick }: { t: FamilyTransaction; h: Household; onCl
 function Members({ h }: { h: Household }) {
   const { uid } = useApp()
   const owner = isOwner(h, uid)
-  const [invite, setInvite] = useState<{ code: string; expiresAt: number } | null>(null)
+  const [invite, setInvite] = useState<{ code: string; expiresAt: number } | null>(() => lastOpenInvite(h.id))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -368,6 +382,17 @@ function Members({ h }: { h: Household }) {
               }}
             >
               <Copy size={13} /> {copied ? t('web_copied') : t('web_copy')}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost text-xs"
+              onClick={() => {
+                const text = t('fam_invite_share_message', h.name, invite.code)
+                if (navigator.share) void navigator.share({ text }).catch(() => undefined)
+                else void navigator.clipboard?.writeText(text).then(() => setCopied(true))
+              }}
+            >
+              <Share2 size={13} /> {t('fam_invite_share')}
             </button>
             <span className="text-xs text-gf-secondary w-full">
               {t('fam_invite_text')} {t('fam_invite_valid_until', formatDate(invite.expiresAt))}

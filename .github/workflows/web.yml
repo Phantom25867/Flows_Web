@@ -49,3 +49,30 @@ jobs:
       - run: npm ci
       - name: Kural testleri (emülatör)
         run: npm test
+
+  # Kurallar main'e girince Firebase'e yayınlanır (testler geçtikten sonra).
+  # Gerekli: depo ayarlarında FIREBASE_SERVICE_ACCOUNT gizli değişkeni (Firebase'e kural yayınlama yetkili
+  # servis hesabının JSON anahtarı). Gizli değişken yoksa adım atlanır ve uyarı yazar.
+  deploy-firestore-rules:
+    needs: firestore-rules
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+      - uses: actions/setup-node@v4
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        with:
+          node-version: 22
+      - name: Kuralları Firebase'e yayınla
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@15 deploy --only firestore:rules --project flowsbudget --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
+      - name: Gizli değişken yok
+        if: env.FIREBASE_SERVICE_ACCOUNT == ''
+        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT tanımlı değil; kurallar yayınlanmadı. Firebase konsolundan elle yayınla."

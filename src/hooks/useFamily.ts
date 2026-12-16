@@ -31,8 +31,8 @@ export function useFamily(uid: string): FamilyData {
       },
       (e) => {
         console.warn('[Flows] aile dinleyicisi', e)
-        setError(t('fam_err_offline'))
-        setHousehold(null)
+        // Okunamadıysa "aile yok" denmez: kullanıcı ailesi varken ikinci bir aile kurmasın.
+        setError((e as { code?: string }).code === 'permission-denied' ? t('fam_err_denied') : t('fam_err_offline'))
       },
     )
   }, [uid])
