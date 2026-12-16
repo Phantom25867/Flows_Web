@@ -13,6 +13,7 @@ import {
   EMPTY_BUDGET,
   EMPTY_PROFILE,
   DEFAULT_SETTINGS,
+  browserDefaultSettings,
   budgetFromDoc,
   categoryFromDoc,
   contributionFromDoc,
@@ -37,7 +38,11 @@ export function useUserData(uid: string) {
   const [customSubs, setCustomSubs] = useState<CustomSubCategory[]>([])
   const [budget, setBudget] = useState<Budget>(EMPTY_BUDGET)
   const [contributions, setContributions] = useState<Contribution[]>([])
-  const [settings, setSettings] = useState<SharedSettings>(DEFAULT_SETTINGS)
+  // Bulutta ayar belgesi yoksa ülke ve para birimi tarayıcı dilinden gelir (yalnızca gösterim; yazılmaz).
+  const defaults = useMemo(() => browserDefaultSettings(), [])
+  const [settings, setSettings] = useState<SharedSettings>(defaults)
+  // Eski web sürümü yalnızca TL tutuyordu: dönüştürmede tarayıcı varsayılanı değil, eski kural kullanılır.
+  const [legacyCurrency, setLegacyCurrency] = useState(DEFAULT_SETTINGS.mainCurrency)
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
   const [loaded, setLoaded] = useState(false)
   const [sync, setSync] = useState<SyncState>('connecting')
@@ -100,10 +105,13 @@ export function useUserData(uid: string) {
         onError,
       ),
       onSnapshot(doc(db, 'users', uid), (snap) => setProfile(profileFromDoc(snap.data())), onError),
-      onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), (snap) => setSettings(settingsFromDoc(snap.data())), onError),
+      onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), (snap) => {
+        setSettings(settingsFromDoc(snap.data(), defaults))
+        setLegacyCurrency(settingsFromDoc(snap.data()).mainCurrency)
+      }, onError),
     ]
     return () => unsubs.forEach((u) => u())
-  }, [uid])
+  }, [uid, defaults])
 
   const categories = useMemo(() => mergeCategories(customCategories, customSubs), [customCategories, customSubs])
 
@@ -111,10 +119,10 @@ export function useUserData(uid: string) {
   useEffect(() => {
     if (legacyCount === 0) return
     const converted = [...legacyRaw.current.entries()]
-      .map(([id, d]) => legacyToTransaction(id, d, (name, type) => categoryIdByName(categories, name, type), settings.mainCurrency))
+      .map(([id, d]) => legacyToTransaction(id, d, (name, type) => categoryIdByName(categories, name, type), legacyCurrency))
       .filter((x): x is Transaction => !!x)
     if (converted.length) void saveTransactions(uid, converted)
-  }, [legacyCount, uid, categories, settings.mainCurrency])
+  }, [legacyCount, uid, categories, legacyCurrency])
 
   return { transactions, categories, customCategories, customSubs, budget, contributions, settings, profile, loaded, sync, error }
 }

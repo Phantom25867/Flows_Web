@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
 import { formatPercent, t } from '../i18n'
 import { Empty, Progress } from '../components/ui'
-import { formatDate, parseAmount } from '../lib/format'
+import { amountInput, formatDate, parseAmount } from '../lib/format'
 import { newId } from '../lib/model'
 import { periodLabel, periodOf, samePeriod } from '../lib/period'
 import { deleteContribution, saveBudget, saveContribution } from '../lib/repo'
@@ -32,7 +32,7 @@ export function Savings() {
   // Telefondaki gibi: eklenen tutar hedefi aşamaz.
   function add(e: FormEvent) {
     e.preventDefault()
-    const value = parseAmount(addDraft)
+    const value = parseAmount(addDraft, settings.country)
     if (!Number.isFinite(value) || value <= 0) return setNote({ text: t('web_invalid_amount'), error: true })
     if (target <= 0) return setNote({ text: t('web_set_target_first'), error: true })
     const amount = round2(Math.min(value, remaining))
@@ -45,7 +45,7 @@ export function Savings() {
 
   function saveTarget(e: FormEvent) {
     e.preventDefault()
-    const v = targetDraft?.trim() ? parseAmount(targetDraft) : 0
+    const v = targetDraft?.trim() ? parseAmount(targetDraft, settings.country) : 0
     if (!Number.isFinite(v) || v < 0) return
     void saveBudget(uid, { ...budget, savingsTarget: round2(v) })
     setTargetDraft(null)
@@ -53,7 +53,7 @@ export function Savings() {
 
   function saveCurrent(e: FormEvent) {
     e.preventDefault()
-    const v = currentDraft?.trim() ? parseAmount(currentDraft) : 0
+    const v = currentDraft?.trim() ? parseAmount(currentDraft, settings.country) : 0
     if (!Number.isFinite(v) || v < 0) return
     void saveBudget(uid, { ...budget, savingsCurrent: round2(v) })
     setCurrentDraft(null)
@@ -64,7 +64,7 @@ export function Savings() {
     void saveBudget(uid, { ...budget, savingsCurrent: round2(Math.max(0, current - amount)) })
   }
 
-  const asInput = (v: number) => (v ? String(v).replace('.', ',') : '')
+  const asInput = (v: number) => (v ? amountInput(v, settings.country) : '')
 
   return (
     <div className="space-y-5 max-w-4xl">

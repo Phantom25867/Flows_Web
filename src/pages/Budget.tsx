@@ -4,7 +4,7 @@ import { useApp } from '../AppContext'
 import { t, tp } from '../i18n'
 import { Progress, StatCard } from '../components/ui'
 import { budgetSnapshot } from '../lib/budget'
-import { parseAmount } from '../lib/format'
+import { amountInput, parseAmount } from '../lib/format'
 import { iconFor } from '../lib/icons'
 import type { Period } from '../lib/period'
 import { saveBudget } from '../lib/repo'
@@ -44,12 +44,12 @@ export function Budget({ period }: { period: Period }) {
 
   function startTotalEdit() {
     setEditingTotal(true)
-    setTotalDraft(monthlyLimit > 0 ? String(monthlyLimit).replace('.', ',') : '')
+    setTotalDraft(monthlyLimit > 0 ? amountInput(monthlyLimit, settings.country) : '')
   }
 
   function saveTotal(e: FormEvent) {
     e.preventDefault()
-    const value = totalDraft.trim() ? parseAmount(totalDraft) : 0
+    const value = totalDraft.trim() ? parseAmount(totalDraft, settings.country) : 0
     if (!Number.isFinite(value) || value < 0) return
     void saveBudget(uid, { ...budget, monthlyLimit: Math.round(value * 100) / 100 })
     setEditingTotal(false)
@@ -58,13 +58,13 @@ export function Budget({ period }: { period: Period }) {
   function startEdit(id: string) {
     setEditingId(id)
     const v = budget.categoryLimits[id]
-    setDraft(v ? String(v).replace('.', ',') : '')
+    setDraft(v ? amountInput(v, settings.country) : '')
   }
 
   function saveLimit(e: FormEvent) {
     e.preventDefault()
     if (!editingId) return
-    const value = draft.trim() ? parseAmount(draft) : 0
+    const value = draft.trim() ? parseAmount(draft, settings.country) : 0
     if (!Number.isFinite(value) || value < 0) return
     const limits = { ...budget.categoryLimits }
     if (value > 0) limits[editingId] = Math.round(value * 100) / 100

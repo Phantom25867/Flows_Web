@@ -49,3 +49,28 @@ export function countryName(tag: string): string {
     return COUNTRIES.find((c) => c.tag === tag)?.name ?? region
   }
 }
+
+const regionOf = (tag: string): string | undefined => {
+  try {
+    const loc = new Intl.Locale(tag)
+    return loc.region ?? loc.maximize().region
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Tarayıcı dillerine uyan ülke (Android AppCountry.deviceDefault gibi bölgeye bakar):
+ * "pt-BR" ve bölgesiz "pt" → Brezilya, "pl" → Polonya, "en-GB" → İngiltere, "en" → ABD, "tr" → Türkiye.
+ * Hiçbiri desteklenmiyorsa Android'deki gibi ABD.
+ */
+export function countryForLanguages(languages: readonly string[]): { tag: string; currency: string } {
+  for (const lang of languages) {
+    const exact = COUNTRIES.find((c) => c.tag.toLowerCase() === lang.toLowerCase())
+    if (exact) return exact
+    const region = regionOf(lang)
+    const byRegion = region && COUNTRIES.find((c) => c.tag.endsWith(`-${region.toUpperCase()}`))
+    if (byRegion) return byRegion
+  }
+  return COUNTRIES.find((c) => c.tag === 'en-US')!
+}
