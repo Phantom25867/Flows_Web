@@ -51,6 +51,8 @@ export interface Budget {
   categoryLimits: Record<string, number>
   savingsTarget: number
   savingsCurrent: number
+  /** Dönemin tamamı için toplam harcama sınırı (ana birimde); 0 ya da yoksa sınır yok. */
+  monthlyLimit?: number
 }
 
 export interface Contribution {
@@ -262,7 +264,10 @@ export function subCategoryFromDoc(id: string, d: Raw): CustomSubCategory | null
 export function budgetToDoc(b: Budget): Raw {
   const limits: Record<string, number> = {}
   for (const [k, v] of Object.entries(b.categoryLimits)) if (Number.isFinite(v) && v > 0) limits[k] = money(v)
-  return { categoryLimits: limits, savingsTarget: money(b.savingsTarget), savingsCurrent: money(b.savingsCurrent), updatedBy: SOURCE }
+  const d: Raw = { categoryLimits: limits, savingsTarget: money(b.savingsTarget), savingsCurrent: money(b.savingsCurrent), updatedBy: SOURCE }
+  // Yalnızca konduysa yazılır; böylece alanı tanımayan eski kurallar sınırı olmayan bütçeyi reddetmez.
+  if (b.monthlyLimit !== undefined && Number.isFinite(b.monthlyLimit) && b.monthlyLimit > 0) d.monthlyLimit = money(b.monthlyLimit)
+  return d
 }
 
 export function budgetFromDoc(d: Raw | undefined): Budget {
@@ -279,6 +284,7 @@ export function budgetFromDoc(d: Raw | undefined): Budget {
     categoryLimits: limits,
     savingsTarget: Math.max(0, num(d.savingsTarget) ?? 0),
     savingsCurrent: Math.max(0, num(d.savingsCurrent) ?? 0),
+    monthlyLimit: Math.max(0, num(d.monthlyLimit) ?? 0),
   }
 }
 

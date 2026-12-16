@@ -188,6 +188,14 @@ test('bütçe belgesi yalnızca "current" olabilir', async () => {
   await assertFails(deleteDoc(doc(alice(), 'users/alice/budget/current')));
 });
 
+test('bütçede aylık toplam sınır isteğe bağlıdır', async () => {
+  const body = { categoryLimits: {}, savingsTarget: 0, savingsCurrent: 0, ...meta() };
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/budget/current'), { ...body, monthlyLimit: 25000 }));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/budget/current'), body));
+  await assertFails(setDoc(doc(alice(), 'users/alice/budget/current'), { ...body, monthlyLimit: -5 }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/budget/current'), { ...body, monthlyLimit: 'çok' }));
+});
+
 test('birikim katkısı', async () => {
   await assertSucceeds(setDoc(doc(alice(), 'users/alice/savingsContributions/k1'), {
     id: 'k1', amount: 500, timestamp: 1765650000000, ...meta(),

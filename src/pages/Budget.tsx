@@ -14,6 +14,8 @@ export function Budget({ period }: { period: Period }) {
   const [showAll, setShowAll] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
+  const [editingTotal, setEditingTotal] = useState(false)
+  const [totalDraft, setTotalDraft] = useState('')
 
   const snap = useMemo(
     () => budgetSnapshot(display, contributions, period, settings.budgetStartDay),
@@ -33,6 +35,24 @@ export function Budget({ period }: { period: Period }) {
   const totalLimit = Object.values(budget.categoryLimits).reduce((s, v) => s + v, 0)
   const totalLimitedSpent = Object.keys(budget.categoryLimits).reduce((s, id) => s + (summary.expenseByCategory[id] ?? 0), 0)
   const overCount = limited.filter((r) => r.spent > r.limit).length
+
+  const monthlyLimit = budget.monthlyLimit ?? 0
+  const totalSpent = snap.fixedExpense + snap.variableExpense
+  const totalRemaining = monthlyLimit - totalSpent
+  const dailyShare = snap.isCurrent && monthlyLimit > 0 && totalRemaining > 0 ? totalRemaining / Math.max(1, snap.remainingDays) : 0
+
+  function startTotalEdit() {
+    setEditingTotal(true)
+    setTotalDraft(monthlyLimit > 0 ? String(monthlyLimit).replace('.', ',') : '')
+  }
+
+  function saveTotal(e: FormEvent) {
+    e.preventDefault()
+    const value = totalDraft.trim() ? parseAmount(totalDraft) : 0
+    if (!Number.isFinite(value) || value < 0) return
+    void saveBudget(uid, { ...budget, monthlyLimit: Math.round(value * 100) / 100 })
+    setEditingTotal(false)
+  }
 
   function startEdit(id: string) {
     setEditingId(id)
@@ -84,6 +104,54 @@ export function Budget({ period }: { period: Period }) {
           }
         />
       </div>
+
+      <section className="card p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="mr-auto">
+            <h3 className="font-bold">Aylık toplam bütçe</h3>
+            <p className="text-xs text-gf-secondary mt-0.5">
+              Dönemdeki bütün harcamalar bu sınıra sayılır. Telefonla eşitlenir; %80'e gelince ve aşılınca telefon bildirim gönderir.
+            </p>
+          </div>
+          {editingTotal ? (
+            <form onSubmit={saveTotal} className="flex items-center gap-1.5">
+              <input
+                autoFocus
+                inputMode="decimal"
+                className="input w-32 py-1 px-2"
+                placeholder="Sınır yok"
+                aria-label="Aylık toplam bütçe"
+                value={totalDraft}
+                onChange={(e) => setTotalDraft(e.target.value)}
+              />
+              <button type="submit" className="btn-primary py-1 px-3 text-xs">Kaydet</button>
+              <button type="button" className="btn-ghost py-1 px-2 text-xs" onClick={() => setEditingTotal(false)}>Vazgeç</button>
+            </form>
+          ) : (
+            <button type="button" className="btn-ghost py-1 px-3 text-xs flex items-center gap-1.5" onClick={startTotalEdit}>
+              <Pencil size={13} /> {monthlyLimit > 0 ? 'Düzenle' : 'Sınır koy'}
+            </button>
+          )}
+        </div>
+        {monthlyLimit > 0 && (
+          <div className="mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-2">
+              <span className="text-gf-secondary">
+                <b className="text-white">{money(totalSpent)}</b> / {money(monthlyLimit)}
+              </span>
+              <span className={totalRemaining >= 0 ? 'text-gf-green font-semibold' : 'text-gf-red font-semibold'}>
+                {totalRemaining >= 0 ? `Kalan ${money(totalRemaining)}` : `Aşım ${money(-totalRemaining)}`}
+              </span>
+            </div>
+            <Progress
+              ratio={totalSpent / monthlyLimit}
+              color={totalSpent > monthlyLimit ? 'var(--color-gf-red)' : totalSpent >= monthlyLimit * 0.8 ? 'var(--color-gf-orange)' : 'var(--color-gf-green)'}
+              label="Aylık toplam bütçe kullanımı"
+            />
+            {dailyShare > 0 && <p className="text-xs text-gf-secondary mt-2">Dönem sonuna kadar günde {money(dailyShare)} harcayabilirsin.</p>}
+          </div>
+        )}
+      </section>
 
       <section className="card p-5">
         <div className="flex flex-wrap items-center gap-3 mb-4">

@@ -79,7 +79,13 @@ describe('bütçe ve ayarlar', () => {
   it('sıfır limitleri atar', () => {
     const d = budgetToDoc({ categoryLimits: { exp_dining: 500, exp_health: 0 }, savingsTarget: 10, savingsCurrent: NaN })
     expect(d.categoryLimits).toEqual({ exp_dining: 500 })
-    expect(budgetFromDoc(d)).toEqual({ categoryLimits: { exp_dining: 500 }, savingsTarget: 10, savingsCurrent: 0 })
+    expect(budgetFromDoc(d)).toEqual({ categoryLimits: { exp_dining: 500 }, savingsTarget: 10, savingsCurrent: 0, monthlyLimit: 0 })
+    expect('monthlyLimit' in d).toBe(false)
+  })
+  it('aylık toplam bütçe yalnızca konduysa yazılır ve geri okunur', () => {
+    const d = budgetToDoc({ categoryLimits: {}, savingsTarget: 0, savingsCurrent: 0, monthlyLimit: 25000 })
+    expect(d.monthlyLimit).toBe(25000)
+    expect(budgetFromDoc(d).monthlyLimit).toBe(25000)
   })
   it('ayarlar sınırlanır, kısmi yazımda yalnızca verilen alan gider', () => {
     expect(settingsFromDoc({ budgetStartDay: 40, mainCurrency: 'eur' }).budgetStartDay).toBe(28)

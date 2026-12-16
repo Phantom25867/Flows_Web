@@ -102,12 +102,13 @@ service cloud.firestore {
 
     // Bütçe belgesi (kişisel ve aile alanında aynı biçim).
     function validBudget() {
-      return data().keys().hasOnly(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
+      return data().keys().hasOnly(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'monthlyLimit', 'updatedAt', 'updatedBy'])
         && data().keys().hasAll(['categoryLimits', 'savingsTarget', 'savingsCurrent', 'updatedAt', 'updatedBy'])
         && data().categoryLimits is map
         && data().categoryLimits.size() <= 100
         && isMoney(data().savingsTarget)
         && isMoney(data().savingsCurrent)
+        && (!('monthlyLimit' in data()) || isMoney(data().monthlyLimit))
         && hasWriteMeta();
     }
 

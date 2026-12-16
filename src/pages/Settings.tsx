@@ -36,7 +36,8 @@ export function Settings() {
     }
     const target = conv(budget.savingsTarget)
     const current = conv(budget.savingsCurrent)
-    if (target === null || current === null) {
+    const monthly = conv(budget.monthlyLimit ?? 0)
+    if (target === null || current === null || monthly === null) {
       setError('Döviz kurları alınamadı; birikim tutarları çevrilemiyor.')
       return
     }
@@ -44,7 +45,12 @@ export function Settings() {
     void changeMainCurrency(
       uid,
       to,
-      { categoryLimits: limits, savingsTarget: Math.round(target * 100) / 100, savingsCurrent: Math.round(current * 100) / 100 },
+      {
+        categoryLimits: limits,
+        savingsTarget: Math.round(target * 100) / 100,
+        savingsCurrent: Math.round(current * 100) / 100,
+        monthlyLimit: Math.round(monthly * 100) / 100,
+      },
       newContributions,
     )
     setPendingCurrency(null)
