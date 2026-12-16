@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
@@ -15,9 +15,11 @@ import { COUNTRIES, countryName } from '../lib/countries'
 import { CURRENCIES, convert, currencyName } from '../lib/currency'
 import { leaveAllHouseholds } from '../lib/familyRepo'
 import { changeMainCurrency, deleteAllUserData, saveSettings } from '../lib/repo'
+import { loadRegionChoice, pinnedFirst } from '../lib/regionSetup'
 
 export function Settings() {
   const { uid, settings, budget, contributions, rates, hideBalances, setHideBalances, user } = useApp()
+  const regionChoice = useMemo(() => loadRegionChoice(uid), [uid])
   const [pendingCurrency, setPendingCurrency] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -72,7 +74,8 @@ export function Settings() {
             value={pendingCurrency ?? settings.mainCurrency}
             onChange={(e) => setPendingCurrency(e.target.value === settings.mainCurrency ? null : e.target.value)}
           >
-            {CURRENCIES.map((c) => (
+            {/* İlk açılışta seçilen para birimi en üstte, kalanı kullanım sırasıyla. */}
+            {pinnedFirst(CURRENCIES, CURRENCIES.find((c) => c.code === regionChoice?.currency), (a, b) => a.code === b.code).map((c) => (
               <option key={c.code} value={c.code}>{c.symbol} {currencyName(c.code)} ({c.code})</option>
             ))}
           </select>
@@ -94,8 +97,12 @@ export function Settings() {
           <label className="label" htmlFor="country">{t('ulke')}</label>
           <select id="country" className="input" value={settings.country} onChange={(e) => void saveSettings(uid, { country: e.target.value })}>
             {!COUNTRIES.some((c) => c.tag === settings.country) && <option value={settings.country}>{settings.country}</option>}
-            {COUNTRIES.map((c) => ({ tag: c.tag, name: countryName(c.tag) }))
-              .sort((a, b) => a.name.localeCompare(b.name, uiLocale()))
+            {/* İlk açılışta seçilen ülke en üstte, kalanı alfabetik. */}
+            {pinnedFirst(
+              COUNTRIES.map((c) => ({ tag: c.tag, name: countryName(c.tag) })).sort((a, b) => a.name.localeCompare(b.name, uiLocale())),
+              regionChoice ? { tag: regionChoice.country, name: '' } : null,
+              (a, b) => a.tag === b.tag,
+            )
               .map((c) => (
                 <option key={c.tag} value={c.tag}>{c.name}</option>
               ))}

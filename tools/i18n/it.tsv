@@ -793,3 +793,5 @@ cokme_raporlari_aciklama	Se l'app si arresta, vengono inviati dati tecnici; mai 
 tekrarlayanlari_otomatik_isle	Registra automaticamente i pagamenti ricorrenti
 tekrarlayanlari_otomatik_isle_aciklama	Aggiunge la voce nel giorno previsto; eliminala se non è stata pagata
 tekrarlayan_otomatik_islendi	%1$d pagamento/i ricorrente/i registrato/i automaticamente
+region_setup_country_hint	Scegli il paese in cui usi l'app. Gli importi vengono mostrati nel formato di quel paese.
+region_setup_currency_hint	Ti abbiamo suggerito la valuta del tuo paese. Cambiala se vuoi; puoi farlo anche più tardi nelle Impostazioni.

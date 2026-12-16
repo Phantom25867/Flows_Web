@@ -777,3 +777,5 @@ cokme_raporlari_aciklama	If the app crashes, technical details are sent; no amou
 tekrarlayanlari_otomatik_isle	Record recurring payments automatically
 tekrarlayanlari_otomatik_isle_aciklama	Adds the record on its day; delete it if it wasn't paid
 tekrarlayan_otomatik_islendi	%1$d recurring payment(s) recorded automatically
+region_setup_country_hint	Choose the country where you use the app. Amounts are shown in that country's format.
+region_setup_currency_hint	We suggested your country's currency. Change it if you like; you can also change it later in Settings.
