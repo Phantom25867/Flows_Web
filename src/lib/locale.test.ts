@@ -72,3 +72,22 @@ describe('tarayıcı dilinden varsayılan ülke', () => {
     expect(settingsFromDoc({ mainCurrency: 'TRY', country: 'tr-TR' }, br)).toMatchObject({ country: 'tr-TR', mainCurrency: 'TRY' })
   })
 })
+
+describe('İtalya', () => {
+  it('euro sembolü sonda, nokta binlik, virgül ondalık', () => {
+    expect(plain(formatMoney(1234.56, 'EUR', 'it-IT'))).toBe('1.234,56 €')
+    expect(plain(formatMoney(12.5, 'EUR', 'it-IT'))).toBe('12,50 €')
+  })
+
+  it('İtalyan biçimli giriş ölçek kaymadan okunur', () => {
+    expect(parseAmount('1.234,56 €', 'it-IT')).toBeCloseTo(1234.56)
+    expect(parseAmount('1.500', 'it-IT')).toBe(1500)
+    expect(parseAmount('12,5', 'it-IT')).toBeCloseTo(12.5)
+    expect(parseAmount(amountInput(1250.5, 'it-IT'), 'it-IT')).toBeCloseTo(1250.5)
+  })
+
+  it('İtalyanca tarayıcı İtalya ve euro ile başlar', () => {
+    expect(countryForLanguages(['it-IT'])?.tag).toBe('it-IT')
+    expect(countryForLanguages(['it'])?.tag).toBe('it-IT')
+  })
+})
