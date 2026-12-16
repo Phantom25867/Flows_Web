@@ -1,0 +1,138 @@
+web_add_to_savings	저축에 추가
+web_all_time	전체 기간
+web_amount_capped	목표를 넘지 않도록 금액을 조정했어요.
+web_auth_subtitle	휴대폰의 Flows 계정으로 로그인하면 데이터가 즉시 동기화돼요.
+web_back_to_current	현재 기간으로 돌아가기
+web_based_on_days#one	%1$s일 기준
+web_based_on_days#other	%1$s일 기준
+web_categories	카테고리
+web_categories_sync_hint	추가한 카테고리는 모든 기기에 표시돼요.
+web_change_password	비밀번호 변경
+web_chart	차트
+web_chart_aria	이번 기간 지금까지 %1$s 지출했어요. 이전 기간 같은 날에는 %2$s였어요.
+web_chart_empty	첫 지출을 추가하면 일별 지출 곡선이 여기에 나타나고 이전 기간과 비교돼요.
+web_color	색상 %1$s
+web_confirm_delete	삭제 확인
+web_contribution_history	적립 내역
+web_copied	복사됨
+web_copy	복사
+web_current_period_only	현재 기간에만 계산돼요
+web_custom	사용자 지정
+web_custom_categories	사용자 지정 카테고리
+web_daily_avg_spending	일평균 지출
+web_delete_confirm_word	삭제
+web_edit_limit	%1$s 한도 수정
+web_enter_title	제목을 입력하세요.
+web_expense_amount	지출 %1$s
+web_expense_breakdown	지출 분포
+web_expense_vs_prev	이전 기간 대비 지출
+web_first_name	이름
+web_first_transaction	첫 거래
+web_google_popup_closed	Google 창이 닫혔어요.
+web_greeting_day	좋은 오후예요
+web_greeting_evening	좋은 저녁이에요
+web_greeting_morning	좋은 아침이에요
+web_greeting_night	좋은 밤 되세요
+web_image_open_failed	이 이미지를 열 수 없습니다. JPG 또는 PNG를 사용해 보세요.
+web_income_sources	수입원
+web_income_spent	수입 사용률: %1$s
+web_invalid_amount	올바른 금액을 입력하세요.
+web_invalid_email	올바른 이메일 주소를 입력하세요.
+web_last_name	성
+web_left_in_period	남은 금액 (%1$s)
+web_less_amount	%1$s 더 적음
+web_limited_total	한도가 있는 카테고리 합계
+web_limits_desc	한도는 기본 통화로 저장되고 모든 기기에서 동기화돼요. 80%%에 도달하거나 초과하면 휴대폰으로 알림이 와요.
+web_limits_empty	이 기간에는 지출이나 한도가 없어요. '모든 지출 카테고리 보기'에서 한도를 설정할 수 있어요.
+web_loading	데이터를 불러오는 중
+web_main_menu	메인 메뉴
+web_mark_paid	결제 완료
+web_member_since	가입일
+web_menu	메뉴
+web_more_amount	%1$s 더 많음
+web_name_updated	이름이 업데이트됐어요.
+web_nav_analysis	분석
+web_nav_budget_desc	사용 가능 금액과 카테고리 한도
+web_nav_categories_desc	수입 및 지출 카테고리
+web_nav_planning	계획
+web_nav_profile_desc	이름, 사진, 계정 정보
+web_nav_reports_desc	기간별 비교와 분포
+web_nav_transactions_desc	모든 수입과 지출
+web_net	순액
+web_new_expense_category	새 지출 카테고리
+web_new_income_category	새 수입 카테고리
+web_no_contributions	아직 적립이 없어요
+web_no_contributions_text	저축에 추가한 금액이 날짜와 함께 여기에 표시돼요.
+web_no_prev_spending	이전 기간에 지출이 없어요
+web_no_recurring	반복 거래가 없어요
+web_no_report_data	보고서 데이터가 없어요
+web_no_report_data_text	이번 기간과 이전 5개 기간에 거래가 없어요. 거래를 추가하면 여기에 보고서가 나타나요.
+web_no_spending_period	이 기간에는 아직 지출이 없어요.
+web_no_target_yet	아직 목표가 없어요. 아래에서 저축 목표를 설정하세요.
+web_no_upcoming	예정된 결제가 없어요
+web_no_upcoming_text	이 기간에 미납 반복 지출이 없어요. 지출을 추가할 때 '반복'을 켜면 여기서 확인할 수 있어요.
+web_onboard_hide	시작 안내 숨기기
+web_onboard_limit_text	장보기, 교통 같은 카테고리에 월 한도를 정하세요.
+web_onboard_limit_title	카테고리 한도 설정
+web_onboard_progress	몇 단계로 예산을 준비하세요. %1$s/%2$s 완료.
+web_onboard_savings_text	저축 목표 금액을 입력하세요.
+web_onboard_savings_title	저축 목표 설정
+web_onboard_sync	휴대폰의 Flows 앱에 같은 계정으로 로그인하면 데이터가 양방향으로 즉시 동기화돼요.
+web_onboard_tx_text	수입이나 지출을 기록하세요.
+web_onboard_tx_title	첫 거래 추가하기
+web_open	%1$s 열기
+web_over_count#one	%1$s개 카테고리에서 한도 초과
+web_over_count#other	%1$s개 카테고리에서 한도 초과
+web_overspent_period	이번 기간에 수입보다 많이 지출했어요.
+web_percent_done	%1$s 달성
+web_period	기간
+web_period_closed	이 기간은 종료되었어요.
+web_period_elapsed	기간 경과: %1$s
+web_photo_removed	프로필 사진이 삭제됐어요.
+web_plans_hint	계획을 클릭해 수정하세요. 변경 사항은 휴대폰에도 나타나요.
+web_prev_period	이전 기간
+web_profile	프로필
+web_reminders_phone	결제 알림은 휴대폰 앱에서 알림으로 와요.
+web_remove_photo	사진 삭제
+web_reserved_payments#one	이번 기간에 결제 %1$s건 예약됨
+web_reserved_payments#other	이번 기간에 결제 %1$s건 예약됨
+web_savings_deducted	추가한 금액은 이번 기간 사용 가능 예산에서 빠져요.
+web_savings_fix_hint	합계만 고치고 기록은 추가하지 않아요.
+web_send_link	링크 보내기
+web_set_limit	한도 설정
+web_set_target_first	먼저 저축 목표를 설정하세요.
+web_shared_settings	공통 설정
+web_shared_settings_hint	이 설정은 모든 기기에서 동기화돼요.
+web_show_all_expense_cats	모든 지출 카테고리 보기
+web_show_balances	잔액 표시
+web_signed_in_as	로그인 계정: %1$s
+web_spendable_this_period	이번 기간 사용 가능 금액
+web_spending_by_category	카테고리별 지출
+web_spending_flow	지출 흐름
+web_spent	지출액
+web_subcategory	하위 카테고리
+web_sync_connecting	연결 중…
+web_sync_offline	오프라인, 나중에 동기화돼요
+web_sync_pending	보내는 중…
+web_sync_synced	모든 기기와 동기화됨
+web_table	표
+web_target	목표
+web_target_already_reached	이미 목표에 도달했어요.
+web_this_device	이 기기
+web_this_period	이번 기간
+web_time_range	기간
+web_top5_expenses	가장 큰 지출 5건
+web_total	합계
+web_trend_aria	%1$s: 수입 %2$s, 지출 %3$s
+web_trend_title	최근 %1$s개 기간: 수입과 지출
+web_tx_count#one	거래 %1$s건
+web_tx_count#other	거래 %1$s건
+web_type_to_confirm	확인하려면 %1$s 입력
+web_unknown_category	알 수 없는 카테고리
+web_unnamed_user	이름 없는 사용자
+web_unpaid_fixed	미납 반복 결제
+web_upcoming_desc	앞으로 %1$s일 안에 기한이 되는 미납 반복 지출이에요.
+web_vs_prev_same_day	이전 기간 같은 날 대비
+web_welcome	Flows에 오신 것을 환영해요
+web_welcome_name	%1$s님, Flows에 오신 것을 환영해요
+web_wrong_password	비밀번호가 틀렸어요.

@@ -1,6 +1,7 @@
 import { PiggyBank, Plus, Target, Trash2 } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
+import { formatPercent, t } from '../i18n'
 import { Empty, Progress } from '../components/ui'
 import { amountInput, formatDate, parseAmount } from '../lib/format'
 import { newId } from '../lib/model'
@@ -32,14 +33,14 @@ export function Savings() {
   function add(e: FormEvent) {
     e.preventDefault()
     const value = parseAmount(addDraft, settings.country)
-    if (!Number.isFinite(value) || value <= 0) return setNote({ text: 'Geçerli bir tutar girin.', error: true })
-    if (target <= 0) return setNote({ text: 'Önce bir birikim hedefi belirleyin.', error: true })
+    if (!Number.isFinite(value) || value <= 0) return setNote({ text: t('web_invalid_amount'), error: true })
+    if (target <= 0) return setNote({ text: t('web_set_target_first'), error: true })
     const amount = round2(Math.min(value, remaining))
-    if (amount <= 0) return setNote({ text: 'Hedefe zaten ulaştınız.', error: true })
+    if (amount <= 0) return setNote({ text: t('web_target_already_reached'), error: true })
     void saveBudget(uid, { ...budget, savingsCurrent: round2(Math.min(target, current + amount)) })
     void saveContribution(uid, { id: newId(), amount, timestamp: Date.now() })
     setAddDraft('')
-    setNote({ text: `${money(amount)} kumbaraya eklendi.${amount < value ? ' Hedefi aşmamak için tutar sınırlandı.' : ''}` })
+    setNote({ text: t('birikim_kumbarasina_eklendi', money(amount)) + (amount < value ? ' ' + t('web_amount_capped') : '') })
   }
 
   function saveTarget(e: FormEvent) {
@@ -73,21 +74,21 @@ export function Savings() {
             <PiggyBank size={28} />
           </span>
           <div className="flex-1 min-w-60">
-            <div className="text-xs font-semibold text-gf-secondary">Birikim kumbarası</div>
+            <div className="text-xs font-semibold text-gf-secondary">{t('kumbara_birikim_hedefi')}</div>
             <div className="text-3xl font-extrabold tracking-tight mt-1">
               {money(current)}
               {target > 0 && <span className="text-base font-semibold text-gf-secondary"> / {money(target)}</span>}
             </div>
             {target > 0 ? (
               <>
-                <div className="mt-3"><Progress ratio={ratio} color="var(--color-gf-blue)" label="Birikim hedefi ilerlemesi" /></div>
+                <div className="mt-3"><Progress ratio={ratio} color="var(--color-gf-blue)" label={t('kumbara_birikim_hedefi')} /></div>
                 <div className="flex justify-between text-xs text-gf-secondary mt-1.5">
-                  <span>%{Math.min(100, Math.round(ratio * 100))} tamamlandı</span>
-                  <span>{reached ? 'Hedefe ulaşıldı 🎉' : `${money(remaining)} kaldı`}</span>
+                  <span>{t('web_percent_done', formatPercent(Math.min(100, ratio * 100)))}</span>
+                  <span>{reached ? `${t('hedef_tamam')} 🎉` : t('kalan', money(remaining))}</span>
                 </div>
               </>
             ) : (
-              <p className="text-sm text-gf-secondary mt-2">Henüz bir hedef yok. Aşağıdan bir birikim hedefi belirleyin.</p>
+              <p className="text-sm text-gf-secondary mt-2">{t('web_no_target_yet')}</p>
             )}
           </div>
         </div>
@@ -101,57 +102,57 @@ export function Savings() {
 
       <div className="grid md:grid-cols-3 gap-4">
         <form onSubmit={add} className="card p-5 space-y-3">
-          <h3 className="font-bold flex items-center gap-2"><Plus size={16} className="text-gf-green" /> Kumbaraya ekle</h3>
-          <input className="input" inputMode="decimal" placeholder="Tutar" aria-label="Eklenecek tutar" value={addDraft} onChange={(e) => setAddDraft(e.target.value)} />
-          <button type="submit" className="btn-primary w-full" disabled={target <= 0 || reached}>Ekle</button>
-          <p className="text-xs text-gf-secondary">Eklenen tutar bu dönemin harcanabilir bütçesinden düşülür.</p>
+          <h3 className="font-bold flex items-center gap-2"><Plus size={16} className="text-gf-green" /> {t('web_add_to_savings')}</h3>
+          <input className="input" inputMode="decimal" placeholder={t('tutar')} aria-label={t('tutar')} value={addDraft} onChange={(e) => setAddDraft(e.target.value)} />
+          <button type="submit" className="btn-primary w-full" disabled={target <= 0 || reached}>{t('ekle')}</button>
+          <p className="text-xs text-gf-secondary">{t('web_savings_deducted')}</p>
         </form>
 
         <form onSubmit={saveTarget} className="card p-5 space-y-3">
-          <h3 className="font-bold flex items-center gap-2"><Target size={16} className="text-gf-blue" /> Hedef</h3>
+          <h3 className="font-bold flex items-center gap-2"><Target size={16} className="text-gf-blue" /> {t('web_target')}</h3>
           <input
             className="input"
             inputMode="decimal"
-            placeholder="Hedef tutar"
-            aria-label="Birikim hedefi"
+            placeholder={t('hedef_tutar', settings.mainCurrency)}
+            aria-label={t('hedef_tutar', settings.mainCurrency)}
             value={targetDraft ?? asInput(target)}
             onChange={(e) => setTargetDraft(e.target.value)}
           />
-          <button type="submit" className="btn-ghost w-full" disabled={targetDraft === null}>Hedefi kaydet</button>
+          <button type="submit" className="btn-ghost w-full" disabled={targetDraft === null}>{t('kaydet')}</button>
         </form>
 
         <form onSubmit={saveCurrent} className="card p-5 space-y-3">
-          <h3 className="font-bold flex items-center gap-2"><PiggyBank size={16} className="text-gf-secondary" /> Mevcut birikim</h3>
+          <h3 className="font-bold flex items-center gap-2"><PiggyBank size={16} className="text-gf-secondary" /> {t('mevcut_birikim', settings.mainCurrency)}</h3>
           <input
             className="input"
             inputMode="decimal"
             placeholder="0"
-            aria-label="Mevcut birikim"
+            aria-label={t('mevcut_birikim', settings.mainCurrency)}
             value={currentDraft ?? asInput(current)}
             onChange={(e) => setCurrentDraft(e.target.value)}
           />
-          <button type="submit" className="btn-ghost w-full" disabled={currentDraft === null}>Düzelt</button>
-          <p className="text-xs text-gf-secondary">Yalnızca toplamı düzeltir, geçmişe kayıt eklemez.</p>
+          <button type="submit" className="btn-ghost w-full" disabled={currentDraft === null}>{t('kaydet')}</button>
+          <p className="text-xs text-gf-secondary">{t('web_savings_fix_hint')}</p>
         </form>
       </div>
 
       <section className="card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 className="font-bold">Katkı geçmişi</h3>
+          <h3 className="font-bold">{t('web_contribution_history')}</h3>
           <span className="text-xs text-gf-secondary">
             {periodLabel(thisPeriod, settings.budgetStartDay)}: <b className="text-white">{money(thisPeriodTotal)}</b>
           </span>
         </div>
         {sorted.length === 0 ? (
-          <Empty icon={<PiggyBank size={22} />} title="Henüz katkı yok" text="Kumbaraya eklediğiniz tutarlar burada tarihleriyle listelenir." />
+          <Empty icon={<PiggyBank size={22} />} title={t('web_no_contributions')} text={t('web_no_contributions_text')} />
         ) : (
           <ul className="divide-y divide-gf-divider">
             {sorted.map((c) => (
               <li key={c.id} className="flex items-center gap-3 py-2.5">
                 <span className="w-8 h-8 rounded-lg bg-gf-blue/15 text-gf-blue grid place-items-center"><Plus size={15} /></span>
-                <span className="flex-1 text-sm text-gf-secondary">{formatDate(c.timestamp, settings.country)}</span>
+                <span className="flex-1 text-sm text-gf-secondary">{formatDate(c.timestamp)}</span>
                 <span className="font-bold text-sm">{money(c.amount)}</span>
-                <button type="button" onClick={() => remove(c.id, c.amount)} className="p-1.5 text-gf-secondary hover:text-gf-red" aria-label="Katkıyı sil">
+                <button type="button" onClick={() => remove(c.id, c.amount)} className="p-1.5 text-gf-secondary hover:text-gf-red" aria-label={t('sil')}>
                   <Trash2 size={14} />
                 </button>
               </li>

@@ -1,3 +1,5 @@
+import { uiLocale } from '../i18n'
+
 // Para birimleri ve döviz çevirisi. Android: data/currency/CurrencyModels.kt + ExchangeRateRepository.kt
 
 export interface Currency {
@@ -87,5 +89,15 @@ export async function refreshRates(current: Rates | null): Promise<Rates | null>
     return rates
   } catch {
     return current
+  }
+}
+
+/** Para biriminin adı arayüz dilinde (Android: java.util.Currency.getDisplayName). */
+export function currencyName(code: string): string {
+  try {
+    const name = new Intl.DisplayNames([uiLocale()], { type: 'currency' }).of(code) ?? code
+    return name.charAt(0).toLocaleUpperCase(uiLocale()) + name.slice(1)
+  } catch {
+    return currencyOf(code).name
   }
 }

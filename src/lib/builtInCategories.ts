@@ -1,5 +1,7 @@
 // Uygulamadaki yerleşik kategoriler (Android: DefaultCategoriesSeeder + values-tr/strings_app.xml).
 // Android kaynaklarından üretildi; yerleşik kategori değişirse ikisi birlikte güncellenmeli.
+// Ekranda gösterilen ad çeviri dosyasından (anahtar = kimlik) gelir; buradaki Türkçe `name`
+// yalnızca eski web kayıtlarındaki kategori adını kimliğe çevirmek için tutulur.
 import type { TxType } from './model'
 
 export interface BuiltInCategory {

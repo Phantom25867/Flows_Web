@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 // Profil fotoğrafını tarayıcıda küçültür. Fotoğraf kare kırpılır ve JPEG olarak
 // Firestore'daki profil belgesine sığacak boyuta (birkaç on KB) indirilir.
 
@@ -34,7 +35,7 @@ function loadImage(file: File): Promise<HTMLImageElement> {
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('Bu resim açılamadı. JPG veya PNG deneyin.'))
+      reject(new Error(t('web_image_open_failed')))
     }
     img.src = url
   })

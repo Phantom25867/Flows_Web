@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { AppProvider, useApp, type DisplayTransaction } from './AppContext'
+import { t } from './i18n'
 import { AuthScreen } from './components/AuthScreen'
 import { Avatar } from './components/Avatar'
 import { BottomNav } from './components/BottomNav'
@@ -116,15 +117,15 @@ function Shell() {
 
           {PERIOD_PAGES.includes(page) && (
             <div className="flex items-center gap-1 card px-1.5 py-1 order-last sm:order-none w-full sm:w-auto justify-between">
-              <button type="button" aria-label="Önceki dönem" className="p-1.5 text-gf-secondary hover:text-white" onClick={() => setPeriod((p) => shift(p, -1))}>
+              <button type="button" aria-label={t('onceki_ay')} className="p-1.5 text-gf-secondary hover:text-white" onClick={() => setPeriod((p) => shift(p, -1))}>
                 <ChevronLeft size={16} />
               </button>
-              <button type="button" className="text-sm font-semibold px-1 min-w-36" onClick={() => setPeriod(current)} title="Bu döneme dön">
+              <button type="button" className="text-sm font-semibold px-1 min-w-36" onClick={() => setPeriod(current)} title={t('web_back_to_current')}>
                 {periodLabel(period, settings.budgetStartDay)}
               </button>
               <button
                 type="button"
-                aria-label="Sonraki dönem"
+                aria-label={t('sonraki_ay')}
                 disabled={isCurrent}
                 className="p-1.5 text-gf-secondary hover:text-white disabled:opacity-30"
                 onClick={() => setPeriod((p) => shift(p, 1))}
@@ -137,8 +138,8 @@ function Shell() {
           <button
             type="button"
             className="btn-ghost p-2"
-            aria-label={hideBalances ? 'Bakiyeleri göster' : 'Bakiyeleri gizle'}
-            title={hideBalances ? 'Bakiyeleri göster' : 'Bakiyeleri gizle'}
+            aria-label={hideBalances ? t('web_show_balances') : t('bakiyeleri_gizle')}
+            title={hideBalances ? t('web_show_balances') : t('bakiyeleri_gizle')}
             onClick={() => setHideBalances(!hideBalances)}
           >
             {hideBalances ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -149,16 +150,16 @@ function Shell() {
             className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-green text-[#04140d] hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('INCOME', settings.mainCurrency), isNew: true })}
           >
-            <Plus size={16} /> Gelir
+            <Plus size={16} /> {t('gelir')}
           </button>
           <button
             type="button"
             className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-red text-white hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('EXPENSE', settings.mainCurrency), isNew: true })}
           >
-            <Minus size={16} /> Gider
+            <Minus size={16} /> {t('gider')}
           </button>
-          <button type="button" className="md:hidden rounded-full" onClick={() => navigate('profile')} aria-label="Profil">
+          <button type="button" className="md:hidden rounded-full" onClick={() => navigate('profile')} aria-label={t('web_profile')}>
             <Avatar size={34} />
           </button>
         </header>
@@ -209,7 +210,7 @@ function Shell() {
 /** Veriler gelene kadar sayfanın iskeleti (boş ekran yerine). */
 function LoadingSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Veriler yükleniyor">
+    <div className="space-y-4" aria-busy="true" aria-label={t('web_loading')}>
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="skeleton h-44 lg:col-span-2" />
         <div className="skeleton h-44 lg:col-span-3" />

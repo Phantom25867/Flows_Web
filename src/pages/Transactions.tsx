@@ -1,6 +1,8 @@
 import { Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useApp, type DisplayTransaction } from '../AppContext'
+import { t as tr, tp } from '../i18n'
+import { paymentLabel } from '../components/TransactionDialog'
 import { TransactionRow } from '../components/TransactionRow'
 import { findCategory, subCategoryName } from '../lib/categories'
 import { formatDate, toDateInput } from '../lib/format'
@@ -55,17 +57,17 @@ export function Transactions({ period, onEdit }: Props) {
   }, [filtered])
 
   function exportCsv() {
-    const rows = [['Tarih', 'Tür', 'Başlık', 'Kategori', 'Alt kategori', 'Tutar', 'Para birimi', 'Ödeme', 'Not']]
+    const rows = [[tr('tarih'), tr('tur'), tr('baslik'), tr('kategori'), tr('web_subcategory'), tr('tutar'), tr('acc_currency'), tr('odeme_yontemi'), tr('fam_tx_note')]]
     for (const t of filtered) {
       rows.push([
         toDateInput(t.timestamp),
-        t.type === 'INCOME' ? 'Gelir' : t.type === 'EXPENSE' ? 'Gider' : 'Transfer',
+        t.type === 'INCOME' ? tr('gelir') : t.type === 'EXPENSE' ? tr('gider') : tr('transfer'),
         t.title,
         findCategory(categories, t.categoryId).name,
         subCategoryName(categories, t.categoryId, t.subCategoryId) ?? '',
         String(t.amount).replace('.', ','),
         t.currencyCode,
-        t.paymentMethod,
+        paymentLabel(t.paymentMethod),
         t.note,
       ])
     }
@@ -85,22 +87,22 @@ export function Transactions({ period, onEdit }: Props) {
       <div className="card p-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-48">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gf-secondary" />
-          <input className="input pl-9" placeholder="Başlık, not ya da kategori ara" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="input pl-9" placeholder={tr('aciklama_kategori_veya_not')} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
         <select className="input w-auto" value={type} onChange={(e) => { setType(e.target.value as TypeFilter); setCategoryId('') }}>
-          <option value="ALL">Tümü</option>
-          <option value="EXPENSE">Giderler</option>
-          <option value="INCOME">Gelirler</option>
+          <option value="ALL">{tr('tumu')}</option>
+          <option value="EXPENSE">{tr('giderler')}</option>
+          <option value="INCOME">{tr('gelirler')}</option>
         </select>
         <select className="input w-auto" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-          <option value="">Bütün kategoriler</option>
+          <option value="">{tr('tum_kategoriler')}</option>
           {typeCategories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
         <label className="flex items-center gap-2 text-sm text-gf-secondary cursor-pointer">
           <input type="checkbox" className="accent-[#10B981]" checked={allTime} onChange={(e) => setAllTime(e.target.checked)} />
-          Tüm zamanlar
+          {tr('web_all_time')}
         </label>
         <button type="button" onClick={exportCsv} className="btn-ghost flex items-center gap-1.5" disabled={filtered.length === 0}>
           <Download size={15} /> CSV
@@ -108,18 +110,18 @@ export function Transactions({ period, onEdit }: Props) {
       </div>
 
       <div className="flex flex-wrap gap-4 text-sm px-1">
-        <span className="text-gf-secondary">{filtered.length} işlem</span>
-        <span className="text-gf-green">Gelir {money(totals.income)}</span>
-        <span className="text-gf-red">Gider {money(totals.expense)}</span>
+        <span className="text-gf-secondary">{tp('web_tx_count', filtered.length, filtered.length)}</span>
+        <span className="text-gf-green">{tr('gelir_2', money(totals.income))}</span>
+        <span className="text-gf-red">{tr('web_expense_amount', money(totals.expense))}</span>
       </div>
 
       {groups.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-gf-secondary">Bu filtrelere uyan işlem yok.</div>
+        <div className="card p-8 text-center text-sm text-gf-secondary">{tr('filtreye_uygun_islem_bulunamadi')}</div>
       ) : (
         <div className="space-y-4">
           {groups.map(([day, items]) => (
             <section key={day} className="card p-3">
-              <h4 className="text-xs font-semibold text-gf-secondary px-2 pb-1">{formatDate(items[0].timestamp, settings.country)}</h4>
+              <h4 className="text-xs font-semibold text-gf-secondary px-2 pb-1">{formatDate(items[0].timestamp)}</h4>
               <ul className="divide-y divide-gf-divider">
                 {items.map((t) => (
                   <TransactionRow key={t.id} t={t} onClick={() => onEdit(t)} />

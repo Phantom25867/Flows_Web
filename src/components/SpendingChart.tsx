@@ -1,4 +1,5 @@
 import { useId, useState, type PointerEvent } from 'react'
+import { t } from '../i18n'
 
 interface Props {
   /** Bu dönemin birikimli harcaması (bugüne kadar). */
@@ -54,7 +55,7 @@ export function SpendingChart({ current, previous, days, dayLabel, money, budget
         onPointerDown={onMove}
         onPointerLeave={() => setHover(null)}
         role="img"
-        aria-label={`Bu dönem bugüne kadar ${money(current[last] ?? 0)} harcandı; önceki dönemin aynı gününde ${money(previous[Math.min(last, previous.length - 1)] ?? 0)}.`}
+        aria-label={t('web_chart_aria', money(current[last] ?? 0), money(previous[Math.min(last, previous.length - 1)] ?? 0))}
       >
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full h-44 md:h-52 overflow-visible" aria-hidden="true">
           <defs>
@@ -95,12 +96,12 @@ export function SpendingChart({ current, previous, days, dayLabel, money, budget
           >
             <div className="font-bold mb-1">{dayLabel(h)}</div>
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-gf-green" /> Bu dönem
+              <span className="w-2 h-2 rounded-full bg-gf-green" /> {t('web_this_period')}
               <b className="ml-auto pl-3">{h <= last ? money(current[h]) : '—'}</b>
             </div>
             {previous.length > 0 && (
               <div className="flex items-center gap-1.5 text-gf-secondary">
-                <span className="w-2 h-2 rounded-full bg-gf-secondary/60" /> Önceki dönem
+                <span className="w-2 h-2 rounded-full bg-gf-secondary/60" /> {t('web_prev_period')}
                 <b className="ml-auto pl-3 text-white">{money(previous[Math.min(h, previous.length - 1)])}</b>
               </div>
             )}

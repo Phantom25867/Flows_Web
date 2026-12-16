@@ -1,5 +1,6 @@
 import { LayoutDashboard, ListOrdered, Menu, Minus, Plus, WalletCards, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { t } from '../i18n'
 import type { TxType } from '../lib/model'
 import type { Page } from './Sidebar'
 
@@ -11,10 +12,10 @@ interface Props {
 }
 
 const TABS: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'dashboard', label: 'Genel', icon: LayoutDashboard },
-  { id: 'transactions', label: 'İşlemler', icon: ListOrdered },
+  { id: 'dashboard', label: t('genel_bakis'), icon: LayoutDashboard },
+  { id: 'transactions', label: t('islemler'), icon: ListOrdered },
 ]
-const TABS_RIGHT: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [{ id: 'budget', label: 'Bütçe', icon: WalletCards }]
+const TABS_RIGHT: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [{ id: 'budget', label: t('butce'), icon: WalletCards }]
 
 /**
  * Telefon için alt menü: en sık kullanılan sayfalar başparmakla erişilecek yerde,
@@ -60,14 +61,14 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
         <div className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setSheet(false)} aria-hidden="true" />
       )}
       {sheet && (
-        <div role="dialog" aria-label="İşlem ekle" className="fixed z-50 md:hidden inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-3">
+        <div role="dialog" aria-label={t('hizli_islem_ekle')} className="fixed z-50 md:hidden inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => add('INCOME')}
             className="card flex flex-col items-center gap-2 py-5 font-bold text-gf-green border-gf-green/40 active:scale-[0.98] transition-transform"
           >
             <span className="w-11 h-11 rounded-2xl grid place-items-center bg-gf-green/15"><Plus size={22} /></span>
-            Gelir ekle
+            {t('gelir_ekle')}
           </button>
           <button
             type="button"
@@ -75,13 +76,13 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
             className="card flex flex-col items-center gap-2 py-5 font-bold text-gf-red border-gf-red/40 active:scale-[0.98] transition-transform"
           >
             <span className="w-11 h-11 rounded-2xl grid place-items-center bg-gf-red/15"><Minus size={22} /></span>
-            Gider ekle
+            {t('gider_ekle')}
           </button>
         </div>
       )}
 
       <nav
-        aria-label="Alt menü"
+        aria-label={t('web_main_menu')}
         className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-gf-surface/95 backdrop-blur border-t border-gf-divider pb-safe"
       >
         <div className="flex items-stretch px-1">
@@ -90,7 +91,7 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
             <button
               type="button"
               onClick={() => setSheet(!sheet)}
-              aria-label={sheet ? 'Kapat' : 'İşlem ekle'}
+              aria-label={sheet ? t('kapat') : t('hizli_islem_ekle')}
               aria-expanded={sheet}
               className={`-mt-6 w-14 h-14 rounded-2xl grid place-items-center shadow-lg shadow-black/40 transition-all ${sheet ? 'bg-gf-card-active text-white rotate-0' : 'bg-gf-green text-[#04140d]'}`}
             >
@@ -104,7 +105,7 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
             className={`flex-1 flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] font-semibold ${inMenu ? 'text-gf-green' : 'text-gf-secondary'}`}
           >
             <Menu size={21} />
-            Menü
+            {t('web_menu')}
           </button>
         </div>
       </nav>

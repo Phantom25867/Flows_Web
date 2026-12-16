@@ -1,6 +1,7 @@
 import { CalendarClock, CheckCircle2, Repeat } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useApp, type DisplayTransaction } from '../AppContext'
+import { capitalize, t, tp, weekdayName } from '../i18n'
 import { Empty } from '../components/ui'
 import { recurringKey, recurringPlans, upcomingPayments, type UpcomingPayment } from '../lib/budget'
 import { findCategory } from '../lib/categories'
@@ -10,15 +11,18 @@ import { iconFor } from '../lib/icons'
 import { newId, type Transaction } from '../lib/model'
 import { saveSettings } from '../lib/repo'
 
-const WEEKDAY = ['', 'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
+
 
 export function frequencyLabel(t: Pick<Transaction, 'recurringPeriod' | 'recurringDayOfWeek' | 'recurringDayOfMonth'>): string {
-  if (t.recurringPeriod === 'DAILY') return 'Her gün'
-  if (t.recurringPeriod === 'WEEKLY') return `Her ${WEEKDAY[Math.min(7, Math.max(1, t.recurringDayOfWeek))]}`
-  return `Her ayın ${t.recurringDayOfMonth}. günü`
+  if (t.recurringPeriod === 'DAILY') return tr('her_gun')
+  if (t.recurringPeriod === 'WEEKLY') return tr('her', weekdayName(Math.min(7, Math.max(1, t.recurringDayOfWeek))))
+  return tr('ayin_gunu', t.recurringDayOfMonth)
 }
 
-export const dueText = (d: number) => (d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : `${d} gün sonra`)
+// Bu dosyada `t` işlem değişkeni olarak da kullanıldığı için çeviri fonksiyonunun takma adı.
+const tr = t
+
+export const dueText = (d: number) => (d === 0 ? tr('bugun') : d === 1 ? capitalize(tr('yarin')) : capitalize(tp('gun_sonra', d, d)))
 
 interface Props {
   onEdit: (t: DisplayTransaction) => void
@@ -48,12 +52,10 @@ export function Upcoming({ onEdit, onNew }: Props) {
       <section className="card p-5">
         <div className="flex flex-wrap items-center gap-3 mb-4">
           <div className="mr-auto">
-            <h3 className="font-bold">Yaklaşan ödemeler</h3>
-            <p className="text-xs text-gf-secondary mt-0.5">
-              Önümüzdeki {horizon} gün içinde vadesi gelen, henüz ödenmemiş tekrarlayan giderler.
-            </p>
+            <h3 className="font-bold">{t('yaklasan_odemeler')}</h3>
+            <p className="text-xs text-gf-secondary mt-0.5">{t('web_upcoming_desc', horizon)}</p>
           </div>
-          <div className="flex items-center gap-1 rounded-xl border border-gf-divider p-1" role="group" aria-label="Zaman aralığı">
+          <div className="flex items-center gap-1 rounded-xl border border-gf-divider p-1" role="group" aria-label={t('web_time_range')}>
             {[7, 14, 30].map((d) => (
               <button
                 key={d}
@@ -65,7 +67,7 @@ export function Upcoming({ onEdit, onNew }: Props) {
                 }}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold ${horizon === d ? 'bg-gf-card-active text-white' : 'text-gf-secondary hover:text-white'}`}
               >
-                {d} gün
+                {tp('gun_2', d, d)}
               </button>
             ))}
           </div>
@@ -74,8 +76,8 @@ export function Upcoming({ onEdit, onNew }: Props) {
         {upcoming.length === 0 ? (
           <Empty
             icon={<CheckCircle2 size={22} />}
-            title="Yaklaşan ödeme yok"
-            text="Bu aralıkta ödenmemiş tekrarlayan gider görünmüyor. Bir gideri eklerken “Tekrarlayan” seçeneğini açarsanız burada takip edilir."
+            title={t('web_no_upcoming')}
+            text={t('web_no_upcoming_text')}
           />
         ) : (
           <>
@@ -93,7 +95,7 @@ export function Upcoming({ onEdit, onNew }: Props) {
                       <span className="block text-sm font-semibold truncate">{u.title || category.name}</span>
                       <span className="block text-xs text-gf-secondary">
                         <span className={`sm:hidden font-semibold ${urgent ? 'text-gf-orange' : ''}`}>{dueText(u.daysLeft)} · </span>
-                        {formatDate(u.dueMillis, settings.country)}
+                        {formatDate(u.dueMillis)}
                         {planByKey.get(u.key) && ` · ${frequencyLabel(planByKey.get(u.key)!)}`}
                       </span>
                     </span>
@@ -101,13 +103,13 @@ export function Upcoming({ onEdit, onNew }: Props) {
                       {dueText(u.daysLeft)}
                     </span>
                     <span className="sm:w-28 text-right text-sm font-bold">{money(u.amount, u.currencyCode)}</span>
-                    <button type="button" onClick={() => pay(u)} className="btn-ghost py-1.5 px-3 text-xs">Ödendi</button>
+                    <button type="button" onClick={() => pay(u)} className="btn-ghost py-1.5 px-3 text-xs">{t('web_mark_paid')}</button>
                   </li>
                 )
               })}
             </ul>
             <div className="flex justify-between text-sm border-t border-gf-divider pt-3 mt-1">
-              <span className="text-gf-secondary">Toplam</span>
+              <span className="text-gf-secondary">{t('web_total')}</span>
               <b>{money(total)}</b>
             </div>
           </>
@@ -115,10 +117,10 @@ export function Upcoming({ onEdit, onNew }: Props) {
       </section>
 
       <section className="card p-5">
-        <h3 className="font-bold mb-1">Tekrarlayan planlar</h3>
-        <p className="text-xs text-gf-secondary mb-3">Düzenlemek için bir plana tıklayın; değişiklik telefonda da görünür.</p>
+        <h3 className="font-bold mb-1">{t('sabit_planli_odemeler')}</h3>
+        <p className="text-xs text-gf-secondary mb-3">{t('web_plans_hint')}</p>
         {plans.length === 0 ? (
-          <Empty icon={<Repeat size={22} />} title="Tekrarlayan işlem yok" text="Kira, fatura, maaş gibi düzenli işlemleri tekrarlayan olarak eklediğinizde burada listelenir." />
+          <Empty icon={<Repeat size={22} />} title={t('web_no_recurring')} text={t('ilk_tekrarlayan_islemi_ekledigin')} />
         ) : (
           <ul className="divide-y divide-gf-divider">
             {plans.map((p) => {
@@ -147,7 +149,7 @@ export function Upcoming({ onEdit, onNew }: Props) {
       </section>
 
       <p className="text-xs text-gf-secondary flex items-center gap-1.5">
-        <CalendarClock size={13} /> Ödeme hatırlatmaları telefondaki uygulamadan bildirim olarak gelir.
+        <CalendarClock size={13} /> {t('web_reminders_phone')}
       </p>
     </div>
   )

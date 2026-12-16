@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
+import { t } from '../i18n'
 import type { CategoryView } from '../lib/categories'
 import { iconFor } from '../lib/icons'
 import { type TxType, newId } from '../lib/model'
@@ -20,18 +21,18 @@ export function Categories() {
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <div className="grid grid-cols-2 bg-gf-surface p-1 rounded-xl border border-gf-divider">
-          {(['EXPENSE', 'INCOME'] as const).map((t) => (
+          {(['EXPENSE', 'INCOME'] as const).map((k) => (
             <button
-              key={t}
+              key={k}
               type="button"
-              onClick={() => setType(t)}
-              className={`px-4 py-1.5 text-sm font-semibold rounded-lg ${type === t ? 'bg-gf-card-active text-white' : 'text-gf-secondary hover:text-white'}`}
+              onClick={() => setType(k)}
+              className={`px-4 py-1.5 text-sm font-semibold rounded-lg ${type === k ? 'bg-gf-card-active text-white' : 'text-gf-secondary hover:text-white'}`}
             >
-              {t === 'EXPENSE' ? 'Gider' : 'Gelir'}
+              {k === 'EXPENSE' ? t('gider') : t('gelir')}
             </button>
           ))}
         </div>
-        <p className="text-xs text-gf-secondary">Eklediğiniz kategoriler telefondaki uygulamada da görünür.</p>
+        <p className="text-xs text-gf-secondary">{t('web_categories_sync_hint')}</p>
       </div>
 
       <NewCategoryForm
@@ -71,7 +72,7 @@ function NewCategoryForm({ type, onCreate }: { type: TxType; onCreate: (name: st
       <input
         className="input flex-1 min-w-48"
         maxLength={60}
-        placeholder={type === 'EXPENSE' ? 'Yeni gider kategorisi' : 'Yeni gelir kategorisi'}
+        placeholder={type === 'EXPENSE' ? t('web_new_expense_category') : t('web_new_income_category')}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
@@ -80,7 +81,7 @@ function NewCategoryForm({ type, onCreate }: { type: TxType; onCreate: (name: st
           <button
             key={c}
             type="button"
-            aria-label={`Renk ${c}`}
+            aria-label={t('web_color', c)}
             onClick={() => setColor(c)}
             className={`w-6 h-6 rounded-full border-2 ${color === c ? 'border-white' : 'border-transparent'}`}
             style={{ background: c }}
@@ -88,7 +89,7 @@ function NewCategoryForm({ type, onCreate }: { type: TxType; onCreate: (name: st
         ))}
       </div>
       <button type="submit" className="btn-primary flex items-center gap-1.5" disabled={!name.trim()}>
-        <Plus size={16} /> Ekle
+        <Plus size={16} /> {t('ekle')}
       </button>
     </form>
   )
@@ -120,7 +121,7 @@ function CategoryCard({ category, uid }: { category: CategoryView; uid: string }
           <Icon size={16} />
         </span>
         <h3 className="font-bold flex-1">{category.name}</h3>
-        {category.isCustom && <span className="text-[10px] font-semibold text-gf-blue bg-gf-blue/10 px-2 py-0.5 rounded-md">Özel</span>}
+        {category.isCustom && <span className="text-[10px] font-semibold text-gf-blue bg-gf-blue/10 px-2 py-0.5 rounded-md">{t('web_custom')}</span>}
       </div>
       <div className="flex flex-wrap gap-1.5">
         {category.subcategories.map((s) => {
@@ -137,12 +138,12 @@ function CategoryCard({ category, uid }: { category: CategoryView; uid: string }
         })}
         {adding ? (
           <form onSubmit={addSub} className="flex gap-1.5">
-            <input autoFocus className="input py-1 text-xs w-40" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Alt kategori adı" />
-            <button type="submit" className="btn-primary py-1 px-2 text-xs">Ekle</button>
+            <input autoFocus className="input py-1 text-xs w-40" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('alt_kategori_adi')} />
+            <button type="submit" className="btn-primary py-1 px-2 text-xs">{t('ekle')}</button>
           </form>
         ) : (
           <button type="button" onClick={() => setAdding(true)} className="text-xs px-2 py-1 rounded-lg border border-dashed border-gf-divider text-gf-secondary hover:text-white">
-            + Alt kategori
+            + {t('web_subcategory')}
           </button>
         )}
       </div>

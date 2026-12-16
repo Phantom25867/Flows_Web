@@ -1,3 +1,4 @@
+import { uiLocale } from '../i18n'
 import { currencyOf } from './currency'
 
 /**
@@ -28,8 +29,9 @@ export function formatMoney(amount: number, currency: string, locale: string, hi
   }
 }
 
-export function formatDate(millis: number, locale: string): string {
-  return new Intl.DateTimeFormat(locale || 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }).format(millis)
+/** Tarih arayüz dilinde yazılır (Android: formatLocalized, Strings.locale); tutarlar ise ülkenin biçimindedir. */
+export function formatDate(millis: number): string {
+  return new Intl.DateTimeFormat(uiLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(millis)
 }
 
 /** <input type="date"> için yerel tarih (YYYY-MM-DD). */

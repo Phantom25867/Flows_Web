@@ -1,0 +1,138 @@
+web_add_to_savings	Kumbaraya ekle
+web_all_time	Tüm zamanlar
+web_amount_capped	Hedefi aşmamak için tutar sınırlandı.
+web_auth_subtitle	Telefonundaki Flows hesabıyla giriş yap; verilerin anında eşitlenir.
+web_back_to_current	Bu döneme dön
+web_based_on_days#one	%1$s güne göre
+web_based_on_days#other	%1$s güne göre
+web_categories	Kategoriler
+web_categories_sync_hint	Eklediğin kategoriler bütün cihazlarında görünür.
+web_change_password	Şifre değiştir
+web_chart	Grafik
+web_chart_aria	Bu dönem bugüne kadar %1$s harcandı; önceki dönemin aynı gününde %2$s.
+web_chart_empty	İlk harcamanı eklediğinde günlük harcama eğrin burada oluşur ve önceki dönemle karşılaştırılır.
+web_color	Renk %1$s
+web_confirm_delete	Silmeyi onayla
+web_contribution_history	Katkı geçmişi
+web_copied	Kopyalandı
+web_copy	Kopyala
+web_current_period_only	Yalnızca içinde bulunulan dönemde hesaplanır
+web_custom	Özel
+web_custom_categories	Özel kategori
+web_daily_avg_spending	Günlük ortalama harcama
+web_delete_confirm_word	SİL
+web_edit_limit	%1$s: limiti düzenle
+web_enter_title	Bir başlık gir.
+web_expense_amount	Gider %1$s
+web_expense_breakdown	Gider dağılımı
+web_expense_vs_prev	Önceki döneme göre gider
+web_first_name	Ad
+web_first_transaction	İlk işlem
+web_google_popup_closed	Google penceresi kapatıldı.
+web_greeting_day	İyi günler
+web_greeting_evening	İyi akşamlar
+web_greeting_morning	Günaydın
+web_greeting_night	İyi geceler
+web_image_open_failed	Bu resim açılamadı. JPG veya PNG deneyin.
+web_income_sources	Gelir kaynakları
+web_income_spent	Gelirin harcanan kısmı: %1$s
+web_invalid_amount	Geçerli bir tutar gir.
+web_invalid_email	Geçerli bir e-posta adresi gir.
+web_last_name	Soyad
+web_left_in_period	Kalan (%1$s)
+web_less_amount	%1$s daha az
+web_limited_total	Limitli kategorilerde toplam
+web_limits_desc	Limitler ana para biriminde tutulur ve bütün cihazlarla eşitlenir. %%80'e gelince ve aşılınca telefon bildirim gönderir.
+web_limits_empty	Bu dönemde harcama ya da limit yok. "Tüm gider kategorilerini göster" ile bir kategoriye limit koyabilirsin.
+web_loading	Veriler yükleniyor
+web_main_menu	Ana menü
+web_mark_paid	Ödendi
+web_member_since	Üyelik
+web_menu	Menü
+web_more_amount	%1$s daha fazla
+web_name_updated	Adın ve soyadın güncellendi.
+web_nav_analysis	Analiz
+web_nav_budget_desc	Harcanabilir tutar ve kategori limitleri
+web_nav_categories_desc	Gelir ve gider kategorileri
+web_nav_planning	Planlama
+web_nav_profile_desc	Ad, fotoğraf ve hesap bilgileri
+web_nav_reports_desc	Dönemler arası karşılaştırma ve dağılımlar
+web_nav_transactions_desc	Tüm gelir ve giderler
+web_net	Net
+web_new_expense_category	Yeni gider kategorisi
+web_new_income_category	Yeni gelir kategorisi
+web_no_contributions	Henüz katkı yok
+web_no_contributions_text	Kumbaraya eklediğin tutarlar burada tarihleriyle listelenir.
+web_no_prev_spending	Önceki dönemde harcama yok
+web_no_recurring	Tekrarlayan işlem yok
+web_no_report_data	Rapor için veri yok
+web_no_report_data_text	Bu dönemde ve önceki 5 dönemde işlem bulunmuyor. İşlem ekledikçe raporlar burada oluşur.
+web_no_spending_period	Bu dönemde henüz harcama yok.
+web_no_target_yet	Henüz bir hedef yok. Aşağıdan bir birikim hedefi belirle.
+web_no_upcoming	Yaklaşan ödeme yok
+web_no_upcoming_text	Bu aralıkta ödenmemiş tekrarlayan gider görünmüyor. Bir gideri eklerken "Tekrarlayan" seçeneğini açarsan burada takip edilir.
+web_onboard_hide	Başlangıç adımlarını gizle
+web_onboard_limit_text	Market, ulaşım gibi kategorilere aylık sınır belirle.
+web_onboard_limit_title	Kategori limiti koy
+web_onboard_progress	Birkaç adımda bütçeni hazırla. %1$s/%2$s tamamlandı.
+web_onboard_savings_text	Kumbaran için bir hedef tutar gir.
+web_onboard_savings_title	Birikim hedefi belirle
+web_onboard_sync	Telefondaki Flows uygulamasına aynı hesapla girersen veriler iki yönde anında eşitlenir.
+web_onboard_tx_text	Bir gelir ya da gider kaydet.
+web_onboard_tx_title	İlk işlemini ekle
+web_open	Aç: %1$s
+web_over_count#one	%1$s kategoride limit aşıldı
+web_over_count#other	%1$s kategoride limit aşıldı
+web_overspent_period	Bu dönem gelirinden fazla harcandı.
+web_percent_done	%1$s tamamlandı
+web_period	Dönem
+web_period_closed	Dönem kapandı.
+web_period_elapsed	Dönemin geçen kısmı: %1$s
+web_photo_removed	Profil fotoğrafın kaldırıldı.
+web_plans_hint	Düzenlemek için bir plana tıkla; değişiklik telefonda da görünür.
+web_prev_period	Önceki dönem
+web_profile	Profil
+web_reminders_phone	Ödeme hatırlatmaları telefondaki uygulamadan bildirim olarak gelir.
+web_remove_photo	Fotoğrafı kaldır
+web_reserved_payments#one	%1$s ödeme bu dönem için ayrıldı
+web_reserved_payments#other	%1$s ödeme bu dönem için ayrıldı
+web_savings_deducted	Eklenen tutar bu dönemin harcanabilir bütçesinden düşülür.
+web_savings_fix_hint	Yalnızca toplamı düzeltir, geçmişe kayıt eklemez.
+web_send_link	Bağlantı gönder
+web_set_limit	Sınır koy
+web_set_target_first	Önce bir birikim hedefi belirle.
+web_shared_settings	Ortak ayarlar
+web_shared_settings_hint	Bu ayarlar bütün cihazlarınla eşitlenir.
+web_show_all_expense_cats	Tüm gider kategorilerini göster
+web_show_balances	Bakiyeleri göster
+web_signed_in_as	Oturum: %1$s
+web_spendable_this_period	Bu dönem harcanabilir
+web_spending_by_category	Kategorilere göre harcama
+web_spending_flow	Harcama akışı
+web_spent	Harcanan
+web_subcategory	Alt kategori
+web_sync_connecting	Bağlanıyor…
+web_sync_offline	Çevrimdışı, sonra eşitlenecek
+web_sync_pending	Gönderiliyor…
+web_sync_synced	Bütün cihazlarla eşitlendi
+web_table	Tablo
+web_target	Hedef
+web_target_already_reached	Hedefe zaten ulaştın.
+web_this_device	Bu cihaz
+web_this_period	Bu dönem
+web_time_range	Zaman aralığı
+web_top5_expenses	En büyük 5 gider
+web_total	Toplam
+web_trend_aria	%1$s: gelir %2$s, gider %3$s
+web_trend_title	Son %1$s dönem: gelir ve gider
+web_tx_count#one	%1$s işlem
+web_tx_count#other	%1$s işlem
+web_type_to_confirm	Onaylamak için %1$s yaz
+web_unknown_category	Bilinmeyen kategori
+web_unnamed_user	Adsız kullanıcı
+web_unpaid_fixed	Ödenmemiş tekrarlayan ödemeler
+web_upcoming_desc	Önümüzdeki %1$s gün içinde vadesi gelen, henüz ödenmemiş tekrarlayan giderler.
+web_vs_prev_same_day	önceki dönemin aynı gününe göre
+web_welcome	Flows'a hoş geldin
+web_welcome_name	Flows'a hoş geldin, %1$s
+web_wrong_password	Şifre hatalı.

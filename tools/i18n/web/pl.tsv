@@ -1,0 +1,146 @@
+web_add_to_savings	Dodaj do oszczędności
+web_all_time	Cały okres
+web_amount_capped	Kwotę ograniczono, aby nie przekroczyć celu.
+web_auth_subtitle	Zaloguj się kontem Flows z telefonu; dane zsynchronizują się natychmiast.
+web_back_to_current	Wróć do bieżącego okresu
+web_based_on_days#few	Na podstawie %1$s dni
+web_based_on_days#many	Na podstawie %1$s dni
+web_based_on_days#one	Na podstawie %1$s dnia
+web_based_on_days#other	Na podstawie %1$s dni
+web_categories	Kategorie
+web_categories_sync_hint	Dodane kategorie pojawią się na wszystkich twoich urządzeniach.
+web_change_password	Zmień hasło
+web_chart	Wykres
+web_chart_aria	Dotąd w tym okresie wydano %1$s; tego samego dnia poprzedniego okresu %2$s.
+web_chart_empty	Po dodaniu pierwszego wydatku pojawi się tu krzywa dziennych wydatków porównana z poprzednim okresem.
+web_color	Kolor %1$s
+web_confirm_delete	Potwierdź usunięcie
+web_contribution_history	Historia wpłat
+web_copied	Skopiowano
+web_copy	Kopiuj
+web_current_period_only	Liczone tylko dla bieżącego okresu
+web_custom	Własna
+web_custom_categories	Własne kategorie
+web_daily_avg_spending	Średnie dzienne wydatki
+web_delete_confirm_word	USUŃ
+web_edit_limit	Edytuj limit: %1$s
+web_enter_title	Wpisz tytuł.
+web_expense_amount	Wydatek %1$s
+web_expense_breakdown	Podział wydatków
+web_expense_vs_prev	Wydatki wobec poprzedniego okresu
+web_first_name	Imię
+web_first_transaction	Pierwsza transakcja
+web_google_popup_closed	Okno Google zostało zamknięte.
+web_greeting_day	Dzień dobry
+web_greeting_evening	Dobry wieczór
+web_greeting_morning	Dzień dobry
+web_greeting_night	Dobranoc
+web_image_open_failed	Nie można otworzyć tego obrazu. Spróbuj JPG lub PNG.
+web_income_sources	Źródła przychodów
+web_income_spent	Wydano z przychodu: %1$s
+web_invalid_amount	Wpisz prawidłową kwotę.
+web_invalid_email	Wpisz prawidłowy adres e-mail.
+web_last_name	Nazwisko
+web_left_in_period	Pozostało (%1$s)
+web_less_amount	o %1$s mniej
+web_limited_total	Suma w kategoriach z limitem
+web_limits_desc	Limity są w walucie głównej i synchronizują się na wszystkich urządzeniach. Telefon powiadomi cię przy 80%% i po przekroczeniu.
+web_limits_empty	Brak wydatków i limitów w tym okresie. Użyj „Pokaż wszystkie kategorie wydatków", aby ustawić limit.
+web_loading	Wczytywanie danych
+web_main_menu	Menu główne
+web_mark_paid	Zapłacono
+web_member_since	Członek od
+web_menu	Menu
+web_more_amount	o %1$s więcej
+web_name_updated	Imię i nazwisko zostały zaktualizowane.
+web_nav_analysis	Analiza
+web_nav_budget_desc	Kwota do wydania i limity kategorii
+web_nav_categories_desc	Kategorie przychodów i wydatków
+web_nav_planning	Planowanie
+web_nav_profile_desc	Imię, zdjęcie i dane konta
+web_nav_reports_desc	Porównania okresów i podziały
+web_nav_transactions_desc	Wszystkie przychody i wydatki
+web_net	Netto
+web_new_expense_category	Nowa kategoria wydatków
+web_new_income_category	Nowa kategoria przychodów
+web_no_contributions	Brak wpłat
+web_no_contributions_text	Kwoty dodane do oszczędności pojawią się tu z datami.
+web_no_prev_spending	Brak wydatków w poprzednim okresie
+web_no_recurring	Brak transakcji cyklicznych
+web_no_report_data	Brak danych do raportów
+web_no_report_data_text	Brak transakcji w tym i 5 poprzednich okresach. Raporty pojawią się tu, gdy dodasz transakcje.
+web_no_spending_period	Brak wydatków w tym okresie.
+web_no_target_yet	Brak celu. Ustaw cel oszczędnościowy poniżej.
+web_no_upcoming	Brak nadchodzących płatności
+web_no_upcoming_text	Brak niezapłaconych wydatków cyklicznych w tym zakresie. Włącz „Cykliczny" przy dodawaniu wydatku, aby śledzić go tutaj.
+web_onboard_hide	Ukryj pierwsze kroki
+web_onboard_limit_text	Ustaw miesięczne limity dla kategorii, np. zakupy czy transport.
+web_onboard_limit_title	Ustaw limit kategorii
+web_onboard_progress	Przygotuj budżet w kilku krokach. Ukończono %1$s/%2$s.
+web_onboard_savings_text	Wpisz docelową kwotę oszczędności.
+web_onboard_savings_title	Ustaw cel oszczędnościowy
+web_onboard_sync	Zaloguj się w aplikacji Flows na telefonie tym samym kontem, a dane zsynchronizują się natychmiast w obie strony.
+web_onboard_tx_text	Zapisz przychód lub wydatek.
+web_onboard_tx_title	Dodaj pierwszą transakcję
+web_open	Otwórz: %1$s
+web_over_count#few	Przekroczono limit w %1$s kategoriach
+web_over_count#many	Przekroczono limit w %1$s kategoriach
+web_over_count#one	Przekroczono limit w %1$s kategorii
+web_over_count#other	Przekroczono limit w %1$s kategoriach
+web_overspent_period	W tym okresie wydano więcej niż wynosi przychód.
+web_percent_done	Ukończono %1$s
+web_period	Okres
+web_period_closed	Ten okres się zakończył.
+web_period_elapsed	Upłynęło z okresu: %1$s
+web_photo_removed	Zdjęcie profilowe zostało usunięte.
+web_plans_hint	Kliknij plan, aby go edytować; zmiana pojawi się też w telefonie.
+web_prev_period	Poprzedni okres
+web_profile	Profil
+web_reminders_phone	Przypomnienia o płatnościach przychodzą jako powiadomienia z aplikacji na telefonie.
+web_remove_photo	Usuń zdjęcie
+web_reserved_payments#few	Zarezerwowano %1$s płatności na ten okres
+web_reserved_payments#many	Zarezerwowano %1$s płatności na ten okres
+web_reserved_payments#one	Zarezerwowano %1$s płatność na ten okres
+web_reserved_payments#other	Zarezerwowano %1$s płatności na ten okres
+web_savings_deducted	Dodana kwota jest odejmowana od budżetu do wydania w tym okresie.
+web_savings_fix_hint	Poprawia tylko sumę, nie dodaje wpisu do historii.
+web_send_link	Wyślij link
+web_set_limit	Ustaw limit
+web_set_target_first	Najpierw ustaw cel oszczędnościowy.
+web_shared_settings	Wspólne ustawienia
+web_shared_settings_hint	Te ustawienia synchronizują się na wszystkich twoich urządzeniach.
+web_show_all_expense_cats	Pokaż wszystkie kategorie wydatków
+web_show_balances	Pokaż salda
+web_signed_in_as	Zalogowano jako %1$s
+web_spendable_this_period	Do wydania w tym okresie
+web_spending_by_category	Wydatki według kategorii
+web_spending_flow	Przebieg wydatków
+web_spent	Wydano
+web_subcategory	Podkategoria
+web_sync_connecting	Łączenie…
+web_sync_offline	Offline, synchronizacja później
+web_sync_pending	Wysyłanie…
+web_sync_synced	Zsynchronizowano ze wszystkimi urządzeniami
+web_table	Tabela
+web_target	Cel
+web_target_already_reached	Cel został już osiągnięty.
+web_this_device	To urządzenie
+web_this_period	Ten okres
+web_time_range	Zakres czasu
+web_top5_expenses	5 największych wydatków
+web_total	Razem
+web_trend_aria	%1$s: przychody %2$s, wydatki %3$s
+web_trend_title	Ostatnie okresy (%1$s): przychody i wydatki
+web_tx_count#few	%1$s transakcje
+web_tx_count#many	%1$s transakcji
+web_tx_count#one	%1$s transakcja
+web_tx_count#other	%1$s transakcji
+web_type_to_confirm	Wpisz %1$s, aby potwierdzić
+web_unknown_category	Nieznana kategoria
+web_unnamed_user	Użytkownik bez nazwy
+web_unpaid_fixed	Niezapłacone płatności cykliczne
+web_upcoming_desc	Niezapłacone wydatki cykliczne z terminem w ciągu najbliższych %1$s dni.
+web_vs_prev_same_day	w porównaniu z tym samym dniem poprzedniego okresu
+web_welcome	Witaj w Flows
+web_welcome_name	Witaj w Flows, %1$s
+web_wrong_password	Nieprawidłowe hasło.

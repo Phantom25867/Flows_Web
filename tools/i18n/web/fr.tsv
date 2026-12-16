@@ -1,0 +1,138 @@
+web_add_to_savings	Ajouter à l'épargne
+web_all_time	Toute la période
+web_amount_capped	Le montant a été plafonné pour ne pas dépasser l'objectif.
+web_auth_subtitle	Connecte-toi avec le compte Flows de ton téléphone ; tes données se synchronisent instantanément.
+web_back_to_current	Revenir à la période en cours
+web_based_on_days#one	Sur %1$s jour
+web_based_on_days#other	Sur %1$s jours
+web_categories	Catégories
+web_categories_sync_hint	Les catégories ajoutées apparaissent sur tous tes appareils.
+web_change_password	Changer le mot de passe
+web_chart	Graphique
+web_chart_aria	%1$s dépensés jusqu'ici sur cette période ; %2$s au même jour de la période précédente.
+web_chart_empty	Dès ta première dépense, ta courbe de dépenses quotidiennes apparaît ici, comparée à la période précédente.
+web_color	Couleur %1$s
+web_confirm_delete	Confirmer la suppression
+web_contribution_history	Historique des versements
+web_copied	Copié
+web_copy	Copier
+web_current_period_only	Calculé uniquement pour la période en cours
+web_custom	Perso
+web_custom_categories	Catégories perso
+web_daily_avg_spending	Dépense moyenne par jour
+web_delete_confirm_word	SUPPRIMER
+web_edit_limit	Modifier la limite de %1$s
+web_enter_title	Saisis un titre.
+web_expense_amount	Dépense %1$s
+web_expense_breakdown	Répartition des dépenses
+web_expense_vs_prev	Dépenses vs période précédente
+web_first_name	Prénom
+web_first_transaction	Première transaction
+web_google_popup_closed	La fenêtre Google a été fermée.
+web_greeting_day	Bon après-midi
+web_greeting_evening	Bonsoir
+web_greeting_morning	Bonjour
+web_greeting_night	Bonne nuit
+web_image_open_failed	Impossible d'ouvrir cette image. Essaie un JPG ou un PNG.
+web_income_sources	Sources de revenus
+web_income_spent	Revenus dépensés : %1$s
+web_invalid_amount	Saisis un montant valide.
+web_invalid_email	Saisis une adresse e-mail valide.
+web_last_name	Nom
+web_left_in_period	Restant (%1$s)
+web_less_amount	%1$s de moins
+web_limited_total	Total des catégories avec limite
+web_limits_desc	Les limites sont dans ta devise principale et synchronisées sur tous tes appareils. Ton téléphone te prévient à 80 %% et en cas de dépassement.
+web_limits_empty	Aucune dépense ni limite sur cette période. Utilise « Afficher toutes les catégories de dépenses » pour fixer une limite.
+web_loading	Chargement des données
+web_main_menu	Menu principal
+web_mark_paid	Payé
+web_member_since	Membre depuis
+web_menu	Menu
+web_more_amount	%1$s de plus
+web_name_updated	Ton nom a été mis à jour.
+web_nav_analysis	Analyse
+web_nav_budget_desc	Montant disponible et limites de catégorie
+web_nav_categories_desc	Catégories de revenus et de dépenses
+web_nav_planning	Planification
+web_nav_profile_desc	Nom, photo et infos du compte
+web_nav_reports_desc	Comparaisons et répartitions par période
+web_nav_transactions_desc	Tous les revenus et dépenses
+web_net	Net
+web_new_expense_category	Nouvelle catégorie de dépense
+web_new_income_category	Nouvelle catégorie de revenu
+web_no_contributions	Aucun versement pour l'instant
+web_no_contributions_text	Les montants ajoutés à ton épargne apparaissent ici avec leur date.
+web_no_prev_spending	Aucune dépense sur la période précédente
+web_no_recurring	Aucune transaction récurrente
+web_no_report_data	Pas de données pour les rapports
+web_no_report_data_text	Aucune transaction sur cette période ni les 5 précédentes. Les rapports apparaissent ici au fil de tes ajouts.
+web_no_spending_period	Aucune dépense sur cette période pour l'instant.
+web_no_target_yet	Pas encore d'objectif. Définis un objectif d'épargne ci-dessous.
+web_no_upcoming	Aucun paiement à venir
+web_no_upcoming_text	Aucune dépense récurrente non payée sur cette plage. Active « Récurrent » en ajoutant une dépense pour la suivre ici.
+web_onboard_hide	Masquer les premiers pas
+web_onboard_limit_text	Fixe des limites mensuelles pour des catégories comme les courses ou les transports.
+web_onboard_limit_title	Définis une limite de catégorie
+web_onboard_progress	Prépare ton budget en quelques étapes. %1$s/%2$s terminé.
+web_onboard_savings_text	Saisis un montant cible pour ton épargne.
+web_onboard_savings_title	Définis un objectif d'épargne
+web_onboard_sync	Connecte-toi à l'app Flows sur ton téléphone avec le même compte et tes données se synchronisent instantanément dans les deux sens.
+web_onboard_tx_text	Enregistre un revenu ou une dépense.
+web_onboard_tx_title	Ajoute ta première transaction
+web_open	Ouvrir %1$s
+web_over_count#one	Limite dépassée dans %1$s catégorie
+web_over_count#other	Limite dépassée dans %1$s catégories
+web_overspent_period	Tu as dépensé plus que tes revenus sur cette période.
+web_percent_done	%1$s atteint
+web_period	Période
+web_period_closed	Cette période est terminée.
+web_period_elapsed	Période écoulée : %1$s
+web_photo_removed	Ta photo de profil a été supprimée.
+web_plans_hint	Clique sur un plan pour le modifier ; le changement apparaît aussi sur ton téléphone.
+web_prev_period	Période précédente
+web_profile	Profil
+web_reminders_phone	Les rappels de paiement arrivent en notifications depuis l'app mobile.
+web_remove_photo	Supprimer la photo
+web_reserved_payments#one	%1$s paiement réservé pour cette période
+web_reserved_payments#other	%1$s paiements réservés pour cette période
+web_savings_deducted	Le montant ajouté est déduit du budget disponible de cette période.
+web_savings_fix_hint	Corrige seulement le total, sans ajouter d'entrée à l'historique.
+web_send_link	Envoyer le lien
+web_set_limit	Définir une limite
+web_set_target_first	Définis d'abord un objectif d'épargne.
+web_shared_settings	Réglages partagés
+web_shared_settings_hint	Ces réglages se synchronisent sur tous tes appareils.
+web_show_all_expense_cats	Afficher toutes les catégories de dépenses
+web_show_balances	Afficher les soldes
+web_signed_in_as	Connecté en tant que %1$s
+web_spendable_this_period	Disponible pour cette période
+web_spending_by_category	Dépenses par catégorie
+web_spending_flow	Évolution des dépenses
+web_spent	Dépensé
+web_subcategory	Sous-catégorie
+web_sync_connecting	Connexion…
+web_sync_offline	Hors ligne, synchronisation plus tard
+web_sync_pending	Envoi…
+web_sync_synced	Synchronisé avec tous les appareils
+web_table	Tableau
+web_target	Objectif
+web_target_already_reached	Tu as déjà atteint ton objectif.
+web_this_device	Cet appareil
+web_this_period	Cette période
+web_time_range	Plage de temps
+web_top5_expenses	Les 5 plus grosses dépenses
+web_total	Total
+web_trend_aria	%1$s : revenus %2$s, dépenses %3$s
+web_trend_title	%1$s dernières périodes : revenus et dépenses
+web_tx_count#one	%1$s transaction
+web_tx_count#other	%1$s transactions
+web_type_to_confirm	Saisis %1$s pour confirmer
+web_unknown_category	Catégorie inconnue
+web_unnamed_user	Utilisateur sans nom
+web_unpaid_fixed	Paiements récurrents non payés
+web_upcoming_desc	Dépenses récurrentes non payées à échéance dans les %1$s prochains jours.
+web_vs_prev_same_day	par rapport au même jour de la période précédente
+web_welcome	Bienvenue sur Flows
+web_welcome_name	Bienvenue sur Flows, %1$s
+web_wrong_password	Mot de passe incorrect.

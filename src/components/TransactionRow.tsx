@@ -28,7 +28,7 @@ export function TransactionRow({ t, onClick }: { t: DisplayTransaction; onClick:
             {t.isAiScanned && <ScanLine size={12} className="text-gf-secondary shrink-0" />}
           </span>
           <span className="block text-xs text-gf-secondary truncate">
-            {sub ?? category.name} · {formatDate(t.timestamp, settings.country)}
+            {sub ?? category.name} · {formatDate(t.timestamp)}
           </span>
         </span>
         <span className="text-right shrink-0">

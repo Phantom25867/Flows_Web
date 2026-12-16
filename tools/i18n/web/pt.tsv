@@ -1,0 +1,138 @@
+web_add_to_savings	Adicionar às economias
+web_all_time	Todo o período
+web_amount_capped	O valor foi limitado para não ultrapassar a meta.
+web_auth_subtitle	Entre com a conta Flows do seu celular; seus dados sincronizam na hora.
+web_back_to_current	Voltar ao período atual
+web_based_on_days#one	Com base em %1$s dia
+web_based_on_days#other	Com base em %1$s dias
+web_categories	Categorias
+web_categories_sync_hint	As categorias adicionadas aparecem em todos os seus dispositivos.
+web_change_password	Alterar senha
+web_chart	Gráfico
+web_chart_aria	%1$s gastos até agora neste período; %2$s no mesmo dia do período anterior.
+web_chart_empty	Quando você adicionar sua primeira despesa, sua curva de gastos diários aparecerá aqui, comparada ao período anterior.
+web_color	Cor %1$s
+web_confirm_delete	Confirmar exclusão
+web_contribution_history	Histórico de aportes
+web_copied	Copiado
+web_copy	Copiar
+web_current_period_only	Calculado apenas para o período atual
+web_custom	Personalizada
+web_custom_categories	Categorias personalizadas
+web_daily_avg_spending	Gasto médio diário
+web_delete_confirm_word	EXCLUIR
+web_edit_limit	Editar limite de %1$s
+web_enter_title	Informe um título.
+web_expense_amount	Despesa %1$s
+web_expense_breakdown	Distribuição das despesas
+web_expense_vs_prev	Despesas vs. período anterior
+web_first_name	Nome
+web_first_transaction	Primeira transação
+web_google_popup_closed	A janela do Google foi fechada.
+web_greeting_day	Boa tarde
+web_greeting_evening	Boa noite
+web_greeting_morning	Bom dia
+web_greeting_night	Boa noite
+web_image_open_failed	Não foi possível abrir esta imagem. Tente JPG ou PNG.
+web_income_sources	Fontes de receita
+web_income_spent	Receita gasta: %1$s
+web_invalid_amount	Informe um valor válido.
+web_invalid_email	Informe um e-mail válido.
+web_last_name	Sobrenome
+web_left_in_period	Restante (%1$s)
+web_less_amount	%1$s a menos
+web_limited_total	Total nas categorias com limite
+web_limits_desc	Os limites ficam na sua moeda principal e sincronizam em todos os seus dispositivos. O celular avisa ao chegar a 80%% e ao ultrapassar.
+web_limits_empty	Sem gastos ou limites neste período. Use "Mostrar todas as categorias de despesa" para definir um limite.
+web_loading	Carregando dados
+web_main_menu	Menu principal
+web_mark_paid	Pago
+web_member_since	Membro desde
+web_menu	Menu
+web_more_amount	%1$s a mais
+web_name_updated	Seu nome foi atualizado.
+web_nav_analysis	Análise
+web_nav_budget_desc	Valor disponível e limites de categoria
+web_nav_categories_desc	Categorias de receita e despesa
+web_nav_planning	Planejamento
+web_nav_profile_desc	Nome, foto e dados da conta
+web_nav_reports_desc	Comparações e distribuições por período
+web_nav_transactions_desc	Todas as receitas e despesas
+web_net	Líquido
+web_new_expense_category	Nova categoria de despesa
+web_new_income_category	Nova categoria de receita
+web_no_contributions	Ainda não há aportes
+web_no_contributions_text	Os valores adicionados às suas economias aparecem aqui com a data.
+web_no_prev_spending	Sem gastos no período anterior
+web_no_recurring	Nenhuma transação recorrente
+web_no_report_data	Sem dados para relatórios
+web_no_report_data_text	Não há transações neste período nem nos 5 anteriores. Os relatórios aparecem aqui conforme você adiciona transações.
+web_no_spending_period	Ainda não há gastos neste período.
+web_no_target_yet	Ainda não há meta. Defina uma meta de economia abaixo.
+web_no_upcoming	Nenhum pagamento próximo
+web_no_upcoming_text	Não há despesas recorrentes não pagas neste intervalo. Ative "Recorrente" ao adicionar uma despesa para acompanhá-la aqui.
+web_onboard_hide	Ocultar primeiros passos
+web_onboard_limit_text	Defina limites mensais para categorias como mercado ou transporte.
+web_onboard_limit_title	Defina um limite de categoria
+web_onboard_progress	Prepare seu orçamento em poucos passos. %1$s/%2$s concluído.
+web_onboard_savings_text	Informe um valor-alvo para suas economias.
+web_onboard_savings_title	Defina uma meta de economia
+web_onboard_sync	Entre no app Flows do seu celular com a mesma conta e seus dados sincronizam na hora, nos dois sentidos.
+web_onboard_tx_text	Registre uma receita ou uma despesa.
+web_onboard_tx_title	Adicione sua primeira transação
+web_open	Abrir %1$s
+web_over_count#one	Limite ultrapassado em %1$s categoria
+web_over_count#other	Limite ultrapassado em %1$s categorias
+web_overspent_period	Neste período você gastou mais do que sua receita.
+web_percent_done	%1$s concluído
+web_period	Período
+web_period_closed	Este período terminou.
+web_period_elapsed	Período decorrido: %1$s
+web_photo_removed	Sua foto de perfil foi removida.
+web_plans_hint	Clique em um plano para editá-lo; a alteração também aparece no celular.
+web_prev_period	Período anterior
+web_profile	Perfil
+web_reminders_phone	Os lembretes de pagamento chegam como notificações pelo app do celular.
+web_remove_photo	Remover foto
+web_reserved_payments#one	%1$s pagamento reservado para este período
+web_reserved_payments#other	%1$s pagamentos reservados para este período
+web_savings_deducted	O valor adicionado é descontado do orçamento disponível deste período.
+web_savings_fix_hint	Só corrige o total; não adiciona registro ao histórico.
+web_send_link	Enviar link
+web_set_limit	Definir limite
+web_set_target_first	Defina primeiro uma meta de economia.
+web_shared_settings	Configurações compartilhadas
+web_shared_settings_hint	Essas configurações sincronizam em todos os seus dispositivos.
+web_show_all_expense_cats	Mostrar todas as categorias de despesa
+web_show_balances	Mostrar saldos
+web_signed_in_as	Conectado como %1$s
+web_spendable_this_period	Disponível para gastar neste período
+web_spending_by_category	Gastos por categoria
+web_spending_flow	Evolução dos gastos
+web_spent	Gasto
+web_subcategory	Subcategoria
+web_sync_connecting	Conectando…
+web_sync_offline	Offline, sincroniza depois
+web_sync_pending	Enviando…
+web_sync_synced	Sincronizado com todos os dispositivos
+web_table	Tabela
+web_target	Meta
+web_target_already_reached	Você já atingiu sua meta.
+web_this_device	Este dispositivo
+web_this_period	Este período
+web_time_range	Intervalo de tempo
+web_top5_expenses	As 5 maiores despesas
+web_total	Total
+web_trend_aria	%1$s: receitas %2$s, despesas %3$s
+web_trend_title	Últimos %1$s períodos: receitas e despesas
+web_tx_count#one	%1$s transação
+web_tx_count#other	%1$s transações
+web_type_to_confirm	Digite %1$s para confirmar
+web_unknown_category	Categoria desconhecida
+web_unnamed_user	Usuário sem nome
+web_unpaid_fixed	Pagamentos recorrentes não pagos
+web_upcoming_desc	Despesas recorrentes não pagas que vencem nos próximos %1$s dias.
+web_vs_prev_same_day	em relação ao mesmo dia do período anterior
+web_welcome	Boas-vindas ao Flows
+web_welcome_name	Boas-vindas ao Flows, %1$s
+web_wrong_password	Senha incorreta.

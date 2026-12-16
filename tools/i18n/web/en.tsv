@@ -1,0 +1,138 @@
+web_add_to_savings	Add to savings
+web_all_time	All time
+web_amount_capped	The amount was capped so you don't exceed your goal.
+web_auth_subtitle	Sign in with the Flows account from your phone; your data syncs instantly.
+web_back_to_current	Back to the current period
+web_based_on_days#one	Based on %1$s day
+web_based_on_days#other	Based on %1$s days
+web_categories	Categories
+web_categories_sync_hint	Categories you add appear on all your devices.
+web_change_password	Change password
+web_chart	Chart
+web_chart_aria	%1$s spent so far this period; %2$s on the same day last period.
+web_chart_empty	Once you add your first expense, your daily spending curve appears here, compared with the previous period.
+web_color	Color %1$s
+web_confirm_delete	Confirm delete
+web_contribution_history	Contribution history
+web_copied	Copied
+web_copy	Copy
+web_current_period_only	Calculated only for the current period
+web_custom	Custom
+web_custom_categories	Custom categories
+web_daily_avg_spending	Average daily spending
+web_delete_confirm_word	DELETE
+web_edit_limit	Edit %1$s limit
+web_enter_title	Enter a title.
+web_expense_amount	Expense %1$s
+web_expense_breakdown	Expense breakdown
+web_expense_vs_prev	Expenses vs. previous period
+web_first_name	First name
+web_first_transaction	First transaction
+web_google_popup_closed	The Google window was closed.
+web_greeting_day	Good afternoon
+web_greeting_evening	Good evening
+web_greeting_morning	Good morning
+web_greeting_night	Good night
+web_image_open_failed	This image couldn't be opened. Try a JPG or PNG.
+web_income_sources	Income sources
+web_income_spent	Income spent: %1$s
+web_invalid_amount	Enter a valid amount.
+web_invalid_email	Enter a valid email address.
+web_last_name	Last name
+web_left_in_period	Left (%1$s)
+web_less_amount	%1$s less
+web_limited_total	Total in categories with a limit
+web_limits_desc	Limits are kept in your main currency and sync across all your devices. Your phone notifies you at 80%% and when a limit is exceeded.
+web_limits_empty	No spending or limits in this period. Use "Show all expense categories" to set a limit on a category.
+web_loading	Loading data
+web_main_menu	Main menu
+web_mark_paid	Paid
+web_member_since	Member since
+web_menu	Menu
+web_more_amount	%1$s more
+web_name_updated	Your name was updated.
+web_nav_analysis	Analysis
+web_nav_budget_desc	Spendable amount and category limits
+web_nav_categories_desc	Income and expense categories
+web_nav_planning	Planning
+web_nav_profile_desc	Name, photo and account details
+web_nav_reports_desc	Period comparisons and breakdowns
+web_nav_transactions_desc	All income and expenses
+web_net	Net
+web_new_expense_category	New expense category
+web_new_income_category	New income category
+web_no_contributions	No contributions yet
+web_no_contributions_text	Amounts you add to your savings are listed here with their dates.
+web_no_prev_spending	No spending in the previous period
+web_no_recurring	No recurring transactions
+web_no_report_data	No data for reports
+web_no_report_data_text	There are no transactions in this period or the previous 5. Reports appear here as you add transactions.
+web_no_spending_period	No spending in this period yet.
+web_no_target_yet	No goal yet. Set a savings goal below.
+web_no_upcoming	No upcoming payments
+web_no_upcoming_text	No unpaid recurring expenses in this range. Turn on "Recurring" when you add an expense to track it here.
+web_onboard_hide	Hide getting started
+web_onboard_limit_text	Set monthly limits for categories like groceries or transport.
+web_onboard_limit_title	Set a category limit
+web_onboard_progress	Set up your budget in a few steps. %1$s/%2$s done.
+web_onboard_savings_text	Enter a target amount for your savings.
+web_onboard_savings_title	Set a savings goal
+web_onboard_sync	Sign in to the Flows app on your phone with the same account and your data syncs both ways instantly.
+web_onboard_tx_text	Record an income or an expense.
+web_onboard_tx_title	Add your first transaction
+web_open	Open %1$s
+web_over_count#one	Limit exceeded in %1$s category
+web_over_count#other	Limit exceeded in %1$s categories
+web_overspent_period	You've spent more than your income this period.
+web_percent_done	%1$s complete
+web_period	Period
+web_period_closed	This period has ended.
+web_period_elapsed	Period elapsed: %1$s
+web_photo_removed	Your profile photo was removed.
+web_plans_hint	Click a plan to edit it; the change also shows on your phone.
+web_prev_period	Previous period
+web_profile	Profile
+web_reminders_phone	Payment reminders arrive as notifications from the phone app.
+web_remove_photo	Remove photo
+web_reserved_payments#one	%1$s payment reserved for this period
+web_reserved_payments#other	%1$s payments reserved for this period
+web_savings_deducted	The amount you add is deducted from this period's spendable budget.
+web_savings_fix_hint	Only corrects the total; it doesn't add a history entry.
+web_send_link	Send link
+web_set_limit	Set limit
+web_set_target_first	Set a savings goal first.
+web_shared_settings	Shared settings
+web_shared_settings_hint	These settings sync across all your devices.
+web_show_all_expense_cats	Show all expense categories
+web_show_balances	Show balances
+web_signed_in_as	Signed in as %1$s
+web_spendable_this_period	Available to spend this period
+web_spending_by_category	Spending by category
+web_spending_flow	Spending flow
+web_spent	Spent
+web_subcategory	Subcategory
+web_sync_connecting	Connecting…
+web_sync_offline	Offline, will sync later
+web_sync_pending	Sending…
+web_sync_synced	Synced with all devices
+web_table	Table
+web_target	Goal
+web_target_already_reached	You've already reached your goal.
+web_this_device	This device
+web_this_period	This period
+web_time_range	Time range
+web_top5_expenses	Top 5 expenses
+web_total	Total
+web_trend_aria	%1$s: income %2$s, expenses %3$s
+web_trend_title	Last %1$s periods: income and expenses
+web_tx_count#one	%1$s transaction
+web_tx_count#other	%1$s transactions
+web_type_to_confirm	Type %1$s to confirm
+web_unknown_category	Unknown category
+web_unnamed_user	Unnamed user
+web_unpaid_fixed	Unpaid recurring payments
+web_upcoming_desc	Unpaid recurring expenses due in the next %1$s days.
+web_vs_prev_same_day	vs. the same day last period
+web_welcome	Welcome to Flows
+web_welcome_name	Welcome to Flows, %1$s
+web_wrong_password	Incorrect password.

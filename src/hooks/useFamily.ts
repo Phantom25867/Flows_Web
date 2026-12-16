@@ -1,6 +1,7 @@
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
 import { type FamilyTransaction, type Household, familyTransactionFromDoc, householdFromDoc } from '../lib/family'
+import { t } from '../i18n'
 import { db } from '../lib/firebase'
 import { type Budget, EMPTY_BUDGET, budgetFromDoc } from '../lib/model'
 
@@ -30,7 +31,7 @@ export function useFamily(uid: string): FamilyData {
       },
       (e) => {
         console.warn('[Flows] aile dinleyicisi', e)
-        setError('Aile bilgisi alınamadı.')
+        setError(t('fam_err_offline'))
         setHousehold(null)
       },
     )
