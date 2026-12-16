@@ -14,6 +14,7 @@ import {
   Settings as SettingsIcon,
   Shapes,
   UserRound,
+  Users,
   WalletCards,
   X,
   type LucideIcon,
@@ -27,7 +28,7 @@ import { summarize } from '../lib/stats'
 import { Avatar } from './Avatar'
 import { Logo } from './Logo'
 
-export type Page = 'dashboard' | 'transactions' | 'budget' | 'savings' | 'upcoming' | 'reports' | 'categories' | 'profile' | 'settings'
+export type Page = 'dashboard' | 'transactions' | 'budget' | 'savings' | 'upcoming' | 'family' | 'reports' | 'categories' | 'profile' | 'settings'
 
 export interface PageMeta {
   id: Page
@@ -50,6 +51,7 @@ export const NAV: { title: string | null; items: PageMeta[] }[] = [
       { id: 'budget', label: 'Bütçe', description: 'Harcanabilir tutar ve kategori limitleri', icon: WalletCards },
       { id: 'savings', label: 'Birikim', description: 'Birikim hedefi ve kumbara', icon: PiggyBank },
       { id: 'upcoming', label: 'Yaklaşan Ödemeler', description: 'Tekrarlayan ödemeler ve vadeleri', icon: CalendarClock },
+      { id: 'family', label: 'Aile Bütçesi', description: 'Ailenizle ortak harcamalar ve limitler', icon: Users },
     ],
   },
   {

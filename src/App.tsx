@@ -13,6 +13,7 @@ import { periodLabel, periodOf, samePeriod, shift } from './lib/period'
 import { Budget } from './pages/Budget'
 import { Categories } from './pages/Categories'
 import { Dashboard } from './pages/Dashboard'
+import { Family } from './pages/Family'
 import { Profile } from './pages/Profile'
 import { Reports } from './pages/Reports'
 import { Savings } from './pages/Savings'
@@ -21,7 +22,7 @@ import { Transactions } from './pages/Transactions'
 import { Upcoming } from './pages/Upcoming'
 
 const COLLAPSE_KEY = 'flows_sidebar_collapsed'
-const PERIOD_PAGES: Page[] = ['dashboard', 'transactions', 'budget', 'reports']
+const PERIOD_PAGES: Page[] = ['dashboard', 'transactions', 'budget', 'reports', 'family']
 const isPage = (v: string): v is Page => ALL_PAGES.some((p) => p.id === v)
 
 export default function App() {
@@ -180,6 +181,8 @@ function Shell() {
           <Savings />
         ) : page === 'upcoming' ? (
           <Upcoming onEdit={edit} onNew={(t) => setEditing({ t, isNew: true })} />
+        ) : page === 'family' ? (
+          <Family period={period} />
         ) : page === 'reports' ? (
           <Reports period={period} onEdit={edit} />
         ) : page === 'categories' ? (

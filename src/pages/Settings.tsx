@@ -12,6 +12,7 @@ import { useApp } from '../AppContext'
 import { db } from '../lib/firebase'
 import { COUNTRIES } from '../lib/countries'
 import { CURRENCIES, convert } from '../lib/currency'
+import { leaveAllHouseholds } from '../lib/familyRepo'
 import { changeMainCurrency, deleteAllUserData, saveSettings } from '../lib/repo'
 
 export function Settings() {
@@ -171,6 +172,8 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
       } else if (usesGoogle) {
         await reauthenticateWithPopup(user, new GoogleAuthProvider())
       }
+      // Önce aileden çıkılır (tek üyeyse aile silinir), sonra kişisel veri.
+      await leaveAllHouseholds(uid)
       await deleteAllUserData(uid)
       await deleteUser(user)
       // Bu tarayıcıdaki çevrimdışı kopya da silinir.
@@ -197,7 +200,7 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
       <h3 className="font-bold text-gf-red">Hesabı sil</h3>
       <p className="text-xs text-gf-secondary">
         Hesabınız ve buluttaki bütün verileriniz (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar) kalıcı olarak
-        silinir. Bu işlem geri alınamaz. Telefondaki yerel kopya ve Google Drive yedekleri bundan etkilenmez.
+        silinir. Aileden çıkarsınız; ailede tek kişiyseniz aile de silinir. Bu işlem geri alınamaz. Telefondaki yerel kopya ve Google Drive yedekleri bundan etkilenmez.
       </p>
       {!open ? (
         <button type="button" className="btn-ghost py-1.5 text-gf-red" onClick={() => setOpen(true)}>
