@@ -26,7 +26,7 @@
 
 <section id="tr" lang="tr">
 <h1>Flows Gizlilik Politikası</h1>
-<p class="muted">Son güncelleme: 16 Aralık 2026. Bu politika, Flows Android uygulaması (eski adıyla GoFlows), Flows iOS uygulaması ve Flows web sitesi (flowsbudget.app) için geçerlidir.</p>
+<p class="muted">Son güncelleme: 17 Aralık 2026. Bu politika, Flows Android uygulaması (eski adıyla GoFlows), Flows iOS uygulaması ve Flows web sitesi (flowsbudget.app) için geçerlidir.</p>
 
 <h2>1. Kimiz</h2>
 <p>Flows, kişisel gelir-gider, bütçe ve birikim takibi için bir uygulamadır. Veri sorumlusu: Gökhan Sanay. İletişim: <a href="mailto:gokhan.sanay@gmail.com">gokhan.sanay@gmail.com</a></p>
@@ -38,6 +38,13 @@
 <li><b>Finansal veriler:</b> İşlemler, kategoriler, hesaplar, bütçe/limit, birikim, yatırım kayıtları ve ortak ayarlar cihazlarınız arasında eşitlenmek için Firestore'da <code>users/{uid}/...</code> altında saklanır; telefonda ayrıca çevrimdışı kullanım için yerel bir kopya tutulur. Güvenlik kuralları bu verilere yalnızca ilgili kullanıcının erişmesine izin verir. Fiş görselleri buluta yüklenmez.</li>
 <li><b>Aile bütçesi (isteğe bağlı):</b> Bir aile bütçesi kurar ya da davet koduyla katılırsanız ailenin adı, üyelerin görünen adları ve aileye eklenen ortak kayıtlar ile limitler Firestore'da <code>households/{id}</code> altında saklanır. Bunları yalnızca o ailenin üyeleri görebilir. Kişisel kayıtlarınız aileyle paylaşılmaz; aileden ayrıldığınızda ortak verilere erişiminiz biter.</li>
 <li><b>Fiş tarama:</b> Kamera ve metin tanıma (Android'de ML Kit, iOS'ta Apple Vision) cihaz üzerinde çalışır. Fiş görüntüsü bize veya başka bir sunucuya gönderilmez. Japonca/Korece/Çince modeller ilk kullanımda Google Play Hizmetleri üzerinden indirilebilir.</li>
+<li><b>Ortak market fiyatları (isteğe bağlı, isimsiz):</b> Raf etiketi eklediğinizde ya da Ayarlar → Gizlilik → "Fiş fiyatlarını isimsiz paylaş" açıksa taradığınız fişlerden, ürün fiyatları diğer Flows kullanıcılarının görebildiği ortak fiyat listesine eklenir. Fiş fiyatlarının paylaşımı varsayılan olarak kapalıdır ve istediğiniz an kapatılabilir.
+<ul>
+<li><b>Paylaşılanlar:</b> ürün adı, fiyat ve para birimi, market zinciri (ya da "Diğer" seçtiyseniz yazdığınız market adı), fiyatın görüldüğü tarih ve kaynağı (raf etiketi ya da fiş).</li>
+<li><b>Paylaşılmayanlar:</b> adınız, e-postanız, kullanıcı kimliğiniz, kart bilgileriniz, fiş numarası, adres, fiş toplamı, ödeme yöntemi, konumunuz ve fotoğraflar. Paylaşılan fiyat kaydında sizi tanıtan bir bilgi yoktur; paylaşımı sizinle ilişkilendiren kayıt yalnızca kendi hesabınızda tutulur ve başkaları göremez.</li>
+<li><b>Raf etiketi fotoğrafı:</b> etiket cihazınızda okunur; fotoğraf bize ya da başka bir sunucuya gönderilmez, yalnızca okunan ürün adı ve fiyat gönderilir.</li>
+<li><b>Fiş tarama hakkı:</b> her kabul edilen etiket için kazanılan ve kullanılan tarama sayıları kendi hesabınızda tutulur.</li>
+</ul></li>
 <li><b>Sesle giriş:</b> Mikrofon izni yalnızca siz sesli harcama girişini kullandığınızda kullanılır. Konuşma tanıma cihazınızın ses tanıma servisi (Android'de genellikle Google, iOS'ta Apple) tarafından yapılır; ses kaydı bize ulaşmaz.</li>
 <li><b>Uygulama kilidi:</b> İsterseniz uygulama parmak izi, Face ID veya cihaz şifresiyle kilitlenir. Biyometrik veriler cihazınızdan çıkmaz; uygulama yalnızca doğrulamanın başarılı olup olmadığını öğrenir.</li>
 <li><b>Çökme raporları:</b> Android uygulaması çökerse teknik bir rapor (hatanın oluştuğu kod satırları, cihaz modeli, Android ve uygulama sürümü, rastgele bir kurulum kimliği) Google Firebase Crashlytics'e gönderilir. Raporda tutarlarınız, kayıtlarınız veya e-postanız yer almaz; yalnızca hataları bulup düzeltmek için kullanılır. Ayarlar → Gizlilik → Çökme raporları ile kapatabilirsiniz.</li>
@@ -53,10 +60,10 @@
 </ul>
 
 <h2>4. Verilerinizi nasıl kullanıyoruz</h2>
-<p>Verilerinizi yalnızca uygulamayı çalıştırmak (giriş, eşitleme, bütçe ve rapor hesapları, hatırlatma ve bildirimler) ve hataları düzeltmek için kullanırız. Verilerinizi satmayız, reklam için kullanmayız ve üçüncü taraflarla paylaşmayız; yalnızca yukarıda anılan hizmet sağlayıcılar (Google Firebase/Crashlytics/Drive ve fiyat/kur kaynakları) işlevin gerektirdiği ölçüde yer alır.</p>
+<p>Verilerinizi yalnızca uygulamayı çalıştırmak (giriş, eşitleme, bütçe ve rapor hesapları, hatırlatma ve bildirimler) ve hataları düzeltmek için kullanırız. Verilerinizi satmayız, reklam için kullanmayız ve üçüncü taraflarla paylaşmayız (yalnızca kendi isteğinizle isimsiz paylaştığınız market fiyatları diğer kullanıcılara görünür); yalnızca yukarıda anılan hizmet sağlayıcılar (Google Firebase/Crashlytics/Drive ve fiyat/kur kaynakları) işlevin gerektirdiği ölçüde yer alır.</p>
 
 <h2>5. Saklama ve silme</h2>
-<p>Hesap verileriniz hesabınız var olduğu sürece saklanır. Hesabınızı ve buluttaki bütün verilerinizi uygulamadan kendiniz silebilirsiniz: Android ve iOS'ta Ayarlar → Hesap → Hesabı sil, web'de Ayarlar → Hesabı sil. Uygulamaya erişemiyorsanız silme isteğini <a href="mailto:gokhan.sanay@gmail.com">gokhan.sanay@gmail.com</a> adresine kayıtlı e-postanızla yazarak da iletebilirsiniz. Adım adım anlatım: <a href="/delete-account/">Hesap silme</a>. Cihazdaki veriler uygulamayı kaldırdığınızda silinir; Drive'daki yedekleri kendi Drive'ınızdan silebilirsiniz.</p>
+<p>Hesap verileriniz hesabınız var olduğu sürece saklanır. Hesabınızı ve buluttaki bütün verilerinizi uygulamadan kendiniz silebilirsiniz: Android ve iOS'ta Ayarlar → Hesap → Hesabı sil, web'de Ayarlar → Hesabı sil. Uygulamaya erişemiyorsanız silme isteğini <a href="mailto:gokhan.sanay@gmail.com">gokhan.sanay@gmail.com</a> adresine kayıtlı e-postanızla yazarak da iletebilirsiniz. Adım adım anlatım: <a href="/delete-account/">Hesap silme</a>. Hesabınızı sildiğinizde paylaştığınız market fiyatı kayıtları, bunları sizinle ilişkilendiren kayıtlar ve tarama hakkı sayaçları da silinir; bir ürünün markette en son görülen fiyatı (kimlik içermeyen özet) ortak listede kalabilir. Cihazdaki veriler uygulamayı kaldırdığınızda silinir; Drive'daki yedekleri kendi Drive'ınızdan silebilirsiniz.</p>
 
 <h2>6. Haklarınız</h2>
 <p>Verilerinize erişme, düzeltme, silme ve taşıma haklarına sahipsiniz (KVKK ve GDPR kapsamında). Uygulamadaki yedekleme/dışa aktarma ile verinizi alabilir, yukarıdaki adresten bize ulaşabilirsiniz.</p>
@@ -70,7 +77,7 @@
 
 <section id="en" lang="en">
 <h1>Flows Privacy Policy</h1>
-<p class="muted">Last updated: December 16, 2026. This policy covers the Flows Android app (formerly GoFlows), the Flows iOS app and the Flows website (flowsbudget.app).</p>
+<p class="muted">Last updated: December 17, 2026. This policy covers the Flows Android app (formerly GoFlows), the Flows iOS app and the Flows website (flowsbudget.app).</p>
 
 <h2>1. Who we are</h2>
 <p>Flows is an app for tracking personal income, expenses, budgets and savings. Data controller: Gökhan Sanay. Contact: <a href="mailto:gokhan.sanay@gmail.com">gokhan.sanay@gmail.com</a></p>
@@ -82,6 +89,13 @@
 <li><b>Financial data:</b> Transactions, categories, accounts, budgets/limits, savings, investment records and shared settings are stored in Firestore under <code>users/{uid}/...</code> so they sync between your devices; the phone apps also keep a local copy for offline use. Security rules allow only the owning user to access them. Receipt images are not uploaded.</li>
 <li><b>Family budget (optional):</b> If you create a family budget or join one with an invite code, the family name, members' display names and the shared records and limits added to the family are stored in Firestore under <code>households/{id}</code>. Only members of that family can see them. Your personal records are not shared with the family; when you leave the family you lose access to the shared data.</li>
 <li><b>Receipt scanning:</b> The camera and text recognition (ML Kit on Android, Apple Vision on iOS) run on your device. Receipt images are not sent to us or any other server. Japanese/Korean/Chinese models may be downloaded through Google Play services on first use.</li>
+<li><b>Shared grocery prices (optional, anonymous):</b> When you add a shelf label, or when Settings → Privacy → "Share receipt prices anonymously" is on for receipts you scan, product prices are added to a shared price list that other Flows users can see. Sharing receipt prices is off by default and can be turned off at any time.
+<ul>
+<li><b>What is shared:</b> product name, price and currency, store chain (or the store name you typed if you chose "Other"), the date the price was seen and its source (shelf label or receipt).</li>
+<li><b>What is not shared:</b> your name, email, user ID, card details, receipt number, address, receipt total, payment method, location and photos. A shared price record contains nothing that identifies you; the record linking a share to you is kept only in your own account and others cannot see it.</li>
+<li><b>Shelf label photo:</b> the label is read on your device; the photo is not sent to us or any other server, only the recognised product name and price are.</li>
+<li><b>Receipt scan credits:</b> the number of scans you earned (one per accepted label) and used is stored in your own account.</li>
+</ul></li>
 <li><b>Voice entry:</b> The microphone permission is used only when you use voice expense entry. Speech recognition is performed by your device's speech service (usually Google on Android, Apple on iOS); the audio does not reach us.</li>
 <li><b>App lock:</b> If you turn it on, the app is unlocked with your fingerprint, Face ID or device passcode. Biometric data never leaves your device; the app only learns whether the check succeeded.</li>
 <li><b>Crash reports:</b> If the Android app crashes, a technical report (the code lines where the error happened, device model, Android and app version, and a random installation ID) is sent to Google Firebase Crashlytics. It contains none of your amounts, records or email address and is used only to find and fix bugs. You can turn it off in Settings → Privacy → Crash reports.</li>
@@ -97,10 +111,10 @@
 </ul>
 
 <h2>4. How we use your data</h2>
-<p>We use your data only to run the app (sign-in, sync, budget and report calculations, reminders and notifications) and to fix bugs. We do not sell your data, use it for advertising or share it with third parties, except the service providers named above (Google Firebase/Crashlytics/Drive and the rate/price sources) to the extent the feature requires.</p>
+<p>We use your data only to run the app (sign-in, sync, budget and report calculations, reminders and notifications) and to fix bugs. We do not sell your data, use it for advertising or share it with third parties (only grocery prices you choose to share anonymously are visible to other users), except the service providers named above (Google Firebase/Crashlytics/Drive and the rate/price sources) to the extent the feature requires.</p>
 
 <h2>5. Retention and deletion</h2>
-<p>Account data is kept while your account exists. You can delete your account and all your cloud data yourself in the app: Settings → Account → Delete account on Android and iOS, Settings → Delete account on the web. If you cannot access the app, you can also request deletion by writing to <a href="mailto:gokhan.sanay@gmail.com">gokhan.sanay@gmail.com</a> from your registered email. Step-by-step guide: <a href="/delete-account/">Delete account</a>. On-device data is removed when you uninstall the app; you can delete Drive backups from your own Drive.</p>
+<p>Account data is kept while your account exists. You can delete your account and all your cloud data yourself in the app: Settings → Account → Delete account on Android and iOS, Settings → Delete account on the web. If you cannot access the app, you can also request deletion by writing to <a href="mailto:gokhan.sanay@gmail.com">gokhan.sanay@gmail.com</a> from your registered email. Step-by-step guide: <a href="/delete-account/">Delete account</a>. When you delete your account, the grocery price records you shared, the records linking them to you and your scan credit counters are deleted too; the latest price seen for a product at a store (a summary with no identity) may remain in the shared list. On-device data is removed when you uninstall the app; you can delete Drive backups from your own Drive.</p>
 
 <h2>6. Your rights</h2>
 <p>You have the right to access, correct, delete and port your data (under KVKK and GDPR). You can export your data with the in-app backup, and contact us at the address above.</p>
