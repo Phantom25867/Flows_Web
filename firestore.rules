@@ -311,7 +311,7 @@ service cloud.firestore {
       let d = data();
       return d.keys().hasOnly([
           'id', 'name', 'ownerUid', 'memberUids', 'memberNames', 'mainCurrency', 'joinCode',
-          'createdAt', 'updatedAt', 'updatedBy'
+          'periodStartDay', 'createdAt', 'updatedAt', 'updatedBy'
         ])
         && d.keys().hasAll(['id', 'name', 'ownerUid', 'memberUids', 'memberNames', 'mainCurrency', 'createdAt', 'updatedAt', 'updatedBy'])
         && isNonEmptyString(d.name, 60)
@@ -320,8 +320,13 @@ service cloud.firestore {
         && d.ownerUid in d.memberUids
         && d.memberNames is map && d.memberNames.size() <= 6
         && isCurrency(d.mainCurrency)
+        && (d.get('periodStartDay', 1) is int && d.get('periodStartDay', 1) >= 1 && d.get('periodStartDay', 1) <= 28)
         && isMillis(d.createdAt)
         && hasWriteMeta();
+    }
+
+    function isHouseholdOwner(hid) {
+      return request.auth != null && get(householdPath(hid)).data.ownerUid == request.auth.uid;
     }
 
     // Üye adları: herkes yalnızca kendi adını yazar; ayrılan üyenin adı silinebilir.
@@ -368,6 +373,7 @@ service cloud.firestore {
               request.auth.uid == resource.data.ownerUid
                 ? true
                 : (data().ownerUid == resource.data.ownerUid
+                   && data().get('periodStartDay', null) == resource.data.get('periodStartDay', null)
                    && resource.data.memberUids.toSet().difference(data().memberUids.toSet()).hasOnly([request.auth.uid]))
             )
             && memberNamesChangeOk(resource.data.memberUids.toSet().difference(data().memberUids.toSet()))
@@ -378,14 +384,18 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == resource.data.ownerUid;
 
       // Aile işlemleri: her kayıt ekleyeni (createdBy) taşır; ekleyen sonradan değişmez.
+      // Kaydı yalnızca ekleyen ya da yönetici düzenler ve siler.
       match /transactions/{txId} {
-        allow read, delete: if isHouseholdMember(hid);
+        allow read: if isHouseholdMember(hid);
         allow create: if isHouseholdMember(hid)
           && validTransaction(txId, ['createdBy'])
           && data().createdBy == request.auth.uid;
         allow update: if isHouseholdMember(hid)
           && validTransaction(txId, ['createdBy'])
-          && data().createdBy == resource.data.createdBy;
+          && data().createdBy == resource.data.createdBy
+          && (resource.data.createdBy == request.auth.uid || isHouseholdOwner(hid));
+        allow delete: if isHouseholdMember(hid)
+          && (resource.data.createdBy == request.auth.uid || isHouseholdOwner(hid));
       }
 
       match /budget/{docId} {

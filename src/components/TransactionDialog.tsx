@@ -7,6 +7,9 @@ import { CURRENCIES } from '../lib/currency'
 import { amountInput, decimalSeparator, fromDateInput, parseAmount, toDateInput } from '../lib/format'
 import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType, newId } from '../lib/model'
 import { deleteTransaction, saveTransaction } from '../lib/repo'
+import { useFamily } from '../hooks/useFamily'
+import { familyCopyOf } from '../lib/family'
+import { saveFamilyTransaction } from '../lib/familyRepo'
 
 const PAYMENT_METHODS: PaymentMethod[] = ['CREDIT_CARD', 'DEBIT_CARD', 'CASH']
 const PAYMENT_KEYS: Record<PaymentMethod, string> = { CREDIT_CARD: 'kredi_karti', DEBIT_CARD: 'banka_karti', CASH: 'nakit' }
@@ -55,6 +58,10 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
   const [amountText, setAmountText] = useState(initial.amount > 0 ? amountInput(initial.amount, settings.country) : '')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // "Aileye de ekle": yalnızca yeni gelir/gider kaydında ve kullanıcı bir aileye üyeyken.
+  const household = useFamily(uid).household
+  const [alsoFamily, setAlsoFamily] = useState(false)
+  const canAlsoFamily = isNew && !!household && tx.type !== 'TRANSFER'
 
   const typeCategories = useMemo(() => categories.filter((c) => c.type === (tx.type === 'INCOME' ? 'INCOME' : 'EXPENSE')), [categories, tx.type])
   const selectedCategory = categories.find((c) => c.id === tx.categoryId)
@@ -91,13 +98,19 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
       return
     }
     const rounded = Math.round(amount * 100) / 100
-    void saveTransaction(uid, {
+    const saved: Transaction = {
       ...tx,
       title: tx.title.trim(),
       amount: rounded,
       recurringPeriod: tx.isRecurring ? (tx.recurringPeriod ?? 'MONTHLY') : null,
       recurringId: tx.isRecurring ? (tx.recurringId ?? tx.id) : tx.recurringId,
-    })
+    }
+    void saveTransaction(uid, saved)
+    if (canAlsoFamily && alsoFamily && household) {
+      // Tekrarlayan kayıtta da aileye yalnızca bu tek kopya gider.
+      const copy = familyCopyOf(saved, newId(), uid)
+      if (copy) void saveFamilyTransaction(household.id, copy)
+    }
     onClose()
   }
 
@@ -236,6 +249,16 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
             <label className="label" htmlFor="note">{t('fam_tx_note')}</label>
             <textarea id="note" rows={2} maxLength={2000} className="input resize-none" value={tx.note} onChange={(e) => update({ note: e.target.value })} />
           </div>
+
+          {canAlsoFamily && (
+            <div className="rounded-xl border border-gf-divider p-3 space-y-1">
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" className="accent-[#10B981] w-4 h-4" checked={alsoFamily} onChange={(e) => setAlsoFamily(e.target.checked)} />
+                {t('fam_also_add')}
+              </label>
+              <p className="text-xs text-gf-secondary">{t('fam_also_add_hint')}</p>
+            </div>
+          )}
 
           <div className="rounded-xl border border-gf-divider p-3 space-y-3">
             <label className="flex items-center gap-2 text-sm cursor-pointer">

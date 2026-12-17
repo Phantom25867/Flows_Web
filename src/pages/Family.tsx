@@ -1,4 +1,4 @@
-import { Copy, Crown, LogOut, Minus, Pencil, Plus, Trash2, UserMinus, Users, X } from 'lucide-react'
+import { CalendarDays, Copy, Crown, Lock, LogOut, Minus, Pencil, Plus, Share2, Trash2, UserMinus, Users, X } from 'lucide-react'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useApp } from '../AppContext'
 import { t } from '../i18n'
@@ -11,7 +11,9 @@ import {
   type Household,
   FAMILY_ACCOUNT_ID,
   MAX_MEMBERS,
+  canEditFamilyTx,
   familyLimitState,
+  familyStartDay,
   isOwner,
   memberName,
   normalizeInviteCode,
@@ -24,10 +26,12 @@ import {
   deleteFamilyTransaction,
   deleteHousehold,
   joinWithCode,
+  lastOpenInvite,
   removeMember,
   renameHousehold,
   saveFamilyBudget,
   saveFamilyTransaction,
+  setPeriodStartDay,
   transferOwnership,
 } from '../lib/familyRepo'
 import { amountInput, formatDate, fromDateInput, parseAmount, toDateInput } from '../lib/format'
@@ -38,12 +42,13 @@ import { type Period, periodRange } from '../lib/period'
 // FamilyRow'da `t` işlem parametresi olduğu için çeviri fonksiyonunun takma adı.
 const tr = t
 
-const errorText = (e: unknown) =>
-  e instanceof FamilyError
-    ? e.message
-    : (e as { code?: string }).code === 'unavailable'
-      ? t('fam_err_offline')
-      : t('fam_err_generic')
+const errorText = (e: unknown) => {
+  if (e instanceof FamilyError) return e.message
+  const code = (e as { code?: string }).code
+  if (code === 'unavailable') return t('fam_err_offline')
+  if (code === 'permission-denied') return t('fam_err_denied')
+  return t('fam_err_generic')
+}
 
 /** Aile işlemleri yalnızca yerleşik kategorileri kullanır; ad arayüz dilindedir. */
 const categoryOf = (id: string) => {
@@ -54,8 +59,10 @@ const categoryOf = (id: string) => {
 export function Family({ period }: { period: Period }) {
   const { uid } = useApp()
   const family = useFamily(uid)
+  // Aile okunamadıysa kurma/katılma formu gösterilmez (ailesi olan biri ikinci aile kurmasın).
+  if (family.household === undefined && family.error) return <FamilyLoadError message={family.error} />
   if (family.household === undefined) return <div className="skeleton h-64" aria-busy="true" aria-label={t('fam_loading')} />
-  if (family.household === null) return <NoFamily error={family.error} />
+  if (family.household === null) return <NoFamily />
   return <FamilyHome h={family.household} transactions={family.transactions} budget={family.budget} period={period} />
 }
 
@@ -64,22 +71,32 @@ function useMyName() {
   return profile.displayName || user.displayName || user.email?.split('@')[0] || ''
 }
 
+function FamilyLoadError({ message }: { message: string }) {
+  return (
+    <section className="card p-5 max-w-3xl space-y-3" role="alert">
+      <div className="flex items-center gap-2 font-bold"><Users size={18} className="text-gf-orange" /> {t('fam_title')}</div>
+      <p className="text-sm text-gf-secondary">{message}</p>
+      <button type="button" className="btn-primary" onClick={() => window.location.reload()}>{t('tekrar_dene')}</button>
+    </section>
+  )
+}
+
 // ---------- Aile yokken: kur ya da katıl ----------
 
-function NoFamily({ error }: { error: string | null }) {
+function NoFamily() {
   const { uid, settings } = useApp()
   const myName = useMyName()
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState<'create' | 'join' | null>(null)
-  const [msg, setMsg] = useState<string | null>(error)
+  const [msg, setMsg] = useState<string | null>(null)
 
   async function create(e: FormEvent) {
     e.preventDefault()
     setBusy('create')
     setMsg(null)
     try {
-      await createHousehold(uid, myName, name || t('fam_title'), settings.mainCurrency)
+      await createHousehold(uid, myName, name || t('fam_title'), settings.mainCurrency, settings.budgetStartDay)
     } catch (err) {
       setMsg(errorText(err))
     }
@@ -147,7 +164,7 @@ function FamilyHome({ h, transactions, budget, period }: { h: Household; transac
   const cur = h.mainCurrency
   const fmt = (v: number) => money(v, cur)
 
-  const [start, end] = periodRange(period, settings.budgetStartDay)
+  const [start, end] = periodRange(period, familyStartDay(h, settings.budgetStartDay))
   const summary = useMemo(
     () => summarizeFamily(transactions, start, end, (a, from) => convert(a, from, cur, rates)),
     [transactions, start, end, cur, rates],
@@ -192,7 +209,7 @@ function FamilyHome({ h, transactions, budget, period }: { h: Household; transac
           ) : (
             <ul>
               {inPeriod.map((t) => (
-                <FamilyRow key={t.id} t={t} h={h} onClick={() => setEditing({ t, isNew: false })} />
+                <FamilyRow key={t.id} t={t} h={h} locked={!canEditFamilyTx(h, t, uid)} onClick={() => setEditing({ t, isNew: false })} />
               ))}
             </ul>
           )}
@@ -250,13 +267,22 @@ function FamilyHome({ h, transactions, budget, period }: { h: Household; transac
 
       <Members h={h} />
 
-      {editing && <FamilyTxDialog hid={h.id} initial={editing.t} isNew={editing.isNew} currency={cur} onClose={() => setEditing(null)} />}
+      {editing && (
+        <FamilyTxDialog
+          hid={h.id}
+          initial={editing.t}
+          isNew={editing.isNew}
+          readOnly={!editing.isNew && !canEditFamilyTx(h, editing.t, uid)}
+          currency={cur}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {limits && <LimitsDialog hid={h.id} budget={budget} currency={cur} onClose={() => setLimits(false)} />}
     </div>
   )
 }
 
-function FamilyRow({ t, h, onClick }: { t: FamilyTransaction; h: Household; onClick: () => void }) {
+function FamilyRow({ t, h, locked, onClick }: { t: FamilyTransaction; h: Household; locked: boolean; onClick: () => void }) {
   const { money } = useApp()
   const c = categoryOf(t.categoryId)
   const Icon = iconFor(c.icon)
@@ -270,6 +296,7 @@ function FamilyRow({ t, h, onClick }: { t: FamilyTransaction; h: Household; onCl
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-semibold truncate">{t.title || c.name}</span>
           <span className="block text-xs text-gf-secondary truncate">
+            {locked && <Lock size={11} className="inline mr-1 -mt-0.5" aria-label={tr('fam_only_owner_edits')} />}
             {tr('fam_added_by', memberName(h, t.createdBy))} · {formatDate(t.timestamp)}
           </span>
         </span>
@@ -285,9 +312,9 @@ function FamilyRow({ t, h, onClick }: { t: FamilyTransaction; h: Household; onCl
 // ---------- Üyeler ve davet ----------
 
 function Members({ h }: { h: Household }) {
-  const { uid } = useApp()
+  const { uid, settings } = useApp()
   const owner = isOwner(h, uid)
-  const [invite, setInvite] = useState<{ code: string; expiresAt: number } | null>(null)
+  const [invite, setInvite] = useState<{ code: string; expiresAt: number } | null>(() => lastOpenInvite(h.id))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -353,6 +380,29 @@ function Members({ h }: { h: Household }) {
         ))}
       </ul>
 
+      <div className="rounded-xl bg-gf-bg p-3 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <CalendarDays size={15} className="text-gf-secondary" />
+          <label className="text-sm font-semibold mr-auto" htmlFor="fam-period-day">{t('fam_period_start')}</label>
+          {owner ? (
+            <select
+              id="fam-period-day"
+              className="input w-auto py-1"
+              disabled={busy}
+              value={familyStartDay(h, settings.budgetStartDay)}
+              onChange={(e) => void run(() => setPeriodStartDay(h, Number(e.target.value)))}
+            >
+              {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+                <option key={d} value={d}>{t('ayin_gunu', d)}</option>
+              ))}
+            </select>
+          ) : (
+            <span id="fam-period-day" className="text-sm">{t('ayin_gunu', familyStartDay(h, settings.budgetStartDay))}</span>
+          )}
+        </div>
+        <p className="text-xs text-gf-secondary">{t('fam_period_start_hint')}</p>
+      </div>
+
       <div className="rounded-xl bg-gf-bg p-3 space-y-2">
         <div className="text-sm font-semibold">{t('fam_invite_title')}</div>
         {full ? (
@@ -368,6 +418,17 @@ function Members({ h }: { h: Household }) {
               }}
             >
               <Copy size={13} /> {copied ? t('web_copied') : t('web_copy')}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost text-xs"
+              onClick={() => {
+                const text = t('fam_invite_share_message', h.name, invite.code)
+                if (navigator.share) void navigator.share({ text }).catch(() => undefined)
+                else void navigator.clipboard?.writeText(text).then(() => setCopied(true))
+              }}
+            >
+              <Share2 size={13} /> {t('fam_invite_share')}
             </button>
             <span className="text-xs text-gf-secondary w-full">
               {t('fam_invite_text')} {t('fam_invite_valid_until', formatDate(invite.expiresAt))}
@@ -443,7 +504,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   )
 }
 
-function FamilyTxDialog({ hid, initial, isNew, currency, onClose }: { hid: string; initial: FamilyTransaction; isNew: boolean; currency: string; onClose: () => void }) {
+function FamilyTxDialog({ hid, initial, isNew, readOnly, currency, onClose }: { hid: string; initial: FamilyTransaction; isNew: boolean; readOnly: boolean; currency: string; onClose: () => void }) {
   const { settings } = useApp()
   const [tx, setTx] = useState(initial)
   const [amount, setAmount] = useState(isNew ? '' : amountInput(initial.amount, settings.country))
@@ -452,6 +513,7 @@ function FamilyTxDialog({ hid, initial, isNew, currency, onClose }: { hid: strin
 
   function save(e: FormEvent) {
     e.preventDefault()
+    if (readOnly) return onClose()
     const v = parseAmount(amount, settings.country)
     if (!Number.isFinite(v) || v <= 0) return setErr(t('web_invalid_amount'))
     void saveFamilyTransaction(hid, { ...tx, amount: v, currencyCode: isNew ? currency : tx.currencyCode })
@@ -461,6 +523,12 @@ function FamilyTxDialog({ hid, initial, isNew, currency, onClose }: { hid: strin
   return (
     <Modal title={isNew ? t('fam_tx_add') : t('fam_tx_edit')} onClose={onClose}>
       <form className="space-y-3" onSubmit={save}>
+        {readOnly && (
+          <p className="text-xs text-gf-secondary flex items-center gap-1.5">
+            <Lock size={12} /> {t('fam_only_owner_edits')}
+          </p>
+        )}
+        <fieldset disabled={readOnly} className="space-y-3">
         <div>
           <label className="label" htmlFor="ft-amount">{t('fam_tx_amount')} ({isNew ? currency : tx.currencyCode})</label>
           <input id="ft-amount" className="input text-lg font-bold" inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -483,9 +551,10 @@ function FamilyTxDialog({ hid, initial, isNew, currency, onClose }: { hid: strin
           <label className="label" htmlFor="ft-note">{t('fam_tx_note')}</label>
           <input id="ft-note" className="input" maxLength={2000} value={tx.note} onChange={(e) => setTx({ ...tx, note: e.target.value })} />
         </div>
+        </fieldset>
         {err && <p className="text-sm text-gf-red" role="alert">{err}</p>}
         <div className="flex gap-2 pt-1">
-          {!isNew && (
+          {!isNew && !readOnly && (
             <button
               type="button"
               className="btn-ghost text-gf-red"
@@ -498,7 +567,7 @@ function FamilyTxDialog({ hid, initial, isNew, currency, onClose }: { hid: strin
               <Trash2 size={14} /> {t('fam_tx_delete')}
             </button>
           )}
-          <button type="submit" className="btn-primary flex-1">{t('kaydet')}</button>
+          <button type="submit" className="btn-primary flex-1">{readOnly ? t('kapat') : t('kaydet')}</button>
         </div>
       </form>
     </Modal>

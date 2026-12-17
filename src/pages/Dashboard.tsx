@@ -8,6 +8,7 @@ import {
   Smartphone,
   TrendingDown,
   TrendingUp,
+  Users,
   WalletCards,
   X,
 } from 'lucide-react'
@@ -18,7 +19,10 @@ import type { Page } from '../components/Sidebar'
 import { SpendingChart } from '../components/SpendingChart'
 import { TransactionRow } from '../components/TransactionRow'
 import { CardChevron, TapCard } from '../components/ui'
+import { useFamily } from '../hooks/useFamily'
 import { budgetSnapshot, periodLengthDays, upcomingPayments } from '../lib/budget'
+import { convert } from '../lib/currency'
+import { MAX_MEMBERS, familyLimitState, familyStartDay, summarizeFamily } from '../lib/family'
 import { findCategory } from '../lib/categories'
 import { iconFor } from '../lib/icons'
 import { periodLabel, periodOf, periodRange, samePeriod, shift, type Period } from '../lib/period'
@@ -291,6 +295,8 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
             )}
           </TapCard>
 
+          <FamilyCard period={period} onOpen={() => onNavigate('family')} />
+
           {upcoming.length > 0 && (
             <TapCard label={t('web_open', t('yaklasan_odemeler'))} onOpen={() => onNavigate('upcoming')} className="p-5">
               <div className="flex items-center justify-between mb-3">
@@ -359,6 +365,44 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
         </section>
       </div>
     </div>
+  )
+}
+
+/** Aile kartı (Android ve iOS ana ekranındaki gibi): dönemin aile gideri, limit ve üye sayısı. */
+function FamilyCard({ period, onOpen }: { period: Period; onOpen: () => void }) {
+  const { uid, rates, money, settings } = useApp()
+  const family = useFamily(uid)
+  const h = family.household
+  const [start, end] = periodRange(period, h ? familyStartDay(h, settings.budgetStartDay) : settings.budgetStartDay)
+  const summary = useMemo(
+    () => (h ? summarizeFamily(family.transactions, start, end, (a, from) => convert(a, from, h.mainCurrency, rates)) : null),
+    [h, family.transactions, start, end, rates],
+  )
+  if (h === undefined) return null
+  const limit = h && summary ? familyLimitState(family.budget, summary) : null
+  return (
+    <TapCard label={t('web_open', t('fam_title'))} onOpen={onOpen} className="p-5">
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="font-bold flex items-center gap-2"><Users size={17} className="text-gf-blue" /> {h ? h.name : t('fam_title')}</h3>
+        <CardChevron text={t('fam_title')} />
+      </div>
+      {h && summary && limit ? (
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="text-xs text-gf-secondary">{t('fam_period_expense')}</div>
+            <div className="text-xl font-bold">{money(summary.expense, h.mainCurrency)}</div>
+            {limit.total > 0 && (
+              <div className={`text-xs ${limit.left < 0 ? 'text-gf-red' : 'text-gf-secondary'}`}>
+                {t('fam_limit_of', money(limit.spent, h.mainCurrency), money(limit.total, h.mainCurrency))}
+              </div>
+            )}
+          </div>
+          <span className="text-xs text-gf-secondary">{t('fam_members_count', h.memberUids.length, MAX_MEMBERS)}</span>
+        </div>
+      ) : (
+        <p className="text-sm text-gf-secondary">{t('fam_card_empty')}</p>
+      )}
+    </TapCard>
   )
 }
 
