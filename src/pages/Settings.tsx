@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth'
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
+import { useScanCreditsText } from '../components/MarketPrices'
 import { LANGUAGES, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
 import { db } from '../lib/firebase'
 import { COUNTRIES, countryName } from '../lib/countries'
@@ -150,6 +151,8 @@ export function Settings() {
         />
       </section>
 
+      <PrivacySection uid={uid} sharePrices={settings.sharePrices} />
+
       <section className="card p-5 space-y-4">
         <h3 className="font-bold">{t('web_this_device')}</h3>
         <LanguagePicker />
@@ -162,6 +165,37 @@ export function Settings() {
 
       <DeleteAccount user={user} uid={uid} />
     </div>
+  )
+}
+
+/**
+ * Gizlilik: fişten fiyatların ortak listeye isimsiz paylaşılması (cihazlar arası ortak ayar; tarama
+ * telefonda yapıldığı için web yalnızca onayı değiştirir) ve fiş tarama hakkı özeti.
+ */
+function PrivacySection({ uid, sharePrices }: { uid: string; sharePrices: boolean }) {
+  const credits = useScanCreditsText()
+  return (
+    <section className="card p-5 space-y-4">
+      <h3 className="font-bold">{t('gizlilik')}</h3>
+      <Toggle
+        label={t('share_prices_setting')}
+        description={t('share_prices_setting_desc')}
+        checked={sharePrices}
+        onChange={(v) => void saveSettings(uid, { sharePrices: v })}
+      />
+      <div className="border-t border-gf-divider pt-4">
+        <div className="text-sm font-semibold">{t('market_prices_title')}</div>
+        {credits ? (
+          <p className="text-sm mt-1">
+            {credits.title}
+            {credits.detail && <span className="text-gf-secondary"> · {credits.detail}</span>}
+          </p>
+        ) : (
+          <div className="skeleton h-5 w-48 mt-1" />
+        )}
+        <p className="text-xs text-gf-secondary mt-1">{t('web_scan_credits_hint')}</p>
+      </div>
+    </section>
   )
 }
 
@@ -277,16 +311,23 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
   )
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, description, checked, onChange }: { label: string; description?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex items-center justify-between gap-3 text-sm cursor-pointer">
-      {label}
+      {description ? (
+        <span className="min-w-0">
+          <span className="block">{label}</span>
+          <span className="block text-xs text-gf-secondary mt-0.5">{description}</span>
+        </span>
+      ) : (
+        label
+      )}
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`w-11 h-6 rounded-full relative transition ${checked ? 'bg-gf-green' : 'bg-gf-divider'}`}
+        className={`w-11 h-6 shrink-0 rounded-full relative transition ${checked ? 'bg-gf-green' : 'bg-gf-divider'}`}
       >
         <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${checked ? 'left-5.5' : 'left-0.5'}`} />
       </button>

@@ -19,6 +19,7 @@ import { Budget } from './pages/Budget'
 import { Categories } from './pages/Categories'
 import { Dashboard } from './pages/Dashboard'
 import { Family } from './pages/Family'
+import { Prices } from './pages/Prices'
 import { Profile } from './pages/Profile'
 import { Reports } from './pages/Reports'
 import { Savings } from './pages/Savings'
@@ -204,6 +205,8 @@ function Shell() {
           <Reports period={period} onEdit={edit} />
         ) : page === 'categories' ? (
           <Categories />
+        ) : page === 'prices' ? (
+          <Prices />
         ) : page === 'profile' ? (
           <Profile />
         ) : (
