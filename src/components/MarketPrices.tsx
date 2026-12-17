@@ -2,7 +2,7 @@
 // Fiyatlar herkese açık veridir; "bakiyeleri gizle" bunları maskelemez.
 import { Tags } from 'lucide-react'
 import { useApp } from '../AppContext'
-import { t } from '../i18n'
+import { t, tp } from '../i18n'
 import { useMyRecentPrices, useScanCredits } from '../hooks/useMarketPrices'
 import { formatMoney } from '../lib/format'
 import { type PriceEntry, type ProductPrices, chainDisplayName, daysAgo, scanAllowance } from '../lib/marketPrices'
@@ -14,7 +14,7 @@ export const chainLabel = (e: Pick<PriceEntry, 'chain' | 'storeName'>) => chainD
 /** "Bugün" ya da "3 gün önce". */
 export function priceAge(observedAt: number, now = Date.now()): string {
   const days = daysAgo(observedAt, now)
-  return days === 0 ? t('market_prices_today') : t('market_prices_days_ago', days)
+  return days === 0 ? t('market_prices_today') : tp('market_prices_days_ago', days, days)
 }
 
 /** Fiyat, ülkenin sayı biçimi ve fiyatın kendi para birimiyle (binlik ayraç, para biriminin ondalığı). */
