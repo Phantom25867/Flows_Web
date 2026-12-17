@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
   type PriceEntry,
+  type PriceReport,
+  cityKey,
+  filterSearchResults,
+  matchWord,
+  monthKey,
+  priceTokens,
+  searchMonths,
+  searchPlan,
+  searchWords,
   CHAINS,
   chainDisplayName,
   chainKey,
@@ -173,5 +182,153 @@ describe('fiyat listesi', () => {
     expect(searchPrefix('Süt 1')).toBe('sut-1')
     expect(searchPrefix('s')).toBeNull()
     expect(searchPrefix('  ')).toBeNull()
+  })
+})
+
+describe('searchWords (spec EK 2)', () => {
+  it.each([
+    ['PINAR SUT 1L YAGLI', ['pinar', 'sut', 'yagli']],
+    ['Süt', ['sut']],
+    ["Yumurta 10'lu", ['yumurta']],
+    ['Ekmek 350 gr', ['ekmek']],
+    ['Su 5 L', ['su']],
+    ['ZEYTİNYAĞI 2L', ['zeytinyagi']],
+    ['süt SÜT ayran', ['sut', 'ayran']],
+    ['a 6x pk pkt adet ml cl kg lu li', []],
+    ['  ', []],
+  ])('%s → %j', (name, words) => {
+    expect(searchWords(name)).toEqual(words)
+  })
+
+  it('en çok 8 kelime', () => {
+    expect(searchWords('aa bb cc dd ee ff gg hh ii jj')).toEqual(['aa', 'bb', 'cc', 'dd', 'ee', 'ff', 'gg', 'hh'])
+  })
+})
+
+describe('cityKey ve monthKey', () => {
+  it('şehir anahtarı productKey ile aynı; boş → null', () => {
+    expect(cityKey('İstanbul')).toBe('istanbul')
+    expect(cityKey('Şanlıurfa')).toBe('sanliurfa')
+    expect(cityKey('')).toBeNull()
+    expect(cityKey('  ')).toBeNull()
+    expect(cityKey(null)).toBeNull()
+    expect(cityKey(undefined)).toBeNull()
+  })
+
+  it('UTC yıl*100+ay', () => {
+    expect(monthKey(Date.UTC(2026, 11, 17))).toBe(202612)
+    expect(monthKey(Date.UTC(2027, 0, 1))).toBe(202701)
+    expect(searchMonths(Date.UTC(2027, 0, 15))).toEqual([202701, 202612])
+    expect(searchMonths(Date.UTC(2026, 11, 31, 23))).toEqual([202612, 202611])
+  })
+})
+
+describe('priceTokens (spec örneği)', () => {
+  const dec = Date.UTC(2026, 11, 17, 10)
+
+  it('şehirli', () => {
+    expect(priceTokens('PINAR SUT 1L YAGLI', 'İstanbul', dec)).toEqual([
+      '202612:pin', '202612:istanbul:pin',
+      '202612:sut', '202612:istanbul:sut',
+      '202612:yag', '202612:istanbul:yag',
+    ])
+  })
+
+  it('şehirsiz, kısa kelimenin kökü kendisi, tekrarlar atılır', () => {
+    expect(priceTokens('Su 5 L', null, dec)).toEqual(['202612:su'])
+    expect(priceTokens('Süt', '', dec)).toEqual(['202612:sut'])
+    expect(priceTokens('Yoğurt yoğun', null, dec)).toEqual(['202612:yog'])
+  })
+
+  it('ay observedAt’in UTC ayı; en çok 40', () => {
+    expect(priceTokens('Süt', null, Date.UTC(2026, 10, 30, 23, 30))).toEqual(['202611:sut'])
+    const many = Array.from({ length: 8 }, (_, i) => `kelime${String.fromCharCode(97 + i)}x`).join(' ')
+    expect(priceTokens(many, 'Ankara', dec).length).toBeLessThanOrEqual(40)
+  })
+})
+
+describe('matchWord (spec testleri)', () => {
+  it.each([
+    ['sut', 'sut', true],
+    ['yogurt', 'yogrt', true],
+    ['yog', 'yogurt', true],
+    ['sut', 'sucuk', false],
+    ['peynir', 'pynr', true],
+    ['su', 'sut', true],
+    ['sutlac', 'sut', true],
+    ['ekmek', 'sut', false],
+    ['yogrt', 'yogurt', true],
+    ['kr', 'kasar', false],
+  ])('matchWord(%s, %s) = %s', (qw, dw, ok) => {
+    expect(matchWord(qw, dw)).toBe(ok)
+  })
+})
+
+describe('searchPlan', () => {
+  const now = Date.UTC(2026, 11, 17)
+
+  it('ana kelime en uzun kelime; bu ay ve geçen ay', () => {
+    expect(searchPlan('süt yağlı', 'İstanbul', now)).toEqual({
+      words: ['sut', 'yagli'],
+      cityTokens: ['202612:istanbul:yag', '202611:istanbul:yag'],
+      globalTokens: ['202612:yag', '202611:yag'],
+    })
+  })
+
+  it('şehir yoksa yalnız genel sorgu; kelime yoksa null', () => {
+    expect(searchPlan('Süt 1 L', null, now)).toEqual({
+      words: ['sut'],
+      cityTokens: null,
+      globalTokens: ['202612:sut', '202611:sut'],
+    })
+    expect(searchPlan('1 L', 'Ankara', now)).toBeNull()
+    expect(searchPlan('', 'Ankara', now)).toBeNull()
+  })
+})
+
+describe('filterSearchResults', () => {
+  const now = Date.UTC(2026, 11, 17, 12)
+  const day = 86_400_000
+  const r = (id: string, over: Partial<PriceReport>): PriceReport => ({
+    id,
+    productKey: 'pinar-sut-1-l-yagli',
+    productName: 'PINAR SUT 1L YAGLI',
+    price: 50,
+    currency: 'TRY',
+    chain: 'migros',
+    storeName: null,
+    city: null,
+    source: 'receipt',
+    observedAt: now - day,
+    ...over,
+  })
+
+  it('30 günden eskiler ve eşleşmeyenler atılır; zincir+ürün başına en yeni; ucuzdan pahalıya', () => {
+    const out = filterSearchResults(
+      [
+        r('a', { price: 55, observedAt: now - 3 * day }),
+        r('b', { price: 60, observedAt: now - day }), // aynı zincir+ürün, daha yeni → bu kalır
+        r('c', { chain: 'bim', price: 48 }),
+        r('d', { chain: 'a101', price: 30, observedAt: now - 31 * day }), // eski
+        r('e', { chain: 'sok', productKey: 'sucuk', productName: 'Sucuk 250 g', price: 10 }), // eşleşmez
+      ],
+      ['sut'],
+      now,
+    )
+    expect(out.map((x) => x.id)).toEqual(['c', 'b'])
+  })
+
+  it('sorgunun her kelimesi eşleşmeli (kısaltmalar dahil)', () => {
+    const reports = [r('a', {}), r('b', { chain: 'bim', productKey: 'sut-yarim', productName: 'Süt yarım yağlı' })]
+    expect(filterSearchResults(reports, ['sut', 'yagli'], now).map((x) => x.id)).toEqual(['a', 'b'])
+    expect(filterSearchResults(reports, ['sut', 'yarim'], now).map((x) => x.id)).toEqual(['b'])
+    expect(filterSearchResults([r('y', { productName: 'YOGRT 500G', productKey: 'yogrt-500-g' })], ['yogurt'], now)).toHaveLength(1)
+  })
+
+  it('en çok 50 satır', () => {
+    const many = Array.from({ length: 70 }, (_, i) => r(`r${i}`, { chain: `x-m${i}`, price: 100 - i }))
+    const out = filterSearchResults(many, ['sut'], now)
+    expect(out).toHaveLength(50)
+    expect(out[0]!.price).toBe(31)
   })
 })

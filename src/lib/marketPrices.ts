@@ -35,11 +35,11 @@ function joinLimited(tokens: string[], max: number): string | null {
 }
 
 /**
- * Ürün adından ürün anahtarı ("SÜT 1 LT" → "sut-1-l"). Geçersizse (boş) null.
- * 1. Türkçe katlama, yerel ayarsız küçük harf, aksan silme  2. rakam↔harf geçişine boşluk
- * 3. [a-z0-9] dışı boşluk  4. birim eşleme, "x" atılır  5. "-" ile birleştir, en çok 80 karakter.
+ * productKey ve searchWords'ün ortak ilk üç adımı: Türkçe katlama (İ→i, I→ı, yerel ayarsız küçük harf,
+ * ç ğ ı ö ş ü â î û → c g i o s u a i u, NFD ile aksan silme), rakam↔harf geçişine boşluk,
+ * [a-z0-9] dışı her karakter boşluk; boşluklara göre parçalar.
  */
-export function productKey(name: string): string | null {
+function foldParts(name: string): string[] {
   const folded = name
     .replace(/İ/g, 'i')
     .replace(/I/g, 'ı')
@@ -48,10 +48,15 @@ export function productKey(name: string): string | null {
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
   const spaced = folded.replace(/(\d)(?=[a-z])/g, '$1 ').replace(/([a-z])(?=\d)/g, '$1 ')
-  const tokens = spaced
-    .replace(/[^a-z0-9]/g, ' ')
-    .split(' ')
-    .filter(Boolean)
+  return spaced.replace(/[^a-z0-9]/g, ' ').split(' ').filter(Boolean)
+}
+
+/**
+ * Ürün adından ürün anahtarı ("SÜT 1 LT" → "sut-1-l"). Geçersizse (boş) null.
+ * 1–3. foldParts  4. birim eşleme, "x" atılır  5. "-" ile birleştir, en çok 80 karakter.
+ */
+export function productKey(name: string): string | null {
+  const tokens = foldParts(name)
     .map((tok) => UNIT[tok] ?? tok)
     .filter((tok) => tok !== 'x')
   return joinLimited(tokens, PRODUCT_KEY_MAX)
@@ -198,4 +203,145 @@ export function daysAgo(observedAt: number, now: number): number {
 export function searchPrefix(text: string): string | null {
   const key = productKey(text)
   return key && key.length >= 2 ? key : null
+}
+
+// ---------- Ürün arama (spec EK 2: "Arama kelimeleri", "Arama sorgusu ve eşleşme") ----------
+
+/** Havuzda aranan fiyatların en çok yaşı (gün). */
+export const SEARCH_MAX_AGE_DAYS = 30
+/** Bir sorgudan okunan en çok belge ve gösterilen en çok satır. */
+export const SEARCH_QUERY_LIMIT = 300
+export const SEARCH_MAX_RESULTS = 50
+
+const SEARCH_MAX_WORDS = 8
+const PRICE_TOKENS_MAX = 40
+const SEARCH_UNITS = new Set(['l', 'ml', 'cl', 'g', 'gr', 'kg', 'lt', 'adet', 'ad', 'li', 'lu', 'x', 'pk', 'pkt'])
+
+/**
+ * Ürün adından arama kelimeleri ("PINAR SUT 1L YAGLI" → ["pinar", "sut", "yagli"]).
+ * Rakam içeren, birim ve 2 harften kısa parçalar atılır; tekrarlar atılır, sıra korunur, en çok 8 kelime.
+ */
+export function searchWords(name: string): string[] {
+  const out: string[] = []
+  for (const part of foldParts(name)) {
+    if (/\d/.test(part) || SEARCH_UNITS.has(part) || part.length < 2 || out.includes(part)) continue
+    out.push(part)
+    if (out.length >= SEARCH_MAX_WORDS) break
+  }
+  return out
+}
+
+/** Şehir anahtarı = productKey(şehir) ("İstanbul" → "istanbul"); boş ya da null → null. */
+export function cityKey(city: string | null | undefined): string | null {
+  return city ? productKey(city) : null
+}
+
+/** UTC ay anahtarı (spec adı; monthKeyOf ile aynı): yıl*100 + ay. */
+export const monthKey = monthKeyOf
+
+/** Kelimenin arama kökü: 3 harf ve üstünde ilk 3 harf, değilse kelimenin kendisi. */
+export const wordRoot = (w: string) => (w.length >= 3 ? w.slice(0, 3) : w)
+
+/**
+ * prices belgesinin `tokens` alanı: her kelimenin kökü için "ay:kök" ve şehir varsa "ay:şehir:kök"
+ * (ay = observedAt'in UTC ayı). Tekrarlar atılır, en çok 40.
+ */
+export function priceTokens(name: string, city: string | null | undefined, observedAt: number): string[] {
+  const m = monthKey(observedAt)
+  const c = cityKey(city)
+  const out: string[] = []
+  for (const w of searchWords(name)) {
+    const k = wordRoot(w)
+    for (const tok of c ? [`${m}:${k}`, `${m}:${c}:${k}`] : [`${m}:${k}`]) {
+      if (!out.includes(tok)) out.push(tok)
+    }
+  }
+  return out.slice(0, PRICE_TOKENS_MAX)
+}
+
+/** a'nın harfleri b'de aynı sırayla geçiyor mu (alt dizi; "yogrt" ⊂ "yogurt"). */
+function isSubsequence(a: string, b: string): boolean {
+  let i = 0
+  for (const ch of b) if (i < a.length && ch === a[i]) i++
+  return i === a.length
+}
+
+/**
+ * Sorgu kelimesi (qw) belgedeki kelimeyle (dw) eşleşiyor mu: ön ek, kısaltma ya da yazım eksiği.
+ * dw qw ile başlar; ya da qw dw ile başlar (dw ≥ 3); ya da ilk harfleri aynı ve biri diğerinin alt dizisi
+ * (alt dizi olan dw ise dw ≥ 3, alt dizi olan qw ise qw ≥ 3).
+ */
+export function matchWord(qw: string, dw: string): boolean {
+  if (!qw || !dw) return false
+  if (dw.startsWith(qw)) return true
+  if (qw.startsWith(dw) && dw.length >= 3) return true
+  if (qw[0] !== dw[0]) return false
+  return (dw.length >= 3 && isSubsequence(dw, qw)) || (qw.length >= 3 && isSubsequence(qw, dw))
+}
+
+/** Bu ay ve geçen ay (UTC ay anahtarları). */
+export function searchMonths(now: number): [number, number] {
+  const d = new Date(now)
+  return [monthKey(now), monthKey(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1))]
+}
+
+export interface SearchPlan {
+  /** Sorgunun arama kelimeleri; her biri sonuçta eşleşmeli. */
+  words: string[]
+  /** Şehirli sorgunun anahtarları (şehir yoksa null). */
+  cityTokens: string[] | null
+  /** Tüm şehirler sorgusunun anahtarları. */
+  globalTokens: string[]
+}
+
+/**
+ * Sorgu metninden Firestore sorgusunun planı: ana kelime en uzun kelimedir (eşitse ilki); kökü bu ay
+ * ve geçen ay için anahtar yapılır. Kelime yoksa null (sonuç yok).
+ */
+export function searchPlan(text: string, city: string | null | undefined, now: number): SearchPlan | null {
+  const words = searchWords(text)
+  if (!words.length) return null
+  const main = words.reduce((a, b) => (b.length > a.length ? b : a))
+  const k = wordRoot(main)
+  const [m0, m1] = searchMonths(now)
+  const c = cityKey(city)
+  return {
+    words,
+    cityTokens: c ? [`${m0}:${c}:${k}`, `${m1}:${c}:${k}`] : null,
+    globalTokens: [`${m0}:${k}`, `${m1}:${k}`],
+  }
+}
+
+/** Havuzdaki bir fiyat raporu (prices belgesi; kullanıcı kimliği yok). */
+export interface PriceReport {
+  id: string
+  productKey: string
+  productName: string
+  price: number
+  currency: string
+  chain: string
+  storeName: string | null
+  city: string | null
+  source: string
+  observedAt: number
+}
+
+/**
+ * Sorgu sonucunu süzer: son 30 gün; sorgunun her kelimesi ürün adının bir kelimesiyle eşleşmeli;
+ * aynı zincir + ürün için yalnız en yeni rapor; ucuzdan pahalıya; en çok 50 satır.
+ */
+export function filterSearchResults(reports: PriceReport[], words: string[], now: number): PriceReport[] {
+  const since = now - SEARCH_MAX_AGE_DAYS * DAY_MS
+  const newest = new Map<string, PriceReport>()
+  for (const r of reports) {
+    if (r.observedAt < since) continue
+    const dws = searchWords(r.productName)
+    if (!words.every((qw) => dws.some((dw) => matchWord(qw, dw)))) continue
+    const key = indexKey(r.chain, r.productKey)
+    const prev = newest.get(key)
+    if (!prev || r.observedAt > prev.observedAt) newest.set(key, r)
+  }
+  return [...newest.values()]
+    .sort((a, b) => a.price - b.price || b.observedAt - a.observedAt)
+    .slice(0, SEARCH_MAX_RESULTS)
 }
