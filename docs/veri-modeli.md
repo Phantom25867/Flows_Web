@@ -223,6 +223,9 @@ Kararlar (Aralık 2026):
 - Aile özeti ve limitleri, ailenin ortak dönem başlangıcına (`periodStartDay`) göre hesaplanır; alan yoksa (eski aileler) her üye kendi `budgetStartDay` değerini kullanır.
 - "Aileye de ekle": kişisel gelir/gider eklerken açılırsa kaydın yeni kimlikli bir kopyası aileye yazılır (tekrarlama yok; özel kategori giderde `exp_general`, gelirde `inc_other` olur).
 - Davet: üye 6 karakterlik bir kod üretir, kod 7 gün geçerlidir ve süre içinde birden çok kişi kullanabilir. Kod e-posta ya da mesajla kullanıcının kendisi tarafından paylaşılır; uygulama kimseye bir şey göndermez. Kodu açan kişi ailede kalmalıdır: ailedeki birinin açtığı kodla katılınır; aileden çıkarılan ya da ayrılan biri kendi açtığı eski kodla geri giremez, onun açtığı kodlar da geçersiz olur.
+- Aile limitlerini yalnızca yönetici değiştirir ve siler; üyeler okur (Aralık 2026'dan beri; önceden her üye yazabiliyordu).
+- Ayrılan ya da çıkarılan üyenin adı `formerNames` alanında saklanır, böylece eklediği kayıtlar "Ad (eski üye)" olarak görünür. Hesabını silen kişinin adı saklanmaz. Kişi geri katılırsa kayıtları yine kendi adıyla görünür.
+- Yedek: aile kayıtları kişisel yedeğe girmez. Her üye aile kayıtlarını CSV olarak indirebilir; ayrılma ve aileyi silme onayında önce dışa aktarma önerilir. CSV'den geri yükleme yoktur.
 - Ücretli "Aile" planı: ödeme altyapısı henüz yok. Kapalı testte aile özelliği herkese açıktır; ödeme eklendiğinde yalnızca **aile kurmak** ücretli plana bağlanacak, davetle katılmak ücretsiz kalacak.
 
 ### `households/{hid}`
@@ -236,6 +239,7 @@ Kararlar (Aralık 2026):
 | `memberNames` | map<uid, string> | üyelerin görünen adı (en çok 100 karakter); her üye yalnızca kendi adını yazar |
 | `mainCurrency` | string | aile toplamlarının ve limitlerinin para birimi |
 | `joinCode` | string | son katılımda kullanılan davet kodu (kuralların daveti doğrulaması için); oluştururken yoktur |
+| `formerNames` | map<uid, string> | isteğe bağlı, en çok 50 ad. Ailedeki kişiler ayrılan ya da çıkarılan üyenin adını yalnızca o çıkış güncellemesinde yazar |
 | `periodStartDay` | number | isteğe bağlı, 1–28. Ailenin ortak dönem başlangıç günü; kurulurken kurucunun `budgetStartDay` değeri yazılır, yalnızca yönetici değiştirir |
 | `createdAt` | number | epoch ms |
 | `updatedAt`, `updatedBy` | | |

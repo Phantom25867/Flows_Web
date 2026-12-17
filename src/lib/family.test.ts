@@ -3,7 +3,11 @@ import { setDictionary } from '../i18n'
 import trDict from '../i18n/locales/tr.json'
 import {
   type FamilyTransaction,
+  MAX_FORMER_NAMES,
+  canEditFamilyLimits,
   canEditFamilyTx,
+  familyCsv,
+  formerNameToKeep,
   clampPeriodStartDay,
   familyCopyOf,
   familyLimitState,
@@ -102,5 +106,53 @@ describe('aile v2', () => {
     expect(familyCopyOf({ ...p, type: 'INCOME', categoryId: 'custom_x' }, 'n3', 'b')).toMatchObject({ categoryId: 'inc_other' })
     expect(familyCopyOf({ ...p, subCategoryId: 'exp_housing_dues' }, 'n4', 'b')!.subCategoryId).toBeNull()
     expect(familyCopyOf({ ...p, type: 'TRANSFER' }, 'n5', 'b')).toBeNull()
+  })
+})
+
+describe('aile v3', () => {
+  const base = { name: 'Ev', ownerUid: 'a', memberUids: ['a', 'b'], memberNames: { a: 'Ali', b: 'Banu' }, mainCurrency: 'TRY' }
+
+  it('ayrılan üyenin adı eski üye adıyla görünür', () => {
+    const h = householdFromDoc('h', { ...base, formerNames: { c: 'Cem', bad: 5 } })!
+    expect(h.formerNames).toEqual({ c: 'Cem' })
+    expect(memberName(h, 'c')).toBe('Cem (eski üye)')
+    expect(memberName(h, 'z')).toBe('Eski üye')
+    // Geri dönen üye kendi adıyla görünür.
+    const back = householdFromDoc('h', { ...base, memberUids: ['a', 'b', 'c'], memberNames: { ...base.memberNames, c: 'Cem K' }, formerNames: { c: 'Cem' } })!
+    expect(memberName(back, 'c')).toBe('Cem K')
+  })
+
+  it('saklanacak eski üye adı', () => {
+    const h = householdFromDoc('h', base)!
+    expect(formerNameToKeep(h, 'b')).toBe('Banu')
+    expect(formerNameToKeep(h, 'x')).toBeNull()
+    const full = householdFromDoc('h', {
+      ...base,
+      formerNames: Object.fromEntries(Array.from({ length: MAX_FORMER_NAMES }, (_, i) => [`u${i}`, 'X'])),
+    })!
+    expect(formerNameToKeep(full, 'b')).toBeNull()
+    expect(formerNameToKeep({ ...full, formerNames: { ...full.formerNames, b: 'eski' } }, 'b')).toBe('Banu')
+  })
+
+  it('limitleri yalnızca yönetici değiştirir', () => {
+    const h = householdFromDoc('h', base)!
+    expect(canEditFamilyLimits(h, 'a')).toBe(true)
+    expect(canEditFamilyLimits(h, 'b')).toBe(false)
+  })
+
+  it('CSV: başlık, tarih sırası, ekleyen ve kaçış', () => {
+    const h = householdFromDoc('h', { ...base, formerNames: { c: 'Cem' } })!
+    const csv = familyCsv(h, [
+      tx({ id: '2', timestamp: new Date(2026, 11, 5).getTime(), title: 'Market "büyük"', amount: 12.5, createdBy: 'b' }),
+      tx({ id: '1', timestamp: new Date(2026, 11, 1).getTime(), type: 'INCOME', categoryId: 'inc_salary', amount: 1000, createdBy: 'c' }),
+    ])
+    const lines = csv.split('\n')
+    expect(lines).toHaveLength(3)
+    expect(lines[0]).toContain('"Ekleyen"')
+    expect(lines[1]).toMatch(/^"2026-12-01";"Gelir"/)
+    expect(lines[1]).toContain('"Cem (eski üye)"')
+    expect(lines[2]).toContain('"Market ""büyük"""')
+    expect(lines[2]).toContain('"12,5"')
+    expect(lines[2]).toContain('"Banu"')
   })
 })

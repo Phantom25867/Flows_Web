@@ -489,12 +489,34 @@ test('aile: ortak dönem başlangıcı 1-28, yalnızca yönetici değiştirir', 
   await assertFails(updateDoc(doc(alice(), 'households/h1'), { periodStartDay: 31, ...meta('android') }));
 });
 
-test('aile bütçesi: üyeler limit yazar', async () => {
+test('aile bütçesi: limitleri yalnızca yönetici yazar ve siler, üyeler okur', async () => {
   await seedHousehold({ memberUids: ['alice', 'bob'] });
   const body = { categoryLimits: { exp_dining: 8000 }, savingsTarget: 0, savingsCurrent: 0, ...meta('ios') };
-  await assertSucceeds(setDoc(doc(bob(), 'households/h1/budget/current'), body));
+  await assertSucceeds(setDoc(doc(alice(), 'households/h1/budget/current'), body));
+  await assertFails(setDoc(doc(bob(), 'households/h1/budget/current'), body));
+  await assertSucceeds(getDoc(doc(bob(), 'households/h1/budget/current')));
+  await assertFails(deleteDoc(doc(bob(), 'households/h1/budget/current')));
   await assertFails(setDoc(doc(carol(), 'households/h1/budget/current'), body));
-  await assertFails(setDoc(doc(bob(), 'households/h1/budget/other'), body));
+  await assertFails(setDoc(doc(alice(), 'households/h1/budget/other'), body));
+  await assertSucceeds(deleteDoc(doc(alice(), 'households/h1/budget/current')));
+});
+
+test('aile: ayrılan ve çıkarılan üyenin adı eski üye adı olarak saklanır', async () => {
+  await seedHousehold({ memberUids: ['alice', 'bob', 'carol'], memberNames: { alice: 'A', bob: 'B', carol: 'C' } });
+  // Ayrılmadan ad saklanamaz; başkasının adı saklanamaz.
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { 'formerNames.bob': 'B', ...meta('web') }));
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayRemove('bob'), 'memberNames.bob': deleteField(), 'formerNames.carol': 'C', ...meta('web') }));
+  // Üye ayrılırken kendi adını saklar.
+  await assertSucceeds(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayRemove('bob'), 'memberNames.bob': deleteField(), 'formerNames.bob': 'B', ...meta('web') }));
+  // Yönetici çıkarırken çıkardığının adını saklar; ad 100 karakteri geçemez.
+  await assertFails(updateDoc(doc(alice(), 'households/h1'), { memberUids: arrayRemove('carol'), 'memberNames.carol': deleteField(), 'formerNames.carol': 'x'.repeat(101), ...meta('web') }));
+  await assertSucceeds(updateDoc(doc(alice(), 'households/h1'), { memberUids: arrayRemove('carol'), 'memberNames.carol': deleteField(), 'formerNames.carol': 'C', ...meta('web') }));
+  // Başka zaman eski adlar değişmez; kurarken eski ad olamaz.
+  await assertFails(updateDoc(doc(alice(), 'households/h1'), { 'formerNames.bob': 'Z', ...meta('web') }));
+  await assertFails(setDoc(doc(alice(), 'households/h2'), household({ id: 'h2', formerNames: { x: 'X' } })));
+  // Geri dönen üye eski adına dokunmadan katılır.
+  await seedInvite();
+  await assertSucceeds(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayUnion('bob'), 'memberNames.bob': 'B', joinCode: 'ABC234', ...meta('web') }));
 });
 
 test('davet kodu: üye açar, en çok 7 gün, kodu bilen okur, listelenemez', async () => {

@@ -17,6 +17,8 @@ export interface Household {
   ownerUid: string
   memberUids: string[]
   memberNames: Record<string, string>
+  /** Ayrılan ya da çıkarılan üyelerin adları: eklediği kayıtlarda adı görünmeye devam eder. */
+  formerNames: Record<string, string>
   mainCurrency: string
   createdAt: number
   /** Ailenin ortak dönem başlangıç günü (1..28). Yoksa (eski aileler) her üye kendi gününü kullanır. */
@@ -43,20 +45,71 @@ export function householdFromDoc(id: string, d: Raw): Household | null {
   const owner = str(d.ownerUid)
   const members = Array.isArray(d.memberUids) ? d.memberUids.filter((x): x is string => typeof x === 'string') : []
   if (!owner || members.length === 0) return null
-  const names: Record<string, string> = {}
-  if (d.memberNames && typeof d.memberNames === 'object') {
-    for (const [k, v] of Object.entries(d.memberNames as Raw)) if (typeof v === 'string') names[k] = v
-  }
+  const names = stringMap(d.memberNames)
   return {
     id,
     name: str(d.name) || 'Ailem',
     ownerUid: owner,
     memberUids: members,
     memberNames: names,
+    formerNames: stringMap(d.formerNames),
     mainCurrency: (str(d.mainCurrency) ?? 'TRY').toUpperCase(),
     createdAt: num(d.createdAt) ?? 0,
     periodStartDay: parsePeriodStartDay(d.periodStartDay),
   }
+}
+
+function stringMap(v: unknown): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (v && typeof v === 'object') {
+    for (const [k, x] of Object.entries(v as Raw)) if (typeof x === 'string') out[k] = x
+  }
+  return out
+}
+
+/** Kurallardaki sınır: en çok 50 eski üye adı saklanır. */
+export const MAX_FORMER_NAMES = 50
+
+/**
+ * Ayrılırken ya da çıkarılırken saklanacak eski üye adı; ad yoksa ya da yer kalmadıysa null.
+ * Hesap silinirken ad saklanmaz.
+ */
+export function formerNameToKeep(h: Household, uid: string): string | null {
+  const name = h.memberNames[uid]?.trim().slice(0, 100)
+  if (!name) return null
+  if (!(uid in h.formerNames) && Object.keys(h.formerNames).length >= MAX_FORMER_NAMES) return null
+  return name
+}
+
+/** Aile limitlerini yalnızca yönetici değiştirir (kurallar da böyle). */
+export const canEditFamilyLimits = (h: Household, uid: string) => h.ownerUid === uid
+
+/**
+ * Aile kayıtlarının CSV satırları (ilk satır başlık). Aile kayıtları yedeğe girmediği için
+ * her üye kendi kopyasını indirebilir. Noktalı virgül ayraçlı, Excel uyumlu.
+ */
+export function familyCsv(h: Household, txs: FamilyTransaction[]): string {
+  const rows: string[][] = [[t('tarih'), t('tur'), t('baslik'), t('kategori'), t('web_subcategory'), t('tutar'), t('acc_currency'), t('fam_tx_note'), t('fam_csv_added_by')]]
+  for (const x of [...txs].sort((a, b) => a.timestamp - b.timestamp)) {
+    rows.push([
+      csvDate(x.timestamp),
+      x.type === 'INCOME' ? t('gelir') : t('gider'),
+      x.title,
+      t(x.categoryId),
+      x.subCategoryId ? t(x.subCategoryId) : '',
+      String(x.amount).replace('.', ','),
+      x.currencyCode,
+      x.note ?? '',
+      memberName(h, x.createdBy),
+    ])
+  }
+  return rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(';')).join('\n')
+}
+
+function csvDate(millis: number): string {
+  const d = new Date(millis)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
 /** 1..28 arası tam sayı değilse null. */
@@ -137,7 +190,11 @@ export function nextOwner(h: Household, leavingUid: string): string | null {
 }
 
 export function memberName(h: Household, uid: string): string {
-  return h.memberNames[uid]?.trim() || (h.memberUids.includes(uid) ? t('fam_unnamed_member') : t('fam_former_member'))
+  const name = h.memberNames[uid]?.trim()
+  if (name) return name
+  if (h.memberUids.includes(uid)) return t('fam_unnamed_member')
+  const former = h.formerNames[uid]?.trim()
+  return former ? t('fam_former_named', former) : t('fam_former_member')
 }
 
 export interface FamilySummary {

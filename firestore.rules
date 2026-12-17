@@ -318,7 +318,7 @@ service cloud.firestore {
       let d = data();
       return d.keys().hasOnly([
           'id', 'name', 'ownerUid', 'memberUids', 'memberNames', 'mainCurrency', 'joinCode',
-          'periodStartDay', 'createdAt', 'updatedAt', 'updatedBy'
+          'periodStartDay', 'formerNames', 'createdAt', 'updatedAt', 'updatedBy'
         ])
         && d.keys().hasAll(['id', 'name', 'ownerUid', 'memberUids', 'memberNames', 'mainCurrency', 'createdAt', 'updatedAt', 'updatedBy'])
         && isNonEmptyString(d.name, 60)
@@ -327,6 +327,7 @@ service cloud.firestore {
         && d.ownerUid in d.memberUids
         && d.memberNames is map && d.memberNames.size() <= 6
         && isCurrency(d.mainCurrency)
+        && d.get('formerNames', {}) is map && d.get('formerNames', {}).size() <= 50
         && (d.get('periodStartDay', 1) is int && d.get('periodStartDay', 1) >= 1 && d.get('periodStartDay', 1) <= 28)
         && isMillis(d.createdAt)
         && hasWriteMeta();
@@ -343,6 +344,20 @@ service cloud.firestore {
         && (data().memberNames.get(request.auth.uid, '') == '' || isShortString(data().memberNames[request.auth.uid], 100));
     }
 
+    // Eski üye adları: ayrılan ya da çıkarılan üyenin adı, eklediği kayıtlarda görünmeye devam etsin diye
+    // yalnızca ayrılma/çıkarma yazımında saklanır (değer en çok 100 karakter). Başka zaman değişmez.
+    function formerNamesChangeOk(removedList) {
+      let changed = data().get('formerNames', {}).diff(resource.data.get('formerNames', {})).affectedKeys();
+      return changed.size() == 0
+        || (removedList.size() == 1
+            && changed.hasOnly([removedList[0]])
+            && isFormerName(data().get('formerNames', {}).get(removedList[0], '')));
+    }
+
+    function isFormerName(v) {
+      return v == '' || isShortString(v, 100);
+    }
+
     match /households/{hid} {
       allow get: if isHouseholdMember(hid);
       // Kullanıcının ailesi: where('memberUids', 'array-contains', uid)
@@ -355,7 +370,8 @@ service cloud.firestore {
         && data().ownerUid == request.auth.uid
         && data().memberUids == [request.auth.uid]
         && data().memberNames.keys().hasOnly([request.auth.uid])
-        && data().get('joinCode', null) == null;
+        && data().get('joinCode', null) == null
+        && data().get('formerNames', {}).size() == 0;
 
       allow update: if request.auth != null && validHouseholdFields()
         && data().id == resource.data.id
@@ -385,6 +401,7 @@ service cloud.firestore {
                    && resource.data.memberUids.toSet().difference(data().memberUids.toSet()).hasOnly([request.auth.uid]))
             )
             && memberNamesChangeOk(resource.data.memberUids.toSet().difference(data().memberUids.toSet()))
+            && formerNamesChangeOk(resource.data.memberUids.removeAll(data().memberUids))
           )
         );
 
@@ -406,9 +423,11 @@ service cloud.firestore {
           && (resource.data.createdBy == request.auth.uid || isHouseholdOwner(hid));
       }
 
+      // Aile limitlerini yalnızca yönetici yazar ve siler; üyeler okur.
       match /budget/{docId} {
-        allow read, delete: if isHouseholdMember(hid);
-        allow create, update: if isHouseholdMember(hid) && docId == 'current' && validBudget();
+        allow read: if isHouseholdMember(hid);
+        allow delete: if isHouseholdMember(hid) && isHouseholdOwner(hid);
+        allow create, update: if isHouseholdMember(hid) && isHouseholdOwner(hid) && docId == 'current' && validBudget();
       }
     }
 
