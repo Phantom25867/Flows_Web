@@ -161,6 +161,7 @@ Yalnızca **cihazlar arasında aynı olması gereken** ayarlar:
 | `budgetAlertsEnabled` | bool | true | |
 | `paymentRemindersEnabled` | bool | true | |
 | `sharePrices` | bool | false | fişten fiyatları ortak listeye isimsiz paylaşma onayı (bkz. "Ortak market fiyatları") |
+| `city` | string \| null | null | ürün aramasının ve paylaşılan fiyatların şehri (görünen ad, ≤ 40); `null` = tüm şehirler |
 | `updatedAt`, `updatedBy` | | | |
 
 Cihaza özel kalan ve **eşitlenmeyen** ayarlar: uygulama dili, tema, tek el modu, biyometrik kilit, bakiyeleri gizle, son yedek zamanı.
@@ -295,7 +296,7 @@ Kurallar (Aralık 2026):
 
 ### Kimlik ve kişisel veri
 
-`prices` ve `priceIndex` belgelerinde kullanıcı kimliği (uid), ad, kart numarası, fiş numarası, adres, fiş toplamı ve ödeme yöntemi **yoktur**. Raporun sahibi yalnızca kullanıcının kendi ağacındaki `priceClaims` kaydından bilinir (silme ve "son paylaştıklarım" için); onu başkası okuyamaz. `city` şimdilik hep `null` yazılır (konum izni istenmez).
+`prices` ve `priceIndex` belgelerinde kullanıcı kimliği (uid), ad, kart numarası, fiş numarası, adres, fiş toplamı ve ödeme yöntemi **yoktur**. Raporun sahibi yalnızca kullanıcının kendi ağacındaki `priceClaims` kaydından bilinir (silme ve "son paylaştıklarım" için); onu başkası okuyamaz. `city` kullanıcının şehir ayarıdır (`settings/preferences.city`, görünen ad) ya da `null`; konum izni istenmez.
 
 ### Anahtarlar
 
@@ -317,12 +318,20 @@ Herkese açık fiyat raporu. Oturum açmış herkes okur; yalnızca oluşturulur
 | `currency` | string | ISO 4217 (`TRY`) |
 | `chain` | string | zincir anahtarı, en çok 40 |
 | `storeName` | string \| null | yalnızca "Diğer" seçildiyse kullanıcının yazdığı ad (≤ 60); bilinen zincirde `null` |
-| `city` | string \| null | ≤ 40; şimdilik hep `null` |
-| `source` | string | `label` (raf etiketi) ya da `receipt` (fiş) |
+| `city` | string \| null | ≤ 40; kullanıcının şehir ayarı ya da `null` |
+| `source` | string | `label` (raf etiketi), `receipt` (fiş) ya da `voice` (sesle; hak kazandırmaz) |
 | `observedAt` | int | epoch ms; en çok 60 gün önce, en çok 1 gün sonra |
 | `createdAt` | timestamp | `serverTimestamp()` |
+| `tokens` | list | zorunlu, 1–40 arama anahtarı: `priceTokens(productName, city, observedAt)` (bkz. "Ürün araması") |
 
 Aynı yazımda `users/{uid}/priceClaims/{id}` oluşturulmalıdır (kurallar `getAfter` ile bakar).
+
+### Ürün araması
+
+- `searchWords(ad)`: `productKey`'in ilk üç adımıyla katlanır ve parçalanır; rakam içeren parçalar, birimler (`l ml cl g gr kg lt adet ad li lu x pk pkt`) ve 2 harften kısa parçalar atılır; tekrarsız, sıra korunur, en çok 8 kelime.
+- `cityKey(şehir)` = `productKey(şehir)`; `monthKey(ms)` = UTC yıl*100+ay.
+- `priceTokens(ad, şehir, observedAt)`: her kelimenin kökü (`≥ 3` harfse ilk 3 harf) için `"ay:kök"` ve şehir varsa `"ay:şehir:kök"`; tekrarsız, en çok 40. Örnek: `"PINAR SUT 1L YAGLI"`, `"İstanbul"`, Aralık 2026 → `202612:pin, 202612:istanbul:pin, 202612:sut, …`.
+- Sorgu: en uzun kelimenin kökü, bu ay ve geçen ay için `prices where tokens array-contains-any [...] limit 300`; önce şehirli anahtarlarla, sonuç yoksa (ya da şehir yoksa) şehirsiz. İstemcide son 30 gün ve her sorgu kelimesi `matchWord` ile ürün adının bir kelimesine eşleşmeli; aynı `chain + productKey` için en yeni rapor; ucuzdan pahalıya, en çok 50 satır. Tek alanlı sorgu; dizin gerekmez.
 
 ### `users/{uid}/priceClaims/{id}`
 
