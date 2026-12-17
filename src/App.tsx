@@ -8,8 +8,11 @@ import { BottomNav } from './components/BottomNav'
 import { Logo } from './components/Logo'
 import { ALL_PAGES, Sidebar, type Page } from './components/Sidebar'
 import { TransactionDialog, newTransaction } from './components/TransactionDialog'
+import { RegionSetupDialog } from './components/RegionSetupDialog'
 import { useAuth } from './hooks/useAuth'
 import type { Transaction } from './lib/model'
+import { needsRegionSetup, saveRegionChoice } from './lib/regionSetup'
+import { saveSettings } from './lib/repo'
 import { periodLabel, periodOf, samePeriod, shift } from './lib/period'
 import { Budget } from './pages/Budget'
 import { Categories } from './pages/Categories'
@@ -47,7 +50,17 @@ function Splash() {
 }
 
 function Shell() {
-  const { settings, loaded, hideBalances, setHideBalances } = useApp()
+  const { uid, settings, settingsDocExists, loaded, transactions, budget, contributions, hideBalances, setHideBalances } = useApp()
+  // İlk açılışta ülke ve para birimi yalnızca tamamen yeni hesaba sorulur; seçim kaydedilince
+  // ayar belgesi oluşur ve soru bir daha gelmez.
+  const [regionDone, setRegionDone] = useState(false)
+  const askRegion = !regionDone && needsRegionSetup({
+    settingsDocExists,
+    loaded,
+    transactionCount: transactions.length,
+    hasBudget: Object.keys(budget.categoryLimits).length > 0 || budget.savingsTarget > 0 || budget.savingsCurrent > 0 || (budget.monthlyLimit ?? 0) > 0,
+    contributionCount: contributions.length,
+  })
   const [page, setPage] = useState<Page>(() => {
     const h = location.hash.slice(1)
     return isPage(h) ? h : 'dashboard'
@@ -203,6 +216,15 @@ function Shell() {
       />
 
       {editing && <TransactionDialog initial={editing.t} isNew={editing.isNew} onClose={() => setEditing(null)} />}
+      {askRegion && (
+        <RegionSetupDialog
+          onDone={(choice) => {
+            setRegionDone(true)
+            saveRegionChoice(uid, choice)
+            void saveSettings(uid, { country: choice.country, mainCurrency: choice.currency })
+          }}
+        />
+      )}
     </div>
   )
 }

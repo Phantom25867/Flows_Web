@@ -44,6 +44,8 @@ export function useUserData(uid: string) {
   // Eski web sürümü yalnızca TL tutuyordu: dönüştürmede tarayıcı varsayılanı değil, eski kural kullanılır.
   const [legacyCurrency, setLegacyCurrency] = useState(DEFAULT_SETTINGS.mainCurrency)
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
+  // Ayar belgesi sunucuda var mı (önbellekten gelen yanıt sayılmaz); bilinmiyorsa null.
+  const [settingsDocExists, setSettingsDocExists] = useState<boolean | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [sync, setSync] = useState<SyncState>('connecting')
   const [error, setError] = useState<string | null>(null)
@@ -105,7 +107,8 @@ export function useUserData(uid: string) {
         onError,
       ),
       onSnapshot(doc(db, 'users', uid), (snap) => setProfile(profileFromDoc(snap.data())), onError),
-      onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), (snap) => {
+      onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), { includeMetadataChanges: true }, (snap) => {
+        if (!snap.metadata.fromCache) setSettingsDocExists(snap.exists())
         setSettings(settingsFromDoc(snap.data(), defaults))
         setLegacyCurrency(settingsFromDoc(snap.data()).mainCurrency)
       }, onError),
@@ -124,7 +127,7 @@ export function useUserData(uid: string) {
     if (converted.length) void saveTransactions(uid, converted)
   }, [legacyCount, uid, categories, legacyCurrency])
 
-  return { transactions, categories, customCategories, customSubs, budget, contributions, settings, profile, loaded, sync, error }
+  return { transactions, categories, customCategories, customSubs, budget, contributions, settings, settingsDocExists, profile, loaded, sync, error }
 }
 
 export type UserData = ReturnType<typeof useUserData>

@@ -793,3 +793,5 @@ cokme_raporlari_aciklama	En cas de plantage, des détails techniques sont envoy�
 tekrarlayanlari_otomatik_isle	Enregistrer les paiements récurrents automatiquement
 tekrarlayanlari_otomatik_isle_aciklama	Ajoute l'opération le jour prévu ; supprime-la si elle n'a pas été payée
 tekrarlayan_otomatik_islendi	%1$d paiement(s) récurrent(s) enregistré(s) automatiquement
+region_setup_country_hint	Choisis le pays où tu utilises l'app. Les montants sont affichés au format de ce pays.
+region_setup_currency_hint	Nous avons proposé la devise de ton pays. Modifie-la si tu veux ; tu pourras aussi le faire plus tard dans les Paramètres.
