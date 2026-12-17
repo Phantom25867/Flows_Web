@@ -540,7 +540,8 @@ const daysAgo = (n) => Timestamp.fromMillis(Date.now() - n * DAY);
 function priceReport(id, o = {}) {
   return {
     id, productKey: 'sut-1-l', productName: 'Süt 1 L', price: 30, currency: 'TRY', chain: 'bim',
-    storeName: null, city: 'İstanbul', source: 'label', observedAt: Date.now(), createdAt: serverTimestamp(), ...o,
+    storeName: null, city: 'İstanbul', source: 'label', observedAt: Date.now(), createdAt: serverTimestamp(),
+    tokens: ['202612:sut', '202612:istanbul:sut'], ...o,
   };
 }
 
@@ -603,6 +604,13 @@ test('fiyat: sahiplik kaydı olmadan, kimlik ya da fazla alanla yazılamaz', asy
   await assertFails(priceBatch(alice(), 'alice', 'rep_00008', { report: { createdAt: Timestamp.now() }, index: null, labelKey: false }));
   // Başkasının adına sahiplik yazılamaz.
   await assertFails(priceBatch(alice(), 'bob', 'rep_00009', { index: null, labelKey: false }));
+  // Arama anahtarı zorunlu, en çok 40.
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00030', { report: { tokens: [] }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00031', { report: { tokens: 'sut' }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00032', { report: { tokens: Array.from({ length: 41 }, (_, i) => `t${i}`) }, index: null, labelKey: false }));
+  // Sesle girilen fiyat da paylaşılabilir ama hak kazandırmaz.
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00033', { report: { source: 'voice' }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00034', { report: { source: 'voice', productKey: 'ekmek' }, credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
   // Fiş kalemi: etiket anahtarı ve hak olmadan geçer.
   await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00010', { report: { source: 'receipt' }, labelKey: false }));
 });
@@ -687,10 +695,13 @@ test('tarama hakkı: aylık ücretsiz ya da kazanılmış haktan birer birer har
   await assertFails(setDoc(doc(alice(), 'users/alice/scanCredits/other'), credits({ monthKey: 202701, monthUsed: 1 })));
 });
 
-test('ayarlar: fiyat paylaşımı izni yalnızca açık/kapalı', async () => {
+test('ayarlar: fiyat paylaşımı izni ve şehir', async () => {
   const ref = doc(alice(), 'users/alice/settings/preferences');
   await assertSucceeds(setDoc(ref, { sharePrices: true, ...meta() }, { merge: true }));
   await assertFails(setDoc(ref, { sharePrices: 'yes', ...meta() }, { merge: true }));
+  await assertSucceeds(setDoc(ref, { city: 'İstanbul', ...meta() }, { merge: true }));
+  await assertSucceeds(setDoc(ref, { city: null, ...meta() }, { merge: true }));
+  await assertFails(setDoc(ref, { city: 'x'.repeat(41), ...meta() }, { merge: true }));
 });
 
 test('hesap silme: fiyat sahipliği, etiket anahtarları ve haklar silinir', async () => {

@@ -266,7 +266,7 @@ service cloud.firestore {
           && docId == 'preferences'
           && data().keys().hasOnly([
               'mainCurrency', 'country', 'language', 'budgetStartDay', 'storyHorizonDays',
-              'budgetAlertsEnabled', 'paymentRemindersEnabled', 'sharePrices', 'updatedAt', 'updatedBy'
+              'budgetAlertsEnabled', 'paymentRemindersEnabled', 'sharePrices', 'city', 'updatedAt', 'updatedBy'
             ])
           && data().get('mainCurrency', 'TRY').matches('^[A-Z]{3}$')
           && isShortString(data().get('country', ''), 8)
@@ -278,6 +278,7 @@ service cloud.firestore {
           && data().get('budgetAlertsEnabled', true) is bool
           && data().get('paymentRemindersEnabled', true) is bool
           && data().get('sharePrices', false) is bool
+          && isNullableString(data().get('city', null), 40)
           && hasWriteMeta();
       }
 
@@ -293,7 +294,7 @@ service cloud.firestore {
           && data().keys().hasOnly(['reportId', 'source', 'createdAt'])
           && data().keys().hasAll(['reportId', 'source', 'createdAt'])
           && data().reportId == reportId
-          && data().source in ['label', 'receipt']
+          && data().source in ['label', 'receipt', 'voice']
           && data().createdAt == request.time
           // Yalnızca aynı yazımda oluşturulan rapor sahiplenilebilir.
           && existsAfter(/databases/$(database)/documents/prices/$(reportId))
@@ -420,11 +421,11 @@ service cloud.firestore {
         && reportId.matches('^[A-Za-z0-9_-]{8,64}$')
         && data().keys().hasOnly([
             'id', 'productKey', 'productName', 'price', 'currency', 'chain', 'storeName', 'city',
-            'source', 'observedAt', 'createdAt'
+            'source', 'observedAt', 'createdAt', 'tokens'
           ])
         && data().keys().hasAll([
             'id', 'productKey', 'productName', 'price', 'currency', 'chain', 'storeName', 'city',
-            'source', 'observedAt', 'createdAt'
+            'source', 'observedAt', 'createdAt', 'tokens'
           ])
         && data().id == reportId
         && isSlug(data().productKey, 80)
@@ -434,7 +435,9 @@ service cloud.firestore {
         && isSlug(data().chain, 40)
         && isNullableString(data().storeName, 60)
         && isNullableString(data().city, 40)
-        && data().source in ['label', 'receipt']
+        && data().source in ['label', 'receipt', 'voice']
+        // Arama anahtarları: "ay:kelime" ve "ay:şehir:kelime" (docs/veri-modeli.md → Ortak market fiyatları).
+        && data().tokens is list && data().tokens.size() > 0 && data().tokens.size() <= 40
         && isMillis(data().observedAt)
         // Fiyatın görüldüğü an: en çok 60 gün önce, en çok 1 gün sonra (saat farkı payı).
         && data().observedAt <= request.time.toMillis() + 86400000
