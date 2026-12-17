@@ -1,6 +1,7 @@
 // Firestore yazımları. Her yazım updatedAt (sunucu zamanı) ve updatedBy: 'web' taşır.
 import { collection, deleteDoc, deleteField, doc, getDocsFromServer, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
+import { reportWriteFailure } from './writeErrors'
 import {
   type Budget,
   type Contribution,
@@ -20,8 +21,7 @@ const meta = <T extends object>(data: T) => ({ ...data, updatedAt: serverTimesta
 const userCol = (uid: string, name: string) => collection(db, 'users', uid, name)
 
 // Yazımlar beklenmez: çevrimdışıyken de yerel önbelleğe hemen yansır.
-const fireAndLog = (p: Promise<unknown>, what: string) =>
-  p.catch((e) => console.warn(`[Flows] ${what} yazılamadı`, e))
+const fireAndLog = (p: Promise<unknown>, what: string) => p.catch((e) => reportWriteFailure(what, e))
 
 export function saveTransaction(uid: string, t: Transaction) {
   return fireAndLog(setDoc(doc(userCol(uid, 'transactions'), t.id), meta(transactionToDoc(t))), 'İşlem')

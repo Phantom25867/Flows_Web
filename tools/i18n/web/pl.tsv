@@ -121,6 +121,7 @@ web_sync_connecting	Łączenie…
 web_sync_offline	Offline, synchronizacja później
 web_sync_pending	Wysyłanie…
 web_sync_synced	Zsynchronizowano ze wszystkimi urządzeniami
+web_write_failed	Nie udało się zapisać ostatniej zmiany. Odśwież stronę i spróbuj ponownie.
 web_table	Tabela
 web_target	Cel
 web_target_already_reached	Cel został już osiągnięty.

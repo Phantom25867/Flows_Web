@@ -115,6 +115,7 @@ web_sync_connecting	Bağlanıyor…
 web_sync_offline	Çevrimdışı, sonra eşitlenecek
 web_sync_pending	Gönderiliyor…
 web_sync_synced	Bütün cihazlarla eşitlendi
+web_write_failed	Son değişikliğin kaydedilemedi. Sayfayı yenileyip tekrar dene.
 web_table	Tablo
 web_target	Hedef
 web_target_already_reached	Hedefe zaten ulaştın.

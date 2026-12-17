@@ -115,6 +115,7 @@ web_sync_connecting	接続中…
 web_sync_offline	オフライン。後で同期されます
 web_sync_pending	送信中…
 web_sync_synced	すべての端末と同期済み
+web_write_failed	最後の変更を保存できませんでした。ページを再読み込みしてもう一度お試しください。
 web_table	表
 web_target	目標
 web_target_already_reached	すでに目標に達しています。

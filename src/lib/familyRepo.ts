@@ -18,6 +18,7 @@ import {
 } from 'firebase/firestore'
 import { t } from '../i18n'
 import { db } from './firebase'
+import { reportWriteFailure } from './writeErrors'
 import {
   type FamilyTransaction,
   type Household,
@@ -34,7 +35,7 @@ import { type Budget, SOURCE, budgetToDoc, newId, transactionToDoc } from './mod
 const hRef = (hid: string) => doc(db, 'households', hid)
 const txCol = (hid: string) => collection(db, 'households', hid, 'transactions')
 const writeMeta = () => ({ updatedAt: serverTimestamp(), updatedBy: SOURCE })
-const fireAndLog = (p: Promise<unknown>, what: string) => p.catch((e) => console.warn(`[Flows] ${what} yazılamadı`, e))
+const fireAndLog = (p: Promise<unknown>, what: string) => p.catch((e) => reportWriteFailure(what, e))
 
 /** Kullanıcıya gösterilecek hata. */
 export class FamilyError extends Error {}

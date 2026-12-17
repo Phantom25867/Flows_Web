@@ -36,7 +36,7 @@ import {
   setPeriodStartDay,
   transferOwnership,
 } from '../lib/familyRepo'
-import { amountInput, formatDate, fromDateInput, parseAmount, toDateInput } from '../lib/format'
+import { amountInput, formatDate, fromDateInput, moneyInput, parseAmount, roundToCurrency, toDateInput } from '../lib/format'
 import { iconFor } from '../lib/icons'
 import { type Budget, newId } from '../lib/model'
 import { type Period, periodRange } from '../lib/period'
@@ -569,16 +569,19 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 function FamilyTxDialog({ hid, initial, isNew, readOnly, currency, onClose }: { hid: string; initial: FamilyTransaction; isNew: boolean; readOnly: boolean; currency: string; onClose: () => void }) {
   const { settings } = useApp()
   const [tx, setTx] = useState(initial)
-  const [amount, setAmount] = useState(isNew ? '' : amountInput(initial.amount, settings.country))
+  const txCurrency = isNew ? currency : initial.currencyCode
+  const [amount, setAmount] = useState(isNew ? '' : moneyInput(initial.amount, settings.country, txCurrency))
   const [err, setErr] = useState<string | null>(null)
   const cats = BUILT_IN_CATEGORIES.filter((c) => c.type === tx.type)
 
   function save(e: FormEvent) {
     e.preventDefault()
     if (readOnly) return onClose()
-    const v = parseAmount(amount, settings.country)
+    const parsed = parseAmount(amount, settings.country)
+    // Telefonlardaki gibi para biriminin basamağına yuvarlanır (eskiden 12,345 olduğu gibi kaydediliyordu).
+    const v = Number.isFinite(parsed) ? roundToCurrency(parsed, txCurrency) : NaN
     if (!Number.isFinite(v) || v <= 0) return setErr(t('web_invalid_amount'))
-    void saveFamilyTransaction(hid, { ...tx, amount: v, currencyCode: isNew ? currency : tx.currencyCode })
+    void saveFamilyTransaction(hid, { ...tx, amount: v, currencyCode: txCurrency })
     onClose()
   }
 
@@ -592,8 +595,20 @@ function FamilyTxDialog({ hid, initial, isNew, readOnly, currency, onClose }: { 
         )}
         <fieldset disabled={readOnly} className="space-y-3">
         <div>
-          <label className="label" htmlFor="ft-amount">{t('fam_tx_amount')} ({isNew ? currency : tx.currencyCode})</label>
-          <input id="ft-amount" className="input text-lg font-bold" inputMode="decimal" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <label className="label" htmlFor="ft-amount">{t('fam_tx_amount')} ({txCurrency})</label>
+          <input
+            id="ft-amount"
+            className="input text-lg font-bold"
+            inputMode="decimal"
+            autoFocus
+            maxLength={20}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            onBlur={() => {
+              const v = parseAmount(amount, settings.country)
+              if (Number.isFinite(v) && v > 0) setAmount(moneyInput(v, settings.country, txCurrency))
+            }}
+          />
         </div>
         <div>
           <label className="label" htmlFor="ft-title">{t('fam_tx_title')}</label>
@@ -646,7 +661,7 @@ function LimitsDialog({ hid, budget, currency, onClose }: { hid: string; budget:
     const limits: Record<string, number> = {}
     for (const [k, s] of Object.entries(values)) {
       const v = parseAmount(s, settings.country)
-      if (Number.isFinite(v) && v > 0) limits[k] = v
+      if (Number.isFinite(v) && v > 0) limits[k] = roundToCurrency(v, currency)
     }
     void saveFamilyBudget(hid, { ...budget, categoryLimits: limits })
     onClose()

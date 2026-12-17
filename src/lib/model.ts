@@ -133,8 +133,10 @@ export function transactionToDoc(t: Transaction): Raw {
     recurringDayOfMonth: int(clamp(t.recurringDayOfMonth, 1, 31)),
     recurringId: t.recurringId,
     // Telefonda girilen transferler web'de düzenlense de alan hesap bilgisi kaybolmasın.
-    transferToAccountId: t.type === 'TRANSFER' ? (t.transferToAccountId ?? null) : null,
-    transferToAmount: t.type === 'TRANSFER' && t.transferToAmount != null ? money(t.transferToAmount) : null,
+    // Kurallar transferde ikisini de zorunlu tutar; eksikse (eski kayıt) Android gibi varsayılanla yazılır,
+    // yoksa yazım reddedilip kayıt sessizce kaybolurdu.
+    transferToAccountId: t.type === 'TRANSFER' ? (t.transferToAccountId || 'default') : null,
+    transferToAmount: t.type === 'TRANSFER' ? money(t.transferToAmount ?? t.amount) : null,
     updatedBy: SOURCE,
   }
 }
@@ -381,4 +383,11 @@ export function newId(prefix = ''): string {
 export function cssColor(hex: string): string {
   if (/^#[0-9A-Fa-f]{8}$/.test(hex)) return `#${hex.slice(3)}${hex.slice(1, 3)}`
   return hex
+}
+
+/** Düzenlenen transferin alan hesaba giren tutarı: aynı tutarsa eşit kalır, farklıysa aynı kurla ölçeklenir. */
+export function transferToAmountFor(original: Transaction, newAmount: number): number {
+  const to = original.transferToAmount
+  if (to == null || !(original.amount > 0) || to === original.amount) return newAmount
+  return Math.round((to * newAmount) / original.amount * 100) / 100
 }

@@ -115,6 +115,7 @@ web_sync_connecting	Conectando…
 web_sync_offline	Sin conexión, se sincronizará después
 web_sync_pending	Enviando…
 web_sync_synced	Sincronizado con todos los dispositivos
+web_write_failed	No se pudo guardar tu último cambio. Recarga la página e inténtalo de nuevo.
 web_table	Tabla
 web_target	Meta
 web_target_already_reached	Ya has alcanzado tu meta.

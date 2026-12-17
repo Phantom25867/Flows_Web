@@ -115,6 +115,7 @@ web_sync_connecting	Connecting…
 web_sync_offline	Offline, will sync later
 web_sync_pending	Sending…
 web_sync_synced	Synced with all devices
+web_write_failed	Your last change couldn't be saved. Refresh the page and try again.
 web_table	Table
 web_target	Goal
 web_target_already_reached	You've already reached your goal.

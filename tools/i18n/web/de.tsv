@@ -115,6 +115,7 @@ web_sync_connecting	Verbinden…
 web_sync_offline	Offline, wird später synchronisiert
 web_sync_pending	Wird gesendet…
 web_sync_synced	Mit allen Geräten synchronisiert
+web_write_failed	Deine letzte Änderung konnte nicht gespeichert werden. Lade die Seite neu und versuche es erneut.
 web_table	Tabelle
 web_target	Ziel
 web_target_already_reached	Du hast dein Ziel bereits erreicht.

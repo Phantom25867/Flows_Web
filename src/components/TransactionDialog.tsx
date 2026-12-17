@@ -4,8 +4,8 @@ import { iconFor } from '../lib/icons'
 import { useApp } from '../AppContext'
 import { t, weekdayName } from '../i18n'
 import { CURRENCIES } from '../lib/currency'
-import { amountInput, decimalSeparator, fromDateInput, parseAmount, toDateInput } from '../lib/format'
-import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType, newId } from '../lib/model'
+import { fromDateInput, moneyInput, parseAmount, roundToCurrency, toDateInput } from '../lib/format'
+import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType, newId, transferToAmountFor } from '../lib/model'
 import { deleteTransaction, saveTransaction } from '../lib/repo'
 import { useFamily } from '../hooks/useFamily'
 import { familyCopyOf } from '../lib/family'
@@ -55,13 +55,15 @@ interface Props {
 export function TransactionDialog({ initial, isNew, onClose }: Props) {
   const { uid, categories, settings } = useApp()
   const [tx, setTx] = useState<Transaction>(initial)
-  const [amountText, setAmountText] = useState(initial.amount > 0 ? amountInput(initial.amount, settings.country) : '')
+  const [amountText, setAmountText] = useState(initial.amount > 0 ? moneyInput(initial.amount, settings.country, initial.currencyCode) : '')
+  // Telefonda girilen transfer burada da düzenlenebilir; türü, kategorisi ve para birimi değişmez.
+  const isTransfer = initial.type === 'TRANSFER'
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // "Aileye de ekle": yalnızca yeni gelir/gider kaydında ve kullanıcı bir aileye üyeyken.
   const household = useFamily(uid).household
   const [alsoFamily, setAlsoFamily] = useState(false)
-  const canAlsoFamily = isNew && !!household && tx.type !== 'TRANSFER'
+  const canAlsoFamily = isNew && !!household && !isTransfer
 
   const typeCategories = useMemo(() => categories.filter((c) => c.type === (tx.type === 'INCOME' ? 'INCOME' : 'EXPENSE')), [categories, tx.type])
   const selectedCategory = categories.find((c) => c.id === tx.categoryId)
@@ -80,6 +82,12 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
 
   const update = (patch: Partial<Transaction>) => setTx((prev) => ({ ...prev, ...patch }))
 
+  /** Alandan çıkınca ya da birim değişince tutar binlik ayırıcılı yazılır ("60000" → "60.000,00"). */
+  function reformatAmount(currency = tx.currencyCode) {
+    const v = parseAmount(amountText, settings.country)
+    if (Number.isFinite(v) && v > 0) setAmountText(moneyInput(v, settings.country, currency))
+  }
+
   function setType(type: TxType) {
     if (type === tx.type) return
     const first = categories.find((c) => c.type === (type === 'INCOME' ? 'INCOME' : 'EXPENSE'))
@@ -97,11 +105,18 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
       setError(t('web_enter_title'))
       return
     }
-    const rounded = Math.round(amount * 100) / 100
+    // Para biriminin basamağına yuvarlanır: JPY/KRW'de kuruş saklanmaz.
+    const rounded = roundToCurrency(amount, tx.currencyCode)
+    if (rounded <= 0) {
+      setError(t('web_invalid_amount'))
+      return
+    }
     const saved: Transaction = {
       ...tx,
       title: tx.title.trim(),
       amount: rounded,
+      // Transferde alan hesaba giren tutar da güncellenir: aynı birimde eşit, farklı birimde aynı kurla.
+      ...(isTransfer ? { transferToAmount: transferToAmountFor(initial, rounded) } : {}),
       recurringPeriod: tx.isRecurring ? (tx.recurringPeriod ?? 'MONTHLY') : null,
       recurringId: tx.isRecurring ? (tx.recurringId ?? tx.id) : tx.recurringId,
     }
@@ -134,6 +149,9 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
           <button type="button" onClick={onClose} className="text-gf-secondary hover:text-white" aria-label={t('kapat')}><X size={20} /></button>
         </div>
 
+        {isTransfer ? (
+          <p className="mb-5 rounded-xl border border-gf-divider bg-gf-bg px-3 py-2 text-sm font-semibold text-gf-blue">{t('transfer')}</p>
+        ) : (
         <div className="grid grid-cols-2 bg-gf-bg p-1 rounded-xl border border-gf-divider mb-5">
           {(['EXPENSE', 'INCOME'] as const).map((type) => (
             <button
@@ -148,6 +166,7 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
             </button>
           ))}
         </div>
+        )}
 
         <div className="space-y-4">
           <div className="grid grid-cols-[1fr_auto] gap-3">
@@ -158,14 +177,25 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
                 inputMode="decimal"
                 autoFocus={isNew}
                 className="input text-lg font-bold"
-                placeholder={`0${decimalSeparator(settings.country)}00`}
+                placeholder={moneyInput(0, settings.country, tx.currencyCode)}
                 value={amountText}
+                maxLength={20}
                 onChange={(e) => setAmountText(e.target.value)}
+                onBlur={() => reformatAmount()}
               />
             </div>
             <div>
               <label className="label" htmlFor="currency">{t('acc_currency')}</label>
-              <select id="currency" className="input" value={tx.currencyCode} onChange={(e) => update({ currencyCode: e.target.value })}>
+              <select
+                id="currency"
+                className="input"
+                value={tx.currencyCode}
+                disabled={isTransfer}
+                onChange={(e) => {
+                  update({ currencyCode: e.target.value })
+                  reformatAmount(e.target.value)
+                }}
+              >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>{c.code}</option>
                 ))}
@@ -178,6 +208,7 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
             <input id="title" className="input" maxLength={200} placeholder={t('orn_migros_market_akaryakit')} value={tx.title} onChange={(e) => update({ title: e.target.value })} />
           </div>
 
+          {!isTransfer && (
           <div>
             <span className="label">{t('kategori')}</span>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -196,8 +227,9 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
               ))}
             </div>
           </div>
+          )}
 
-          {selectedCategory && selectedCategory.subcategories.length > 0 && (
+          {!isTransfer && selectedCategory && selectedCategory.subcategories.length > 0 && (
             <div>
               <span className="label">{t('web_subcategory')}</span>
               <div className="flex flex-wrap gap-2">

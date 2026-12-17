@@ -5,7 +5,7 @@ import { t as tr, tp } from '../i18n'
 import { paymentLabel } from '../components/TransactionDialog'
 import { TransactionRow } from '../components/TransactionRow'
 import { findCategory, subCategoryName } from '../lib/categories'
-import { formatDate, toDateInput } from '../lib/format'
+import { csvAmount, csvFormat, formatDate, toDateInput } from '../lib/format'
 import { periodOf, samePeriod, type Period } from '../lib/period'
 
 interface Props {
@@ -57,6 +57,7 @@ export function Transactions({ period, onEdit }: Props) {
   }, [filtered])
 
   function exportCsv() {
+    const csv = csvFormat(settings.country)
     const rows = [[tr('tarih'), tr('tur'), tr('baslik'), tr('kategori'), tr('web_subcategory'), tr('tutar'), tr('acc_currency'), tr('odeme_yontemi'), tr('fam_tx_note')]]
     for (const t of filtered) {
       rows.push([
@@ -65,14 +66,14 @@ export function Transactions({ period, onEdit }: Props) {
         t.title,
         findCategory(categories, t.categoryId).name,
         subCategoryName(categories, t.categoryId, t.subCategoryId) ?? '',
-        String(t.amount).replace('.', ','),
+        csvAmount(t.amount, csv.decimal),
         t.currencyCode,
         paymentLabel(t.paymentMethod),
         t.note,
       ])
     }
-    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(';')).join('\n')
-    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }))
+    const text = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(csv.delimiter)).join('\n')
+    const url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a')
     a.href = url
     a.download = `flows-islemler-${toDateInput(Date.now())}.csv`

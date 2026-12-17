@@ -115,6 +115,7 @@ web_sync_connecting	연결 중…
 web_sync_offline	오프라인, 나중에 동기화돼요
 web_sync_pending	보내는 중…
 web_sync_synced	모든 기기와 동기화됨
+web_write_failed	마지막 변경 사항을 저장하지 못했습니다. 페이지를 새로고침한 후 다시 시도하세요.
 web_table	표
 web_target	목표
 web_target_already_reached	이미 목표에 도달했어요.

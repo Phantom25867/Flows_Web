@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { countryForLanguages } from './countries'
-import { amountInput, formatMoney, parseAmount } from './format'
+import { COUNTRIES, countryForLanguages } from './countries'
+import { amountInput, csvAmount, csvFormat, formatMoney, moneyInput, parseAmount, roundToCurrency } from './format'
 import { browserDefaultSettings, settingsFromDoc } from './model'
 
 // Intl boşluk olarak NBSP (U+00A0) kullanır; karşılaştırmada düz boşluğa çevrilir.
@@ -49,10 +49,44 @@ describe('pazarlara göre tutar girişi', () => {
     expect(parseAmount('abc', 'pl-PL')).toBeNaN()
     expect(parseAmount('12a3', 'tr-TR')).toBeNaN()
   })
-  it('düzenleme alanı ülkenin ondalık ayırıcısıyla dolar ve geri okunur', () => {
-    expect(amountInput(1250.5, 'en-US')).toBe('1250.5')
-    expect(amountInput(1250.5, 'pt-BR')).toBe('1250,5')
+  it('düzenleme alanı ülkenin ayırıcılarıyla dolar ve geri okunur', () => {
+    expect(amountInput(1250.5, 'en-US')).toBe('1,250.5')
+    expect(amountInput(1250.5, 'pt-BR')).toBe('1.250,5')
     for (const loc of ['tr-TR', 'pt-BR', 'pl-PL', 'en-US', 'en-GB']) expect(parseAmount(amountInput(1250.75, loc), loc)).toBe(1250.75)
+  })
+  it('tutar alanı binlik ayırıcıyı korur (60.000,00 → 60000,00 hatası)', () => {
+    expect(moneyInput(60000, 'tr-TR', 'TRY')).toBe('60.000,00')
+    expect(moneyInput(60000, 'en-US', 'USD')).toBe('60,000.00')
+    expect(moneyInput(60000, 'tr-TR', 'JPY')).toBe('60.000')
+    expect(amountInput(60000, 'tr-TR')).toBe('60.000')
+    expect(parseAmount('60.000,00', 'tr-TR')).toBe(60000)
+    expect(parseAmount('60000,00', 'tr-TR')).toBe(60000)
+    expect(parseAmount('60,000.00', 'tr-TR')).toBe(60000)
+    expect(parseAmount('60,000.00', 'en-US')).toBe(60000)
+    expect(parseAmount('60’000.50', 'de-CH')).toBe(60000.5)
+  })
+  it('biçimlenen tutar her ülkede aynı değere geri okunur', () => {
+    const values = [0.5, 1, 12.34, 999.99, 1000, 1500, 60000, 60000.5, 1234567.89, 100000000]
+    for (const { tag } of COUNTRIES) {
+      for (const code of ['TRY', 'USD', 'EUR', 'JPY', 'KRW', 'INR', 'CHF']) {
+        for (const v of values) {
+          const expected = roundToCurrency(v, code)
+          if (expected > 0) expect(parseAmount(moneyInput(v, tag, code), tag), `${tag} ${code} ${v}`).toBe(expected)
+          expect(parseAmount(amountInput(v, tag), tag), `${tag} ${v}`).toBe(v)
+        }
+      }
+    }
+  })
+  it('tutar para biriminin ondalığına yuvarlanır', () => {
+    expect(roundToCurrency(1234.6, 'JPY')).toBe(1235)
+    expect(roundToCurrency(1234.565, 'TRY')).toBe(1234.57)
+    expect(roundToCurrency(0.1 + 0.2, 'USD')).toBe(0.3)
+  })
+  it('CSV ülkenin sayı biçimine uyar', () => {
+    expect(csvFormat('tr-TR')).toEqual({ delimiter: ';', decimal: ',' })
+    expect(csvFormat('en-US')).toEqual({ delimiter: ',', decimal: '.' })
+    expect(csvAmount(1234.5, ',')).toBe('1234,50')
+    expect(csvAmount(1e7, '.')).toBe('10000000.00')
   })
 })
 

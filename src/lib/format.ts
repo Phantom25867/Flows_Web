@@ -57,9 +57,36 @@ export function decimalSeparator(locale: string): string {
   }
 }
 
-/** Düzenleme alanına yazılacak tutar: binlik ayırıcısız, ülkenin ondalık ayırıcısıyla ("1250,5" / "1250.5"). */
-export function amountInput(value: number, locale: string): string {
-  return String(value).replace('.', decimalSeparator(locale))
+/**
+ * Düzenleme alanına yazılacak tutar: ülkenin binlik ve ondalık ayırıcısıyla, gereksiz sıfırlar atılmış
+ * ("60.000", "1.250,5" / "1,250.5"). Eskiden binlik ayırıcı atılıyordu ve "60.000,00" girilen tutar
+ * düzenlemede "60000" görünüyordu. [fractionDigits] verilirse ondalık o sayıda sabitlenir.
+ */
+export function amountInput(value: number, locale: string, fractionDigits?: number): string {
+  const digits =
+    fractionDigits === undefined
+      ? { minimumFractionDigits: 0, maximumFractionDigits: 2 }
+      : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }
+  const safe = Number.isFinite(value) ? value : 0
+  try {
+    return new Intl.NumberFormat(locale || 'tr-TR', { useGrouping: true, ...digits }).format(safe)
+  } catch {
+    return String(safe).replace('.', decimalSeparator(locale))
+  }
+}
+
+/** İşlem tutarı alanı: binlik ayırıcılı ve para biriminin ondalığıyla ("60.000,00"; JPY "60.000"). */
+export function moneyInput(value: number, locale: string, currency: string): string {
+  return amountInput(value, locale, currencyOf(currency).fractionDigits)
+}
+
+/** Tutarı para biriminin ondalık basamağına yuvarlar (JPY/KRW tam sayı, diğerleri 2 basamak). */
+export function roundToCurrency(value: number, currency: string): number {
+  const d = currencyOf(currency).fractionDigits
+  // Ondalık kaydırma metinle yapılır: 1234.565 * 100 ikilik sistemde 123456.4999… çıkıp aşağı yuvarlanırdı.
+  const shifted = Number(`${value}e${d}`)
+  const rounded = Number.isFinite(shifted) ? Math.round(shifted) : Math.round(value * 10 ** d)
+  return Number(`${rounded}e-${d}`)
 }
 
 /**
@@ -90,4 +117,18 @@ export function parseAmount(text: string, locale = 'tr-TR'): number {
     normalized = grouping ? parts.join('') : parts.join('.')
   }
   return /^-?\d*\.?\d+$/.test(normalized) ? Number(normalized) : NaN
+}
+
+/**
+ * CSV ayraçları ülkenin sayı biçimine göre (Android CsvFormat ile aynı): ondalığı virgül olan
+ * ülkelerde ";" ve ",", nokta olanlarda "," ve ".". Eskiden her ülkede ";" ve virgül yazılıyordu;
+ * ABD/İngiltere Excel'inde tutarlar metin sayılıyordu.
+ */
+export function csvFormat(locale: string): { delimiter: string; decimal: string } {
+  return decimalSeparator(locale) === ',' ? { delimiter: ';', decimal: ',' } : { delimiter: ',', decimal: '.' }
+}
+
+/** CSV tutarı: iki ondalıklı, binlik ayırıcısız, bilimsel gösterimsiz ("1234,50"). */
+export function csvAmount(value: number, decimal: string): string {
+  return (Number.isFinite(value) ? value : 0).toFixed(2).replace('.', decimal)
 }
