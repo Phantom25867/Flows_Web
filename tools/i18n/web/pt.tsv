@@ -137,10 +137,7 @@ web_vs_prev_same_day	em relação ao mesmo dia do período anterior
 web_welcome	Boas-vindas ao Flows
 web_welcome_name	Boas-vindas ao Flows, %1$s
 web_wrong_password	Senha incorreta.
-web_market_prices_empty_web	Ainda não há preços compartilhados. Adicione etiquetas de prateleira no app Flows do seu celular e ganhe 1 leitura de cupom por etiqueta.
 web_nav_prices_desc	Preços de produtos compartilhados recentemente nos mercados
-web_prices_recent	Preços atualizados recentemente
-web_prices_no_results	Nenhum produto corresponde à sua busca.
 web_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
-web_prices_list_hint	Os preços vêm de compartilhamentos anônimos dos usuários; é mostrado o último preço conhecido de cada mercado. Use o app Flows no celular para adicionar etiquetas.
+web_products_phone_hint	Os preços vêm de compartilhamentos anônimos dos usuários. Preços de recibos e etiquetas de prateleira são adicionados pelo app Flows no celular.
 web_scan_credits_hint	Os cupons são lidos no celular. Cada etiqueta de prateleira que você adiciona pelo celular dá 1 leitura.

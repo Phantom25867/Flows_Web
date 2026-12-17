@@ -832,3 +832,14 @@ share_prices_ask_title	Share the prices?
 share_prices_ask_body	We can add the product prices on this receipt to the shared list anonymously. Only product, price, store and date are shared. You can turn this off anytime in Settings.
 share_prices_ask_yes	Share
 share_prices_ask_no	Don't share
+products_title	Products
+products_search_hint	Search products, e.g. milk
+products_empty	No prices shared for this product in the last 30 days.
+products_start	Search for a product: see which store, on what date and for how much.
+products_city	City
+products_city_select	Select city
+products_city_hint	Results are shown for this city. Leave empty for all cities.
+products_all_cities	All cities
+products_mine	Yours
+products_in_city	%1$s
+voice_price_saved	Price for %1$s saved.

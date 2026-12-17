@@ -1,29 +1,27 @@
 // Ortak market fiyatları: Firestore okumaları ve hesap silmedeki temizlik.
-// Web fiyat yazmaz (etiket/fiş okuma telefonda); yalnızca listeyi, tarama hakkını ve paylaşım ayarını gösterir.
-// Paylaşım ayarı (settings/preferences.sharePrices) diğer ayarlar gibi repo.saveSettings ile yazılır.
+// Web fiyat yazmaz (etiket/fiş/ses telefonda); yalnızca ürün aramasını, tarama hakkını ve paylaşım/şehir ayarını gösterir.
+// Paylaşım ve şehir ayarı (settings/preferences.sharePrices, .city) diğer ayarlar gibi repo.saveSettings ile yazılır.
 // Ayrıntılar: docs/veri-modeli.md → "Ortak market fiyatları".
 import {
   type DocumentData,
   collection,
   deleteDoc,
   doc,
-  getDoc,
   getDocs,
   getDocsFromServer,
   limit,
-  orderBy,
   query,
   where,
 } from 'firebase/firestore'
 import { db } from './firebase'
-import type { PriceEntry, ScanCredits } from './marketPrices'
+import { type PriceReport, type ScanCredits, SEARCH_QUERY_LIMIT } from './marketPrices'
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
 const count = (v: unknown) => Math.max(0, Math.floor(num(v) ?? 0))
 
-/** priceIndex belgesi; eksik ya da bozuksa null. */
-export function priceEntryFromDoc(id: string, d: DocumentData | undefined): PriceEntry | null {
+/** prices belgesi (havuzdaki tek rapor); eksik ya da bozuksa null. */
+export function priceReportFromDoc(id: string, d: DocumentData | undefined): PriceReport | null {
   if (!d) return null
   const chain = str(d.chain)
   const productKey = str(d.productKey)
@@ -32,15 +30,16 @@ export function priceEntryFromDoc(id: string, d: DocumentData | undefined): Pric
   const observedAt = num(d.observedAt)
   if (!chain || !productKey || price === undefined || price <= 0 || !currency || observedAt === undefined) return null
   return {
-    key: id,
-    chain,
+    id,
     productKey,
     productName: str(d.productName) || productKey,
-    storeName: str(d.storeName) ?? null,
     price,
     currency,
+    chain,
+    storeName: str(d.storeName) ?? null,
+    city: str(d.city) ?? null,
+    source: str(d.source) ?? 'receipt',
     observedAt,
-    count: count(d.count),
   }
 }
 
@@ -57,52 +56,18 @@ export function scanCreditsFromDoc(d: DocumentData | undefined): ScanCredits | n
   }
 }
 
-const indexCol = () => collection(db, 'priceIndex')
-const toEntries = (docs: { id: string; data: () => DocumentData }[]) =>
-  docs.map((d) => priceEntryFromDoc(d.id, d.data())).filter((e): e is PriceEntry => e !== null)
-
 export const scanCreditsRef = (uid: string) => doc(db, 'users', uid, 'scanCredits', 'state')
 export const priceClaimsCol = (uid: string) => collection(db, 'users', uid, 'priceClaims')
 
-/** productKey ön ekiyle arama (tek alan aralığı; bileşik dizin gerekmez). */
-export async function searchPriceIndex(prefix: string, max = 120): Promise<PriceEntry[]> {
-  const snap = await getDocs(
-    query(indexCol(), where('productKey', '>=', prefix), where('productKey', '<=', `${prefix}\uf8ff`), orderBy('productKey'), limit(max)),
-  )
-  return toEntries(snap.docs)
-}
-
-/** Arama yokken: en son güncellenen indeks kayıtları (tek alan sıralaması). */
-export async function recentPriceIndex(max = 80): Promise<PriceEntry[]> {
-  const snap = await getDocs(query(indexCol(), orderBy('lastAt', 'desc'), limit(max)))
-  return toEntries(snap.docs)
-}
-
-/** Verilen ürünlerin bütün zincirlerdeki son fiyatları (productKey ==, en çok 30 ürün). */
-export async function priceIndexForProducts(productKeys: string[]): Promise<PriceEntry[]> {
-  const keys = [...new Set(productKeys)].slice(0, 30)
-  if (!keys.length) return []
-  const snap = await getDocs(query(indexCol(), where('productKey', 'in', keys)))
-  return toEntries(snap.docs)
-}
-
 /**
- * Kullanıcının son paylaştığı farklı ürünlerin anahtarları (yeniden eskiye, en çok [maxProducts]).
- * priceClaims yalnızca rapor kimliğini tutar; ürün anahtarı herkese açık prices belgesinden okunur.
+ * Ürün araması: `tokens` alanında verilen anahtarlardan biri olan raporlar (array-contains-any, en çok 300).
+ * Tek alanlı sorgu; bileşik dizin gerekmez. Süzme ve sıralama istemcide (filterSearchResults).
  */
-export async function myRecentProductKeys(reportIds: string[], maxProducts = 3): Promise<string[]> {
-  const keys: string[] = []
-  for (const id of reportIds) {
-    if (keys.length >= maxProducts) break
-    const snap = await getDoc(doc(db, 'prices', id)).catch(() => null)
-    const key = str(snap?.data()?.productKey)
-    if (key && !keys.includes(key)) keys.push(key)
-  }
-  return keys
+export async function searchPriceReports(tokens: string[], max = SEARCH_QUERY_LIMIT): Promise<PriceReport[]> {
+  if (!tokens.length) return []
+  const snap = await getDocs(query(collection(db, 'prices'), where('tokens', 'array-contains-any', tokens.slice(0, 30)), limit(max)))
+  return snap.docs.map((d) => priceReportFromDoc(d.id, d.data())).filter((r): r is PriceReport => r !== null)
 }
-
-/** Son paylaşımlar sorgusu (sahiplik kayıtları, yeniden eskiye). */
-export const recentClaimsQuery = (uid: string, max = 20) => query(priceClaimsCol(uid), orderBy('createdAt', 'desc'), limit(max))
 
 /**
  * Hesap silme: kullanıcının paylaştığı her prices/{id} silinir (kurallar sahiplik kaydı dururken

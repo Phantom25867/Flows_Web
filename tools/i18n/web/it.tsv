@@ -137,10 +137,7 @@ web_vs_prev_same_day	rispetto allo stesso giorno del periodo precedente
 web_welcome	Benvenuto in Flows
 web_welcome_name	Benvenuto in Flows, %1$s
 web_wrong_password	Password errata.
-web_market_prices_empty_web	Nessun prezzo condiviso ancora. Aggiungi etichette a scaffale nell'app Flows sul telefono e guadagna 1 scansione di scontrino per ogni etichetta.
 web_nav_prices_desc	Ultimi prezzi dei prodotti condivisi nei negozi
-web_prices_recent	Prezzi aggiornati di recente
-web_prices_no_results	Nessun prodotto corrisponde alla ricerca.
 web_prices_load_failed	Impossibile caricare i prezzi. Controlla la connessione e riprova.
-web_prices_list_hint	I prezzi provengono da condivisioni anonime degli utenti; viene mostrato l'ultimo prezzo noto di ogni negozio. Usa l'app Flows sul telefono per aggiungere etichette.
+web_products_phone_hint	I prezzi provengono dalle condivisioni anonime degli utenti. I prezzi di scontrini ed etichette si aggiungono dall'app Flows sul telefono.
 web_scan_credits_hint	Gli scontrini si scansionano sul telefono. Ogni etichetta a scaffale aggiunta dal telefono vale 1 scansione.

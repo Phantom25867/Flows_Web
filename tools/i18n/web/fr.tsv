@@ -137,10 +137,7 @@ web_vs_prev_same_day	par rapport au même jour de la période précédente
 web_welcome	Bienvenue sur Flows
 web_welcome_name	Bienvenue sur Flows, %1$s
 web_wrong_password	Mot de passe incorrect.
-web_market_prices_empty_web	Aucun prix partagé pour l'instant. Ajoutez des étiquettes de rayon dans l'app Flows sur votre téléphone et gagnez 1 scan de ticket par étiquette.
 web_nav_prices_desc	Derniers prix de produits partagés en magasin
-web_prices_recent	Prix récemment mis à jour
-web_prices_no_results	Aucun produit ne correspond à votre recherche.
 web_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
-web_prices_list_hint	Les prix proviennent de partages anonymes des utilisateurs ; le dernier prix connu de chaque magasin est affiché. Ajoutez des étiquettes avec l'app Flows sur votre téléphone.
+web_products_phone_hint	Les prix proviennent des partages anonymes des utilisateurs. Les prix des tickets et des étiquettes de rayon s'ajoutent depuis l'application Flows sur votre téléphone.
 web_scan_credits_hint	Les tickets se scannent sur le téléphone. Chaque étiquette de rayon ajoutée depuis votre téléphone rapporte 1 scan.

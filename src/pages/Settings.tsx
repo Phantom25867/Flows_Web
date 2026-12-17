@@ -9,7 +9,7 @@ import {
 } from 'firebase/auth'
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
-import { useScanCreditsText } from '../components/MarketPrices'
+import { CityField, useScanCreditsText } from '../components/MarketPrices'
 import { LANGUAGES, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
 import { db } from '../lib/firebase'
 import { COUNTRIES, countryName } from '../lib/countries'
@@ -170,7 +170,7 @@ export function Settings() {
 
 /**
  * Gizlilik: fişten fiyatların ortak listeye isimsiz paylaşılması (cihazlar arası ortak ayar; tarama
- * telefonda yapıldığı için web yalnızca onayı değiştirir) ve fiş tarama hakkı özeti.
+ * telefonda yapıldığı için web yalnızca onayı değiştirir), fiş tarama hakkı özeti ve ürün aramasının şehri.
  */
 function PrivacySection({ uid, sharePrices }: { uid: string; sharePrices: boolean }) {
   const credits = useScanCreditsText()
@@ -195,6 +195,7 @@ function PrivacySection({ uid, sharePrices }: { uid: string; sharePrices: boolea
         )}
         <p className="text-xs text-gf-secondary mt-1">{t('web_scan_credits_hint')}</p>
       </div>
+      <CityField id="settings-city" />
     </section>
   )
 }

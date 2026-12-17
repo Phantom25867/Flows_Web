@@ -62,7 +62,7 @@ export const NAV: { title: string | null; items: PageMeta[] }[] = [
     items: [
       { id: 'reports', label: t('raporlar'), description: t('web_nav_reports_desc'), icon: BarChart3 },
       { id: 'categories', label: t('web_categories'), description: t('web_nav_categories_desc'), icon: Shapes },
-      { id: 'prices', label: t('market_prices_title'), description: t('web_nav_prices_desc'), icon: Tags },
+      { id: 'prices', label: t('products_title'), description: t('web_nav_prices_desc'), icon: Tags },
     ],
   },
   {

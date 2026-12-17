@@ -815,3 +815,14 @@ share_prices_ask_title	가격을 공유할까요?
 share_prices_ask_body	이 영수증의 상품 가격을 익명으로 공동 목록에 추가할 수 있습니다. 상품, 가격, 매장, 날짜만 공유됩니다. 설정에서 언제든지 끌 수 있습니다.
 share_prices_ask_yes	공유
 share_prices_ask_no	공유 안 함
+products_title	상품
+products_search_hint	상품 검색 (예: 우유)
+products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.
+products_start	상품을 검색해 어느 마트에서 언제 얼마였는지 확인하세요.
+products_city	도시
+products_city_select	도시 선택
+products_city_hint	이 도시 기준으로 결과가 표시됩니다. 비워 두면 모든 도시가 표시됩니다.
+products_all_cities	모든 도시
+products_mine	내 기록
+products_in_city	%1$s
+voice_price_saved	%1$s 가격을 저장했습니다.

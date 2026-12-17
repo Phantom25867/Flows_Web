@@ -1,15 +1,7 @@
 import { onSnapshot } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
-import { type ProductPrices, type ScanCredits, groupByProduct } from '../lib/marketPrices'
-import {
-  myRecentProductKeys,
-  priceIndexForProducts,
-  recentClaimsQuery,
-  recentPriceIndex,
-  scanCreditsFromDoc,
-  scanCreditsRef,
-  searchPriceIndex,
-} from '../lib/priceRepo'
+import { type PriceReport, type ScanCredits, filterSearchResults, searchPlan } from '../lib/marketPrices'
+import { scanCreditsFromDoc, scanCreditsRef, searchPriceReports } from '../lib/priceRepo'
 
 /** Fiş tarama hakkı belgesini canlı dinler. undefined: yükleniyor, null: belge yok (sıfırdan). */
 export function useScanCredits(uid: string): ScanCredits | null | undefined {
@@ -29,77 +21,51 @@ export function useScanCredits(uid: string): ScanCredits | null | undefined {
   return state
 }
 
-export interface PricesState {
-  /** undefined: yükleniyor. */
-  products: ProductPrices[] | undefined
-  error: boolean
-}
+export type ProductSearchState =
+  /** Sorguda aranacak kelime yok (başlangıç ekranı). */
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'error' }
+  /** allCities: sonuçlar şehir süzgeci olmadan (şehir yok ya da şehirde sonuç çıkmadı). */
+  | { status: 'done'; results: PriceReport[]; allCities: boolean }
 
 /**
- * Ana sayfa kartı: kullanıcının son paylaştığı en çok 3 ürünün zincir fiyatları (priceIndex).
- * Sahiplik kayıtları canlı dinlenir; telefondan yeni etiket eklenince kart da yenilenir.
+ * Ürün araması (spec EK 2 "Arama sorgusu ve eşleşme"): şehir varsa önce şehirli anahtarlarla,
+ * 30 gün ve kelime süzgecinden sonra sonuç yoksa tüm şehirlerle sorgulanır.
  */
-export function useMyRecentPrices(uid: string, maxProducts = 3): PricesState {
-  const [state, setState] = useState<PricesState>({ products: undefined, error: false })
+export function useProductSearch(text: string, city: string | null): ProductSearchState {
+  const [state, setState] = useState<ProductSearchState>({ status: 'idle' })
   useEffect(() => {
-    let alive = true
-    let run = 0
-    const unsub = onSnapshot(
-      recentClaimsQuery(uid),
-      (snap) => {
-        const id = ++run
-        const reportIds = snap.docs.map((d) => (typeof d.data().reportId === 'string' ? (d.data().reportId as string) : d.id))
-        void (async () => {
-          try {
-            const keys = await myRecentProductKeys(reportIds, maxProducts)
-            const entries = await priceIndexForProducts(keys)
-            const groups = groupByProduct(entries, Date.now())
-            // Kullanıcının paylaşım sırası korunur (en son paylaşılan en üstte).
-            groups.sort((a, b) => keys.indexOf(a.productKey) - keys.indexOf(b.productKey))
-            if (alive && id === run) setState({ products: groups, error: false })
-          } catch (e) {
-            console.warn('[Flows] fiyatlar okunamadı', e)
-            if (alive && id === run) setState({ products: [], error: true })
-          }
-        })()
-      },
-      (e) => {
-        console.warn('[Flows] paylaşılan fiyatlar okunamadı', e)
-        if (alive) setState({ products: [], error: true })
-      },
-    )
-    return () => {
-      alive = false
-      unsub()
+    const plan = searchPlan(text, city, Date.now())
+    if (!plan) {
+      setState({ status: 'idle' })
+      return
     }
-  }, [uid, maxProducts])
-  return state
-}
-
-/** Fiyat listesi: ön ek verilirse ürün araması, verilmezse en son güncellenen fiyatlar. */
-export function usePriceSearch(prefix: string | null): PricesState {
-  const [state, setState] = useState<PricesState>({ products: undefined, error: false })
-  useEffect(() => {
     let alive = true
+    setState({ status: 'loading' })
     // Yazarken her tuşta sorgu atılmasın.
     const timer = setTimeout(() => {
-      const load = prefix ? searchPriceIndex(prefix) : recentPriceIndex()
-      load
-        .then((entries) => {
-          if (!alive) return
-          const groups = groupByProduct(entries, Date.now())
-          if (prefix) groups.sort((a, b) => a.productName.localeCompare(b.productName))
-          setState({ products: groups, error: false })
-        })
-        .catch((e) => {
-          console.warn('[Flows] fiyat listesi okunamadı', e)
-          if (alive) setState({ products: [], error: true })
-        })
-    }, prefix ? 300 : 0)
+      void (async () => {
+        try {
+          if (plan.cityTokens) {
+            const local = filterSearchResults(await searchPriceReports(plan.cityTokens), plan.words, Date.now())
+            if (local.length) {
+              if (alive) setState({ status: 'done', results: local, allCities: false })
+              return
+            }
+          }
+          const all = filterSearchResults(await searchPriceReports(plan.globalTokens), plan.words, Date.now())
+          if (alive) setState({ status: 'done', results: all, allCities: true })
+        } catch (e) {
+          console.warn('[Flows] ürün araması yapılamadı', e)
+          if (alive) setState({ status: 'error' })
+        }
+      })()
+    }, 300)
     return () => {
       alive = false
       clearTimeout(timer)
     }
-  }, [prefix])
+  }, [text, city])
   return state
 }

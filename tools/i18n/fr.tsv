@@ -849,3 +849,14 @@ share_prices_ask_title	Partager les prix ?
 share_prices_ask_body	Nous pouvons ajouter anonymement les prix des produits de ce ticket à la liste commune. Seuls le produit, le prix, le magasin et la date sont partagés. Tu peux désactiver cela à tout moment dans les Réglages.
 share_prices_ask_yes	Partager
 share_prices_ask_no	Ne pas partager
+products_title	Produits
+products_search_hint	Rechercher un produit, ex. lait
+products_empty	Aucun prix partagé pour ce produit au cours des 30 derniers jours.
+products_start	Recherchez un produit : voyez dans quel magasin, à quelle date et à quel prix.
+products_city	Ville
+products_city_select	Choisir une ville
+products_city_hint	Les résultats sont affichés pour cette ville. Laissez vide pour toutes les villes.
+products_all_cities	Toutes les villes
+products_mine	À vous
+products_in_city	%1$s
+voice_price_saved	Prix de %1$s enregistré.

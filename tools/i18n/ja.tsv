@@ -815,3 +815,14 @@ share_prices_ask_title	価格を共有しますか？
 share_prices_ask_body	このレシートの商品価格を匿名で共有リストに追加できます。共有されるのは商品、価格、店舗、日付のみです。設定からいつでもオフにできます。
 share_prices_ask_yes	共有
 share_prices_ask_no	共有しない
+products_title	商品
+products_search_hint	商品を検索（例：牛乳）
+products_empty	過去30日間にこの商品の価格は共有されていません。
+products_start	商品を検索して、どの店でいつ、いくらだったかを確認しましょう。
+products_city	都市
+products_city_select	都市を選択
+products_city_hint	この都市の結果を表示します。空欄にするとすべての都市が対象になります。
+products_all_cities	すべての都市
+products_mine	自分
+products_in_city	%1$s
+voice_price_saved	%1$sの価格を保存しました。

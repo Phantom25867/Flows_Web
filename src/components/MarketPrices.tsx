@@ -1,15 +1,19 @@
-// Ortak market fiyatları: ana sayfa kartı ve fiyat listesinde ortak parçalar.
+// Ortak market fiyatları: ana sayfa "Ürünler" kartı ve Ürünler (arama) sayfasında ortak parçalar.
 // Fiyatlar herkese açık veridir; "bakiyeleri gizle" bunları maskelemez.
-import { Tags } from 'lucide-react'
+import { Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useApp } from '../AppContext'
+import basketArt from '../assets/urunler-sepet.svg'
 import { t, tp } from '../i18n'
-import { useMyRecentPrices, useScanCredits } from '../hooks/useMarketPrices'
+import { useScanCredits } from '../hooks/useMarketPrices'
 import { formatMoney } from '../lib/format'
-import { type PriceEntry, type ProductPrices, chainDisplayName, daysAgo, scanAllowance } from '../lib/marketPrices'
-import { CardChevron, TapCard } from './ui'
+import { type PriceReport, chainDisplayName, cityKey, daysAgo, scanAllowance } from '../lib/marketPrices'
+import { cleanCity } from '../lib/model'
+import { saveSettings } from '../lib/repo'
+import { TapCard } from './ui'
 
 /** Zincirin görünen adı; bilinmeyen market adı yoksa "Diğer market". */
-export const chainLabel = (e: Pick<PriceEntry, 'chain' | 'storeName'>) => chainDisplayName(e.chain, e.storeName) ?? t('label_store_other')
+export const chainLabel = (e: Pick<PriceReport, 'chain' | 'storeName'>) => chainDisplayName(e.chain, e.storeName) ?? t('label_store_other')
 
 /** "Bugün" ya da "3 gün önce". */
 export function priceAge(observedAt: number, now = Date.now()): string {
@@ -20,7 +24,7 @@ export function priceAge(observedAt: number, now = Date.now()): string {
 /** Fiyat, ülkenin sayı biçimi ve fiyatın kendi para birimiyle (binlik ayraç, para biriminin ondalığı). */
 export function usePriceText() {
   const { settings } = useApp()
-  return (e: Pick<PriceEntry, 'price' | 'currency'>) => formatMoney(e.price, e.currency, settings.country)
+  return (e: Pick<PriceReport, 'price' | 'currency'>) => formatMoney(e.price, e.currency, settings.country)
 }
 
 /** Kalan fiş tarama hakkı: "Kalan tarama hakkı: 10" + "Bu ay 7 ücretsiz + 3 kazanılmış". Yüklenirken null. */
@@ -35,75 +39,86 @@ export function useScanCreditsText(): { title: string; detail: string | null } |
 }
 
 /**
- * Ana sayfa kartı (Android/iOS "Market fiyatları" kartı): kalan tarama hakkı ve kullanıcının son
- * paylaştığı en çok 3 ürünün en ucuz zinciri. Web'de etiket eklenmez; boşken telefonu ve listeyi gösterir.
+ * Ana sayfa "Ürünler" kartı (Android/iOS ile aynı MARKET_PRICES kartı; adı spec EK 2 ile değişti).
+ * Sepet resmi kartı kaplar (sağa hizalı); üstünde soldan sağa siyah %62 → %0 karartma (genişliğin
+ * %65'ine kadar), yazılar beyaz; tema ne olursa olsun aynı görünür. Arama kutusu yalnız görünümdür:
+ * kartın tamamı Ürünler sayfasını açar, odak oradaki aramadadır.
  */
 export function MarketPricesCard({ onOpen }: { onOpen: () => void }) {
-  const { uid } = useApp()
   const credits = useScanCreditsText()
-  const { products } = useMyRecentPrices(uid)
-  const priceText = usePriceText()
-
   return (
-    <TapCard label={t('web_open', t('market_prices_title'))} onOpen={onOpen} className="p-5">
-      <div className="flex items-center justify-between mb-1">
-        <h3 className="font-bold flex items-center gap-2"><Tags size={17} className="text-gf-green" /> {t('market_prices_title')}</h3>
-        <CardChevron text={t('market_prices_open_list')} />
-      </div>
-      {credits && (
-        <p className="text-xs text-gf-secondary mb-3">
-          <span className="font-semibold text-white">{credits.title}</span>
-          {credits.detail && <> · {credits.detail}</>}
-        </p>
-      )}
-      {products === undefined ? (
-        <div className="skeleton h-14" aria-busy="true" />
-      ) : products.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gf-divider p-4 text-center">
-          <p className="text-sm text-gf-secondary">{t('web_market_prices_empty_web')}</p>
-          <button type="button" className="relative z-10 btn-ghost text-gf-green mt-2" onClick={onOpen}>
-            {t('market_prices_open_list')}
-          </button>
+    <TapCard label={t('web_open', t('products_title'))} onOpen={onOpen} className="overflow-hidden min-h-44 p-5 text-white">
+      <img
+        src={basketArt}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover object-right pointer-events-none select-none"
+      />
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(0,0,0,0.62)_0%,rgba(0,0,0,0)_65%)]" />
+      <div className="relative flex flex-col gap-3 w-[60%] min-w-56 max-w-sm [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
+        <h3 className="text-lg font-bold">{t('products_title')}</h3>
+        <div className="flex items-center gap-2 rounded-xl border border-white/30 bg-black/45 px-3 py-2.5 text-sm text-white/90 backdrop-blur-sm [text-shadow:none]">
+          <Search size={16} className="shrink-0" aria-hidden="true" />
+          <span className="truncate">{t('products_search_hint')}</span>
         </div>
-      ) : (
-        <ul className="grid sm:grid-cols-3 gap-2.5">
-          {products.map((p) => (
-            <CheapestTile key={p.productKey} product={p} priceText={priceText} />
-          ))}
-        </ul>
-      )}
+        {credits?.detail && <p className="text-xs font-semibold text-white">{credits.detail}</p>}
+      </div>
     </TapCard>
   )
 }
 
-function CheapestTile({ product, priceText }: { product: ProductPrices; priceText: (e: PriceEntry) => string }) {
-  const best = product.prices[0]!
+/**
+ * Şehir ayarı (settings/preferences.city): ürün aramasını bu şehre göre süzer; boşsa tüm şehirler.
+ * Odak çıkınca ya da Enter'da kaydedilir.
+ */
+export function CityField({ id = 'city', autoFocus = false, onDone }: { id?: string; autoFocus?: boolean; onDone?: () => void }) {
+  const { uid, settings } = useApp()
+  const [value, setValue] = useState(settings.city ?? '')
+  // Başka cihazdan değişirse alan da güncellenir.
+  useEffect(() => setValue(settings.city ?? ''), [settings.city])
+  const commit = () => {
+    const city = cleanCity(value)
+    if (city !== settings.city) void saveSettings(uid, { city })
+    setValue(city ?? '')
+    onDone?.()
+  }
   return (
-    <li className="rounded-xl bg-gf-bg/60 border border-gf-divider p-3 min-w-0">
-      <span className="block text-sm font-semibold truncate" title={product.productName}>{product.productName}</span>
-      <span className="block text-lg font-bold text-gf-green mt-0.5">{priceText(best)}</span>
-      <span className="block text-xs text-gf-secondary truncate">{t('market_prices_cheapest', chainLabel(best))}</span>
-      <span className="block text-[11px] text-gf-secondary/80">{priceAge(best.observedAt)}</span>
-    </li>
+    <div>
+      <label className="label" htmlFor={id}>{t('products_city')}</label>
+      <input
+        id={id}
+        className="input w-full"
+        value={value}
+        maxLength={40}
+        autoComplete="address-level2"
+        placeholder={t('products_city_select')}
+        autoFocus={autoFocus}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+        }}
+      />
+      <p className="text-xs text-gf-secondary mt-1">{t('products_city_hint')}</p>
+    </div>
   )
 }
 
-/** Fiyat listesinde bir ürün: zincir fiyatları ucuzdan pahalıya, en ucuzu vurgulu. */
-export function ProductPriceCard({ product }: { product: ProductPrices }) {
+/** Arama sonucu satırı: ürün adı; market · tarih · (kullanıcınınkinden farklıysa) şehir; fiyat. */
+export function ProductResultRow({ report, userCity }: { report: PriceReport; userCity: string | null }) {
   const priceText = usePriceText()
-  const now = Date.now()
+  const otherCity = report.city && cityKey(report.city) !== cityKey(userCity) ? report.city : null
   return (
-    <section className="card p-4">
-      <h3 className="font-bold truncate" title={product.productName}>{product.productName}</h3>
-      <ul className="mt-2 divide-y divide-gf-divider">
-        {product.prices.map((e, i) => (
-          <li key={e.key} className="flex items-center gap-3 py-2 text-sm">
-            <span className={`flex-1 min-w-0 truncate ${i === 0 ? 'font-semibold' : ''}`}>{chainLabel(e)}</span>
-            <span className="text-xs text-gf-secondary shrink-0">{priceAge(e.observedAt, now)}</span>
-            <span className={`shrink-0 font-bold tabular-nums ${i === 0 ? 'text-gf-green' : ''}`}>{priceText(e)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <li className="flex items-center gap-3 py-2.5">
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-semibold truncate" title={report.productName}>{report.productName}</div>
+        <div className="text-xs text-gf-secondary truncate">
+          {chainLabel(report)} · {priceAge(report.observedAt)}
+          {otherCity && <> · {t('products_in_city', otherCity)}</>}
+        </div>
+      </div>
+      <span className="shrink-0 font-bold tabular-nums">{priceText(report)}</span>
+    </li>
   )
 }
