@@ -810,3 +810,5 @@ cokme_raporlari_aciklama	Po awarii wysyłane są dane techniczne, bez kwot i wpi
 tekrarlayanlari_otomatik_isle	Automatycznie zapisuj płatności cykliczne
 tekrarlayanlari_otomatik_isle_aciklama	Dodaje wpis w dniu płatności; usuń go, jeśli nie zapłacono
 tekrarlayan_otomatik_islendi	Automatycznie zapisano płatności cykliczne: %1$d
+region_setup_country_hint	Wybierz kraj, w którym korzystasz z aplikacji. Kwoty będą wyświetlane w formacie tego kraju.
+region_setup_currency_hint	Zaproponowaliśmy walutę Twojego kraju. Zmień ją, jeśli chcesz; możesz to też zrobić później w Ustawieniach.

@@ -762,3 +762,5 @@ cokme_raporlari_aciklama	クラッシュ時に技術情報のみ送信します�
 tekrarlayanlari_otomatik_isle	定期支払いを自動で記録
 tekrarlayanlari_otomatik_isle_aciklama	支払日に記録を追加します。未払いなら削除できます
 tekrarlayan_otomatik_islendi	定期支払いを%1$d件自動で記録しました
+region_setup_country_hint	アプリを使う国を選択してください。金額はその国の形式で表示されます。
+region_setup_currency_hint	お住まいの国の通貨を提案しました。必要なら変更してください。後から設定でも変更できます。

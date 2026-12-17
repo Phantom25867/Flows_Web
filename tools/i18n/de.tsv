@@ -778,3 +778,5 @@ cokme_raporlari_aciklama	Bei einem Absturz werden technische Daten gesendet, kei
 tekrarlayanlari_otomatik_isle	Wiederkehrende Zahlungen automatisch buchen
 tekrarlayanlari_otomatik_isle_aciklama	Fügt den Eintrag am Fälligkeitstag hinzu; lösche ihn, wenn nicht bezahlt
 tekrarlayan_otomatik_islendi	%1$d wiederkehrende Zahlung(en) automatisch gebucht
+region_setup_country_hint	Wähle das Land, in dem du die App nutzt. Beträge werden im Format dieses Landes angezeigt.
+region_setup_currency_hint	Wir haben die Währung deines Landes vorgeschlagen. Ändere sie bei Bedarf; das geht auch später in den Einstellungen.

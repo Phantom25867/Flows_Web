@@ -778,3 +778,5 @@ cokme_raporlari_aciklama	Uygulama çökerse teknik bilgi gönderilir; tutar ve k
 tekrarlayanlari_otomatik_isle	Tekrarlayanları kendiliğinden işle
 tekrarlayanlari_otomatik_isle_aciklama	Günü gelince kaydı ekler; ödenmediyse silebilirsin
 tekrarlayan_otomatik_islendi	%1$d tekrarlayan ödeme kendiliğinden işlendi
+region_setup_country_hint	Uygulamayı kullandığın ülkeyi seç. Tutarlar bu ülkenin biçiminde gösterilir.
+region_setup_currency_hint	Seçtiğin ülkenin para birimini önerdik. İstersen değiştir; sonra Ayarlar'dan da değiştirebilirsin.

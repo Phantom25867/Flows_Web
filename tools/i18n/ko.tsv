@@ -762,3 +762,5 @@ cokme_raporlari_aciklama	앱이 멈추면 기술 정보만 보내며 금액과 �
 tekrarlayanlari_otomatik_isle	정기 결제 자동 기록
 tekrarlayanlari_otomatik_isle_aciklama	결제일에 기록을 추가합니다. 결제하지 않았다면 삭제하세요
 tekrarlayan_otomatik_islendi	정기 결제 %1$d건이 자동으로 기록되었습니다
+region_setup_country_hint	앱을 사용하는 국가를 선택하세요. 금액은 해당 국가의 형식으로 표시됩니다.
+region_setup_currency_hint	해당 국가의 통화를 추천했습니다. 원하면 변경하세요. 나중에 설정에서도 변경할 수 있습니다.

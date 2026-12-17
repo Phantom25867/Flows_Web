@@ -794,3 +794,5 @@ cokme_raporlari_aciklama	Si la app falla, se envían datos técnicos; nunca impo
 tekrarlayanlari_otomatik_isle	Registrar pagos recurrentes automáticamente
 tekrarlayanlari_otomatik_isle_aciklama	Añade el registro en su día; bórralo si no se pagó
 tekrarlayan_otomatik_islendi	%1$d pago(s) recurrente(s) registrado(s) automáticamente
+region_setup_country_hint	Elige el país donde usas la app. Los importes se muestran con el formato de ese país.
+region_setup_currency_hint	Te sugerimos la moneda de tu país. Cámbiala si quieres; también puedes hacerlo más tarde en Ajustes.
