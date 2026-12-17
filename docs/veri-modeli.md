@@ -37,6 +37,12 @@ households/{hid}                         aile (ortak bütçe alanı)
 households/{hid}/transactions/{txId}     aile işlemleri
 households/{hid}/budget/current          aile limitleri
 invites/{code}                           aile davet kodları
+
+users/{uid}/priceClaims/{id}             paylaştığım fiyat raporları (sahiplik)
+users/{uid}/labelKeys/{key}              hak kazandıran son etiketler (7 gün kuralı)
+users/{uid}/scanCredits/state            fiş tarama hakkı sayaçları
+prices/{id}                              ortak fiyat raporları (isimsiz)
+priceIndex/{chain__productKey}           zincir başına son kabul edilen fiyat
 ```
 
 ### `users/{uid}` (profil)
@@ -154,6 +160,7 @@ Yalnızca **cihazlar arasında aynı olması gereken** ayarlar:
 | `storyHorizonDays` | int | 7 | 3–30 |
 | `budgetAlertsEnabled` | bool | true | |
 | `paymentRemindersEnabled` | bool | true | |
+| `sharePrices` | bool | false | fişten fiyatları ortak listeye isimsiz paylaşma onayı (bkz. "Ortak market fiyatları") |
 | `updatedAt`, `updatedBy` | | | |
 
 Cihaza özel kalan ve **eşitlenmeyen** ayarlar: uygulama dili, tema, tek el modu, biyometrik kilit, bakiyeleri gizle, son yedek zamanı.
@@ -276,14 +283,134 @@ Kodu bilen her oturum açmış kullanıcı belgeyi tek tek okuyabilir (kodlar li
 
 Hesap silinirken, kişisel veriden **önce** aileden çıkılır: kullanıcı tek üyeyse aile silinir (önce `transactions`, `budget`, ailenin davet kodları, sonra `households/{hid}`); yöneticiyse yöneticilik en eski diğer üyeye devredilip ayrılınır; değilse yalnızca ayrılınır. Kullanıcının eklediği aile işlemleri ailede kalır (ortak kayıt oldukları için).
 
+## Ortak market fiyatları
+
+Kullanıcılar raf etiketinden ya da (izin verdilerse) taradıkları fişten ürün fiyatlarını **isimsiz** olarak ortak bir listeye ekler; herkes her ürünün market zincirlerindeki son fiyatını görür. Raf etiketinden kabul edilen her fiyat 1 fiş tarama hakkı kazandırır. Etiket ve fiş okuma telefonda (ML Kit / Vision) yapılır; fotoğraf sunucuya gönderilmez, yalnızca okunan ürün adı ve fiyat yazılır. Web fiyat yazmaz: listeyi, ana sayfa kartını, kalan tarama hakkını ve paylaşım ayarını gösterir.
+
+Kurallar (Aralık 2026):
+- Kabul edilen her etiket fiyatı = 1 fiş tarama hakkı. Etiket okunamazsa ekleme ve hak yoktur.
+- Fiyat bilinen son fiyatın 0,5x–2x aralığı dışındaysa fiyat paylaşılır ama indeks güncellenmez ve hak verilmez.
+- Aynı markette aynı ürün 7 gün içinde yeniden hak kazandırmaz (fiyat yine paylaşılır). Günde (UTC) en çok 10 etiketten hak.
+- Ücretsiz aylık fiş taraması istemcilerde tek sabittir: `FREE_MONTHLY_SCANS` (şimdilik 10; `null` = sınırsız). Tarama sınırı istemcide uygulanır; hak **kazanma** kurallarla sunucuda zorlanır.
+
+### Kimlik ve kişisel veri
+
+`prices` ve `priceIndex` belgelerinde kullanıcı kimliği (uid), ad, kart numarası, fiş numarası, adres, fiş toplamı ve ödeme yöntemi **yoktur**. Raporun sahibi yalnızca kullanıcının kendi ağacındaki `priceClaims` kaydından bilinir (silme ve "son paylaştıklarım" için); onu başkası okuyamaz. `city` şimdilik hep `null` yazılır (konum izni istenmez).
+
+### Anahtarlar
+
+- `productKey(ad)` (üç platformda birebir aynı): Türkçe katlama (`İ→i`, `I→ı`, yerel ayarsız küçük harf, `ç ğ ı ö ş ü â î û` → `c g i o s u a i u`, NFD + birleşik işaretler silinir); rakam↔harf geçişine boşluk; `[a-z0-9]` dışı her karakter boşluk; birim eşleme (`lt, litre, liter → l`; `gr, gram, grm → g`; `kilo, kgm → kg`; `ad, adt → adet`; `lu, li → li`; `x` atılır); parçalar `-` ile birleşir, 80 karakteri aşarsa son tam parçada kesilir; boşsa geçersiz. Örnek: `"Pınar Süt 1,5 Lt"` → `pinar-sut-1-5-l`.
+- `chain`: bilinen zincir kimliği (`bim, a101, sok, migros, carrefoursa, macrocenter, file, hakmar, tarim-kredi, bizim-toptan, metro, onur, mopas`) ya da "Diğer" için `x-` + `productKey(market adı)` (en çok 40 karakter).
+- İndeks ve etiket anahtarı: `chain + "__" + productKey`.
+- Rapor kimliği: 20 karakter `[A-Za-z0-9]` rastgele (Firestore otomatik kimliği gibi).
+
+### `prices/{id}`
+
+Herkese açık fiyat raporu. Oturum açmış herkes okur; yalnızca oluşturulur, güncellenmez. Yalnızca sahibi (`priceClaims` kaydı olan) silebilir.
+
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string | belge kimliğiyle aynı |
+| `productKey` | string | yukarıdaki algoritma, en çok 80 |
+| `productName` | string | görünen ad, 1–80 karakter |
+| `price` | number | > 0, < 1 000 000 |
+| `currency` | string | ISO 4217 (`TRY`) |
+| `chain` | string | zincir anahtarı, en çok 40 |
+| `storeName` | string \| null | yalnızca "Diğer" seçildiyse kullanıcının yazdığı ad (≤ 60); bilinen zincirde `null` |
+| `city` | string \| null | ≤ 40; şimdilik hep `null` |
+| `source` | string | `label` (raf etiketi) ya da `receipt` (fiş) |
+| `observedAt` | int | epoch ms; en çok 60 gün önce, en çok 1 gün sonra |
+| `createdAt` | timestamp | `serverTimestamp()` |
+
+Aynı yazımda `users/{uid}/priceClaims/{id}` oluşturulmalıdır (kurallar `getAfter` ile bakar).
+
+### `users/{uid}/priceClaims/{id}`
+
+| Alan | Tür | Not |
+|---|---|---|
+| `reportId` | string | `= id` |
+| `source` | string | raporun `source` değeriyle aynı |
+| `createdAt` | timestamp | `serverTimestamp()`; rapor da aynı yazımda oluşturulmuş olmalı |
+
+Yalnızca kullanıcının kendisi okur; yalnızca hesap silinirken (`deletingAt` sonrası) silinir.
+
+### `priceIndex/{chain__productKey}`
+
+Zincir başına son kabul edilen fiyat. Ana sayfa kartı ve fiyat listesi bunu okur. Sorgular tek alanlıdır (`productKey ==` / `in`, `productKey` aralığı, `lastAt` sıralaması), `firestore.indexes.json` gerekmez.
+
+| Alan | Tür | Not |
+|---|---|---|
+| `key` | string | belge kimliği, `chain + "__" + productKey` |
+| `chain`, `productKey`, `productName`, `storeName`, `price`, `currency`, `observedAt` | | `lastReportId` raporundaki değerlerle **aynı** olmalı |
+| `lastReportId` | string | aynı yazımda oluşturulan `prices` belgesi |
+| `lastAt` | timestamp | `serverTimestamp()` |
+| `count` | int | oluşturmada 1, her güncellemede +1 |
+
+Güncelleme yalnızca aynı para biriminde ve fiyat eskinin 0,5x–2x aralığındaysa **ya da** eski kayıt (`lastAt`) 30 günden eskiyse kabul edilir. Aralık dışı fiyatta istemci indeksi güncellemez; yalnızca `prices` + `priceClaims` yazar.
+
+### `users/{uid}/labelKeys/{chain__productKey}`
+
+| Alan | Tür | Not |
+|---|---|---|
+| `reportId` | string | aynı yazımda oluşturulan `source: 'label'` raporu |
+| `claimedAt` | timestamp | `serverTimestamp()` |
+
+Yalnızca hak kazanılırken yazılır; önceki kayıt 7 günden yeniyse yazım reddedilir.
+
+### `users/{uid}/scanCredits/state`
+
+| Alan | Tür | Not |
+|---|---|---|
+| `earned` | int | kazanılan toplam hak |
+| `spent` | int | harcanan kazanılmış hak, `spent ≤ earned` |
+| `dayIndex` | int | `floor(utcMillis / 86 400 000)` |
+| `dayLabels` | int | o gün hak kazandıran etiket sayısı, 0–10 |
+| `monthKey` | int | `yıl*100 + ay` (UTC, ay 1–12; Aralık 2026 → `202612`) |
+| `monthUsed` | int | `monthKey` ayında kullanılan ücretsiz tarama |
+| `lastLabelKey` | string | son hak kazandıran etiket anahtarı (≤ 130) |
+| `updatedAt`, `updatedBy` | | |
+
+Kalan tarama = `max(0, FREE_MONTHLY_SCANS − monthUsed (yalnızca monthKey bu aysa)) + (earned − spent)`. Belge yoksa bütün sayaçlar 0 sayılır.
+
+Kurallar üç tutarlı değişikliğe izin verir:
+- **Kazanma:** `earned + 1`; `dayIndex` bugün; `dayLabels` aynı gündeyse +1, değilse 1 (≤ 10); `lastLabelKey` anahtarına ait `labelKeys` ve `priceIndex` belgeleri aynı yazımda bu rapora yazılmış olmalı.
+- **Ücretsiz harcama:** yalnızca `monthKey`/`monthUsed` değişir (aynı ay +1, yeni ay 1).
+- **Kazanılmış haktan harcama:** yalnızca `spent + 1`.
+
+### `users/{uid}/settings/preferences.sharePrices`
+
+`bool`, yoksa `false`. Fişten fiyat paylaşma onayı; cihazlar arasında ortaktır (Android/iOS ilk bilinen-zincir fişinde bir kez sorar, Ayarlar → Gizlilik'ten değiştirilir; web'de de aynı yerdedir).
+
+### İstemci yazım sırası
+
+Etiket paylaşımı (giriş yapmış kullanıcı):
+1. Oku: `priceIndex/{key}`, `users/{uid}/labelKeys/{key}`, `users/{uid}/scanCredits/state`.
+2. `inBand` = indeks yok **ya da** eski `lastAt` 30 günden eski **ya da** (aynı para birimi ve `0,5 × eski ≤ fiyat ≤ 2 × eski`). `dup` = `labelKey` var ve `claimedAt` son 7 gün içinde. `dailyFull` = `state.dayIndex` bugün (UTC) ve `dayLabels ≥ 10`.
+3. `earn = inBand && !dup && !dailyFull`.
+4. Tek batch: `prices` + `priceClaims` + (`inBand` ise `priceIndex`: yoksa `count = 1`, varsa `count = eski + 1`) + (`earn` ise `labelKeys` + `scanCredits/state`). `serverTimestamp()` alanları: `prices.createdAt`, `priceClaims.createdAt`, `priceIndex.lastAt`, `labelKeys.claimedAt`, `state.updatedAt`; `updatedBy` = `android` | `ios` | `web`.
+5. `earn` varken `PERMISSION_DENIED` gelirse (saat farkı / yarış) bir kez `labelKeys` ve `state` olmadan tekrar denenir; sonuç "hak verilmedi" sayılır.
+
+Fişten paylaşım: yalnızca `sharePrices == true` ve zincir biliniyorsa; her ürün için **ayrı** batch: `prices` (`source: 'receipt'`) + `priceClaims` + (`inBand` ise `priceIndex`). `labelKeys` ve `state` yazılmaz. Ürün adı `priceLabel ?: name`, fiyat `unitPrice ?: amount` (miktar > 1 ise birim fiyat); indirim ve depozito satırları paylaşılmaz; en çok 30 ürün; `observedAt` = fiş zamanı.
+
+Fiş tarama hakkı: taramadan **önce** kalan > 0 mı bakılır (değilse "Tarama hakkın bitti" penceresi); OCR sonuç verdikten **sonra** harcanır: bu ayın `monthUsed < FREE` ise ücretsizden (`monthKey` bu ay; aynı ay +1, yeni ay 1), değilse `spent + 1`. `FREE_MONTHLY_SCANS` `null` ise sayaç yazılmaz. Giriş yapmamış kullanıcıda sayaç cihazda tutulur (yalnızca aylık ücretsiz). Harcama yazımı başarısız olursa tarama engellenmez.
+
+### Gösterim
+
+Ana sayfa kartı ve fiyat listesi `observedAt` değeri 90 günden eski fiyatları göstermez; bir üründe aynı para biriminde 3 ya da daha çok zincir varsa medyanın 0,5x–2x aralığı dışındaki fiyatlar elenir. Kart, kullanıcının son paylaştığı (en yeni `priceClaims` → `prices.productKey`) en çok 3 ürünün en ucuz zincirini gösterir; liste `productKey` ön ekiyle arar ve zincirleri ucuzdan pahalıya sıralar.
+
+### Hesap silmede
+
+`deletingAt` yazıldıktan sonra `priceClaims` listesindeki her `prices/{id}` silinir (hatalar yutulur; kurallar sahiplik kaydı dururken izin verir), ardından `priceClaims`, `labelKeys` ve `scanCredits` silinir. `priceIndex` kişisel veri içermediği için kalır; sonraki paylaşımlar onu günceller.
+
 ## Hesap silme
 
 Uygulama mağazaları uygulama içinden hesap silmeyi zorunlu tutar. Her istemci aynı sırayı izler:
 
 1. Kullanıcı yeniden kimlik doğrular (Firebase son girişin yakın zamanda olmasını ister).
-2. `users/{uid}` belgesine `deletingAt: serverTimestamp()` yazılır. Kurallar varsayılan hesabı, `budget/current` ve `settings/preferences` belgelerini ancak bundan sonra sildirir.
-3. Bütün alt koleksiyonlar (`transactions`, `categories`, `subcategories`, `budget`, `savingsContributions`, `settings`, `accounts`, `assets`, `assetTrades`) 400'lük toplu silmelerle silinir.
-4. `users/{uid}` silinir, ardından Firebase Auth kullanıcısı silinir ve cihazdaki yerel veri temizlenir.
+2. `users/{uid}` belgesine `deletingAt: serverTimestamp()` yazılır. Kurallar varsayılan hesabı, `budget/current`, `settings/preferences` ve fiyat kayıtlarını (`priceClaims`, `labelKeys`, `scanCredits`) ancak bundan sonra sildirir.
+3. Kullanıcının paylaştığı fiyatlar silinir: `priceClaims` listesindeki her `prices/{id}` (hatalar yutulur).
+4. Bütün alt koleksiyonlar (`transactions`, `categories`, `subcategories`, `budget`, `savingsContributions`, `settings`, `accounts`, `assets`, `assetTrades`, `priceClaims`, `labelKeys`, `scanCredits`) 400'lük toplu silmelerle silinir.
+5. `users/{uid}` silinir, ardından Firebase Auth kullanıcısı silinir ve cihazdaki yerel veri temizlenir.
 
 Yarıda kesilirse aynı adımlar baştan çalıştırılabilir.
 
