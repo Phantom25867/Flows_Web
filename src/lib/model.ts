@@ -70,6 +70,8 @@ export interface SharedSettings {
   storyHorizonDays: number
   budgetAlertsEnabled: boolean
   paymentRemindersEnabled: boolean
+  /** Fişten fiyatları ortak listeye isimsiz paylaşma onayı (yoksa false). */
+  sharePrices: boolean
 }
 
 export const DEFAULT_SETTINGS: SharedSettings = {
@@ -79,6 +81,7 @@ export const DEFAULT_SETTINGS: SharedSettings = {
   storyHorizonDays: 7,
   budgetAlertsEnabled: true,
   paymentRemindersEnabled: true,
+  sharePrices: false,
 }
 
 /**
@@ -358,6 +361,7 @@ export function settingsFromDoc(d: Raw | undefined, defaults: SharedSettings = D
     storyHorizonDays: clamp(num(d.storyHorizonDays) ?? 7, 3, 30),
     budgetAlertsEnabled: bool(d.budgetAlertsEnabled) ?? true,
     paymentRemindersEnabled: bool(d.paymentRemindersEnabled) ?? true,
+    sharePrices: bool(d.sharePrices) ?? false,
   }
 }
 
@@ -370,6 +374,7 @@ export function settingsPatchToDoc(patch: Partial<SharedSettings>): Raw {
   if (patch.storyHorizonDays !== undefined) out.storyHorizonDays = int(clamp(patch.storyHorizonDays, 3, 30))
   if (patch.budgetAlertsEnabled !== undefined) out.budgetAlertsEnabled = patch.budgetAlertsEnabled
   if (patch.paymentRemindersEnabled !== undefined) out.paymentRemindersEnabled = patch.paymentRemindersEnabled
+  if (patch.sharePrices !== undefined) out.sharePrices = patch.sharePrices
   return out
 }
 
