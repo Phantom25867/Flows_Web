@@ -137,3 +137,10 @@ web_vs_prev_same_day	frente al mismo día del periodo anterior
 web_welcome	Te damos la bienvenida a Flows
 web_welcome_name	Te damos la bienvenida a Flows, %1$s
 web_wrong_password	Contraseña incorrecta.
+web_market_prices_empty_web	Aún no hay precios compartidos. Añade etiquetas de estante en la app Flows de tu teléfono y gana 1 escaneo de ticket por cada una.
+web_nav_prices_desc	Últimos precios de productos compartidos en tiendas
+web_prices_recent	Precios actualizados recientemente
+web_prices_no_results	Ningún producto coincide con tu búsqueda.
+web_prices_load_failed	No se pudieron cargar los precios. Comprueba tu conexión e inténtalo de nuevo.
+web_prices_list_hint	Los precios provienen de aportes anónimos de los usuarios; se muestra el último precio conocido de cada tienda. Usa la app Flows en tu teléfono para añadir etiquetas.
+web_scan_credits_hint	Los tickets se escanean en el teléfono. Cada etiqueta de estante que añadas desde el teléfono te da 1 escaneo.

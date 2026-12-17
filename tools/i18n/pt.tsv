@@ -814,3 +814,36 @@ tekrarlayanlari_otomatik_isle_aciklama	Adiciona o registro no dia; apague se nã
 tekrarlayan_otomatik_islendi	%1$d pagamento(s) recorrente(s) registrado(s) automaticamente
 region_setup_country_hint	Escolha o país onde você usa o app. Os valores são exibidos no formato desse país.
 region_setup_currency_hint	Sugerimos a moeda do seu país. Altere se quiser; você também pode mudar depois em Configurações.
+market_prices_title	Preços de supermercado
+market_prices_empty	Ainda não há preços compartilhados. Fotografe uma etiqueta de prateleira e ganhe leituras de cupom.
+market_prices_add_label	Adicionar etiqueta
+market_prices_open_list	Lista de preços
+market_prices_search	Buscar produto
+market_prices_cheapest	Mais barato: %1$s
+market_prices_days_ago	há %1$s dias
+market_prices_today	Hoje
+scan_credits_left	Leituras restantes: %1$s
+scan_credits_detail	%1$s grátis este mês + %2$s ganhas
+scan_credits_unlimited	Leituras de cupom ilimitadas
+scan_credits_none_title	Sem leituras
+scan_credits_none_body	Suas leituras de cupom grátis deste mês acabaram. Adicione etiquetas de prateleira para ganhar 1 leitura por etiqueta.
+label_scan_title	Adicionar etiqueta de prateleira
+label_scan_hint	Fotografe a etiqueta inteira com o preço visível.
+label_unreadable	Não foi possível ler a etiqueta. Fotografe de novo com o preço visível.
+label_product	Produto
+label_price	Preço
+label_store	Mercado
+label_store_other	Outro mercado
+label_store_other_name	Nome do mercado
+label_share	Compartilhar
+label_credit_earned	Obrigado! Você ganhou 1 leitura de cupom.
+label_credit_none_duplicate	Preço compartilhado. Nenhuma leitura foi concedida porque você adicionou este produto neste mercado nos últimos 7 dias.
+label_credit_none_daily	Preço compartilhado. Você atingiu o limite de 10 etiquetas de hoje.
+label_credit_none_outlier	Preço compartilhado, mas nenhuma leitura foi concedida porque ele é muito diferente do preço conhecido.
+label_share_failed	Não foi possível compartilhar o preço. Verifique sua conexão e tente de novo.
+share_prices_setting	Compartilhar preços de cupons anonimamente
+share_prices_setting_desc	Produtos, preços, mercado e data dos seus cupons lidos são adicionados à lista de preços comum. Seu nome, dados do cartão, número do cupom e total não são compartilhados.
+share_prices_ask_title	Compartilhar preços?
+share_prices_ask_body	Podemos adicionar anonimamente os preços dos produtos deste cupom à lista comum. Só produto, preço, mercado e data são compartilhados. Você pode desativar quando quiser em Ajustes.
+share_prices_ask_yes	Compartilhar
+share_prices_ask_no	Não compartilhar

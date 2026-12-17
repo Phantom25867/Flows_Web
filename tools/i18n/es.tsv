@@ -814,3 +814,36 @@ tekrarlayanlari_otomatik_isle_aciklama	Añade el registro en su día; bórralo s
 tekrarlayan_otomatik_islendi	%1$d pago(s) recurrente(s) registrado(s) automáticamente
 region_setup_country_hint	Elige el país donde usas la app. Los importes se muestran con el formato de ese país.
 region_setup_currency_hint	Te sugerimos la moneda de tu país. Cámbiala si quieres; también puedes hacerlo más tarde en Ajustes.
+market_prices_title	Precios de supermercado
+market_prices_empty	Aún no hay precios compartidos. Fotografía una etiqueta de estante y gana escaneos de tickets.
+market_prices_add_label	Añadir etiqueta
+market_prices_open_list	Lista de precios
+market_prices_search	Buscar producto
+market_prices_cheapest	Más barato: %1$s
+market_prices_days_ago	hace %1$s días
+market_prices_today	Hoy
+scan_credits_left	Escaneos restantes: %1$s
+scan_credits_detail	%1$s gratis este mes + %2$s ganados
+scan_credits_unlimited	Escaneos de tickets ilimitados
+scan_credits_none_title	Sin escaneos
+scan_credits_none_body	Has usado los escaneos de tickets gratuitos de este mes. Añade etiquetas de estante y gana 1 escaneo por cada una.
+label_scan_title	Añadir etiqueta de estante
+label_scan_hint	Fotografía la etiqueta completa con el precio visible.
+label_unreadable	No se pudo leer la etiqueta. Vuelve a fotografiarla con el precio visible.
+label_product	Producto
+label_price	Precio
+label_store	Tienda
+label_store_other	Otra tienda
+label_store_other_name	Nombre de la tienda
+label_share	Compartir
+label_credit_earned	¡Gracias! Has ganado 1 escaneo de ticket.
+label_credit_none_duplicate	Precio compartido. No se otorgó escaneo porque añadiste este producto en esta tienda en los últimos 7 días.
+label_credit_none_daily	Precio compartido. Has alcanzado el límite de 10 etiquetas de hoy.
+label_credit_none_outlier	Precio compartido, pero no se otorgó escaneo porque es muy distinto del precio conocido.
+label_share_failed	No se pudo compartir el precio. Comprueba tu conexión e inténtalo de nuevo.
+share_prices_setting	Compartir precios de tickets de forma anónima
+share_prices_setting_desc	Los productos, precios, tienda y fecha de tus tickets escaneados se añaden a la lista de precios común. No se comparten tu nombre, los datos de tu tarjeta, el número del ticket ni el total.
+share_prices_ask_title	¿Compartir precios?
+share_prices_ask_body	Podemos añadir de forma anónima los precios de este ticket a la lista común. Solo se comparten producto, precio, tienda y fecha. Puedes desactivarlo cuando quieras en Ajustes.
+share_prices_ask_yes	Compartir
+share_prices_ask_no	No compartir

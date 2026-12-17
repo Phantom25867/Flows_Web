@@ -137,3 +137,10 @@ web_vs_prev_same_day	이전 기간 같은 날 대비
 web_welcome	Flows에 오신 것을 환영해요
 web_welcome_name	%1$s님, Flows에 오신 것을 환영해요
 web_wrong_password	비밀번호가 틀렸어요.
+web_market_prices_empty_web	아직 공유된 가격이 없어요. 휴대폰의 Flows 앱에서 매대 가격표를 추가하면 가격표마다 영수증 스캔 1회를 받을 수 있어요.
+web_nav_prices_desc	마트에서 공유된 최신 상품 가격
+web_prices_recent	최근 업데이트된 가격
+web_prices_no_results	검색과 일치하는 상품이 없어요.
+web_prices_load_failed	가격을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.
+web_prices_list_hint	가격은 사용자의 익명 공유로 모이며, 마트별로 알려진 최신 가격을 보여 줘요. 가격표는 휴대폰의 Flows 앱에서 추가할 수 있어요.
+web_scan_credits_hint	영수증 스캔은 휴대폰에서 해요. 휴대폰에서 매대 가격표를 추가할 때마다 스캔 1회를 받아요.

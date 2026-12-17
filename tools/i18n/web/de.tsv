@@ -137,3 +137,10 @@ web_vs_prev_same_day	ggü. demselben Tag im Vorzeitraum
 web_welcome	Willkommen bei Flows
 web_welcome_name	Willkommen bei Flows, %1$s
 web_wrong_password	Falsches Passwort.
+web_market_prices_empty_web	Noch keine geteilten Preise. Füge Regaletiketten in der Flows-App auf deinem Handy hinzu und verdiene 1 Beleg-Scan pro Etikett.
+web_nav_prices_desc	Aktuelle Produktpreise, geteilt aus Supermärkten
+web_prices_recent	Zuletzt aktualisierte Preise
+web_prices_no_results	Keine Produkte passen zu deiner Suche.
+web_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.
+web_prices_list_hint	Die Preise stammen aus anonymen Meldungen der Nutzer; für jeden Markt wird der zuletzt bekannte Preis angezeigt. Etiketten fügst du in der Flows-App auf deinem Handy hinzu.
+web_scan_credits_hint	Belege werden auf dem Handy gescannt. Jedes Regaletikett, das du dort hinzufügst, bringt 1 Scan.
