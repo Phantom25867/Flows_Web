@@ -17,6 +17,7 @@ import { useApp, type DisplayTransaction } from '../AppContext'
 import { formatDayMonth, formatPercent, formatShortMonth, t, tp } from '../i18n'
 import type { Page } from '../components/Sidebar'
 import { SpendingChart } from '../components/SpendingChart'
+import { SpendingSuggestionCard } from '../components/SpendingSuggestionCard'
 import { TransactionRow } from '../components/TransactionRow'
 import { CardChevron, TapCard } from '../components/ui'
 import { useFamily } from '../hooks/useFamily'
@@ -51,6 +52,8 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
   const startDay = settings.budgetStartDay
   const summary = useMemo(() => summarize(display, period, startDay), [display, period, startDay])
   const snap = useMemo(() => budgetSnapshot(display, contributions, period, startDay), [display, contributions, period, startDay])
+  // Harcama önerisi her zaman içinde bulunulan dönem için hesaplanır; geçmiş bir dönem seçilse de bugünü gösterir.
+  const nowSnap = useMemo(() => budgetSnapshot(display, contributions, periodOf(Date.now(), startDay), startDay), [display, contributions, startDay])
 
   // Harcama akışı: bu dönem (bugüne kadar) ve önceki dönemin aynı günleri.
   const flow = useMemo(() => {
@@ -242,6 +245,8 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
           )}
         </TapCard>
       </div>
+
+      <SpendingSuggestionCard snapshot={nowSnap} items={display} />
 
       {unconvertedCount > 0 && (
         <p className="text-xs text-gf-orange bg-gf-orange/10 border border-gf-orange/30 rounded-lg px-3 py-2">
