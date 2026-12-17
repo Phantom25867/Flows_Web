@@ -818,7 +818,7 @@ share_prices_ask_no	공유 안 함
 products_title	상품
 products_search_hint	상품 검색 (예: 우유)
 products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.
-products_start	상품을 검색해 어느 마트에서 언제 얼마였는지 확인하세요.
+products_start	상품을 검색해 어느 매장에서 언제 얼마였는지 확인하세요.
 products_city	도시
 products_city_select	도시 선택
 products_city_hint	이 도시 기준으로 결과가 표시됩니다. 비워 두면 모든 도시가 표시됩니다.

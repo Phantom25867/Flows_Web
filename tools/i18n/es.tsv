@@ -855,7 +855,7 @@ products_empty	No se han compartido precios de este producto en los últimos 30 
 products_start	Busca un producto: mira en qué tienda, en qué fecha y a qué precio.
 products_city	Ciudad
 products_city_select	Elegir ciudad
-products_city_hint	Los resultados se muestran para esta ciudad. Déjalo vacío para todas las ciudades.
+products_city_hint	Los resultados se muestran para esta ciudad. Déjalo vacío para ver todas las ciudades.
 products_all_cities	Todas las ciudades
 products_mine	Tuyo
 products_in_city	%1$s

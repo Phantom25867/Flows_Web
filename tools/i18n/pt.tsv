@@ -852,7 +852,7 @@ share_prices_ask_no	Não compartilhar
 products_title	Produtos
 products_search_hint	Buscar produto, ex.: leite
 products_empty	Nenhum preço compartilhado para este produto nos últimos 30 dias.
-products_start	Pesquise um produto: veja em qual mercado, em que data e por quanto.
+products_start	Busque um produto: veja em qual mercado, em que data e por quanto.
 products_city	Cidade
 products_city_select	Escolher cidade
 products_city_hint	Os resultados são mostrados para esta cidade. Deixe em branco para todas as cidades.
