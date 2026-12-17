@@ -219,7 +219,9 @@ Kişisel bütçe olduğu gibi kalır. Kullanıcı bunun yanında **bir** aileye 
 
 Kararlar (Aralık 2026):
 - Bir ailede en çok **6** üye olur. Aileyi kuran kişi **yöneticidir**: üye çıkarır, aileyi siler, ayrılırken yöneticiliği başka üyeye devreder.
-- Bütün üyeler bütün aile işlemlerini ekleyebilir, düzenleyebilir ve silebilir (çiftler için en basit kullanım). Kaydı ekleyen (`createdBy`) sonradan değişmez.
+- Bütün üyeler aile işlemi ekleyebilir. Bir kaydı yalnızca onu ekleyen üye ya da yönetici düzenler ve siler (Aralık 2026'dan beri; önceden herkes her kaydı değiştirebiliyordu). Kaydı ekleyen (`createdBy`) sonradan değişmez.
+- Aile özeti ve limitleri, ailenin ortak dönem başlangıcına (`periodStartDay`) göre hesaplanır; alan yoksa (eski aileler) her üye kendi `budgetStartDay` değerini kullanır.
+- "Aileye de ekle": kişisel gelir/gider eklerken açılırsa kaydın yeni kimlikli bir kopyası aileye yazılır (tekrarlama yok; özel kategori giderde `exp_general`, gelirde `inc_other` olur).
 - Davet: üye 6 karakterlik bir kod üretir, kod 7 gün geçerlidir ve süre içinde birden çok kişi kullanabilir. Kod e-posta ya da mesajla kullanıcının kendisi tarafından paylaşılır; uygulama kimseye bir şey göndermez.
 - Ücretli "Aile" planı: ödeme altyapısı henüz yok. Kapalı testte aile özelliği herkese açıktır; ödeme eklendiğinde yalnızca **aile kurmak** ücretli plana bağlanacak, davetle katılmak ücretsiz kalacak.
 
@@ -234,6 +236,7 @@ Kararlar (Aralık 2026):
 | `memberNames` | map<uid, string> | üyelerin görünen adı (en çok 100 karakter); her üye yalnızca kendi adını yazar |
 | `mainCurrency` | string | aile toplamlarının ve limitlerinin para birimi |
 | `joinCode` | string | son katılımda kullanılan davet kodu (kuralların daveti doğrulaması için); oluştururken yoktur |
+| `periodStartDay` | number | isteğe bağlı, 1–28. Ailenin ortak dönem başlangıç günü; kurulurken kurucunun `budgetStartDay` değeri yazılır, yalnızca yönetici değiştirir |
 | `createdAt` | number | epoch ms |
 | `updatedAt`, `updatedBy` | | |
 
@@ -243,10 +246,11 @@ Güncellemeler `updateDoc` ile yapılır (tam belge yazılmaz), böylece iki üy
 - **Ayrılma:** `{ memberUids: arrayRemove(uid), 'memberNames.<uid>': deleteField(), ... }`. Yönetici ayrılırken aynı yazımda `ownerUid`'i kalan bir üyeye verir; son üye ayrılmaz, aileyi siler.
 - **Üye çıkarma:** yalnızca yönetici, aynı biçimde başka üyenin kimliğiyle.
 - **Ad / para birimi:** herhangi bir üye `name` ve `mainCurrency` alanlarını değiştirebilir.
+- **Dönem başlangıcı:** yalnızca yönetici, `{ periodStartDay, updatedAt, updatedBy }`.
 
 ### `households/{hid}/transactions/{txId}`
 
-Kişisel işlemle aynı alanlar, artı `createdBy` (string, ekleyen üyenin uid'i; oluştururken yazan kişi olmalı, güncellemede değişemez). `accountId` `"family"`, `categoryId` yerleşik kategori kimliğidir. Transfer aile alanında kullanılmaz. Raporlar üye bazında `createdBy` ile, adlar `memberNames` ile gösterilir; ayrılmış üyenin adı yoksa "Eski üye" yazılır.
+Kişisel işlemle aynı alanlar, artı `createdBy` (string, ekleyen üyenin uid'i; oluştururken yazan kişi olmalı, güncellemede değişemez). Güncelleme ve silme yalnızca `createdBy` sahibine ya da ailenin yöneticisine açıktır. `accountId` `"family"`, `categoryId` yerleşik kategori kimliğidir. Transfer aile alanında kullanılmaz. Raporlar üye bazında `createdBy` ile, adlar `memberNames` ile gösterilir; ayrılmış üyenin adı yoksa "Eski üye" yazılır.
 
 ### `households/{hid}/budget/current`
 

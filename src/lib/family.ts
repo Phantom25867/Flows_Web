@@ -1,6 +1,7 @@
 // Aile bütçesi: saf modeller ve hesaplar. Android: data/family/FamilyModels.kt, iOS: Domain/FamilyModels.swift.
 // Veri modeli: docs/veri-modeli.md → "Aile bütçesi".
 import { t } from '../i18n'
+import { BUILT_IN_CATEGORIES } from './builtInCategories'
 import { type Budget, type Transaction, transactionFromDoc } from './model'
 
 export const MAX_MEMBERS = 6
@@ -18,6 +19,8 @@ export interface Household {
   memberNames: Record<string, string>
   mainCurrency: string
   createdAt: number
+  /** Ailenin ortak dönem başlangıç günü (1..28). Yoksa (eski aileler) her üye kendi gününü kullanır. */
+  periodStartDay: number | null
 }
 
 export interface FamilyTransaction extends Transaction {
@@ -52,6 +55,45 @@ export function householdFromDoc(id: string, d: Raw): Household | null {
     memberNames: names,
     mainCurrency: (str(d.mainCurrency) ?? 'TRY').toUpperCase(),
     createdAt: num(d.createdAt) ?? 0,
+    periodStartDay: parsePeriodStartDay(d.periodStartDay),
+  }
+}
+
+/** 1..28 arası tam sayı değilse null. */
+export function parsePeriodStartDay(v: unknown): number | null {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 28 ? v : null
+}
+
+export const clampPeriodStartDay = (day: number) => Math.min(28, Math.max(1, Math.round(day) || 1))
+
+/** Aile hesaplarında kullanılan dönem başlangıcı: ailenin ortak günü, yoksa üyenin kendi günü. */
+export const familyStartDay = (h: Household, personalStartDay: number) => h.periodStartDay ?? personalStartDay
+
+/** Aile kaydını yalnızca ekleyen ya da yönetici düzenler/siler (kurallarla aynı). */
+export const canEditFamilyTx = (h: Household, t: Pick<FamilyTransaction, 'createdBy'>, uid: string) =>
+  t.createdBy === uid || h.ownerUid === uid
+
+/**
+ * "Aileye de ekle": kişisel kaydın aileye yazılacak kopyası. Transfer aileye gitmez (null).
+ * Özel kategori ailede yoktur: giderde exp_general, gelirde inc_other kullanılır.
+ */
+export function familyCopyOf(p: Transaction, id: string, uid: string): FamilyTransaction | null {
+  if (p.type === 'TRANSFER') return null
+  const builtIn = BUILT_IN_CATEGORIES.find((c) => c.id === p.categoryId && c.type === p.type)
+  const sub = builtIn && p.subCategoryId && builtIn.subcategories.some((s) => s.id === p.subCategoryId) ? p.subCategoryId : null
+  return {
+    ...p,
+    id,
+    accountId: FAMILY_ACCOUNT_ID,
+    categoryId: builtIn ? builtIn.id : p.type === 'INCOME' ? 'inc_other' : 'exp_general',
+    subCategoryId: sub,
+    isAiScanned: false,
+    isRecurring: false,
+    recurringPeriod: null,
+    recurringId: null,
+    transferToAccountId: null,
+    transferToAmount: null,
+    createdBy: uid,
   }
 }
 

@@ -21,6 +21,7 @@ import { db } from './firebase'
 import {
   type FamilyTransaction,
   type Household,
+  clampPeriodStartDay,
   INVITE_DAYS,
   generateInviteCode,
   householdFromDoc,
@@ -39,7 +40,7 @@ export class FamilyError extends Error {}
 
 const cleanName = (n: string) => n.trim().slice(0, 100)
 
-export async function createHousehold(uid: string, displayName: string, name: string, mainCurrency: string): Promise<string> {
+export async function createHousehold(uid: string, displayName: string, name: string, mainCurrency: string, periodStartDay: number): Promise<string> {
   // Telefonlardaki gibi: sunucuda zaten bir aile varsa ikincisi kurulmaz.
   const existing = await getDocsFromServer(query(collection(db, 'households'), where('memberUids', 'array-contains', uid)))
   if (!existing.empty) throw new FamilyError(t('fam_err_already'))
@@ -51,6 +52,8 @@ export async function createHousehold(uid: string, displayName: string, name: st
     memberUids: [uid],
     memberNames: { [uid]: cleanName(displayName) },
     mainCurrency,
+    // Ailenin ortak dönem başlangıcı kurucunun kendi gününden başlar; yönetici sonra değiştirebilir.
+    periodStartDay: clampPeriodStartDay(periodStartDay),
     createdAt: Date.now(),
     ...writeMeta(),
   })
@@ -113,6 +116,11 @@ export async function removeMember(h: Household, uid: string): Promise<void> {
 
 export async function transferOwnership(h: Household, toUid: string): Promise<void> {
   await updateDoc(hRef(h.id), { ownerUid: toUid, ...writeMeta() })
+}
+
+/** Ailenin ortak dönem başlangıcı (yalnızca yönetici; kurallar da denetler). */
+export async function setPeriodStartDay(h: Household, day: number): Promise<void> {
+  await updateDoc(hRef(h.id), { periodStartDay: clampPeriodStartDay(day), ...writeMeta() })
 }
 
 export async function renameHousehold(h: Household, name: string): Promise<void> {

@@ -437,13 +437,44 @@ test('aile işlemleri: üyeler yazar, ekleyen kaydedilir ve değişmez', async (
   // Ekleyen başkası gösterilemez, alan zorunlu.
   await assertFails(setDoc(doc(bob(), 'households/h1/transactions/tx2'), familyTx({ id: 'tx2', createdBy: 'alice' })));
   await assertFails(setDoc(doc(bob(), 'households/h1/transactions/tx3'), tx({ id: 'tx3' })));
-  // Diğer üye düzenleyebilir ama ekleyeni değiştiremez.
-  await assertSucceeds(setDoc(ref(bob()), familyTx({ amount: 99 })));
-  await assertFails(setDoc(ref(bob()), familyTx({ createdBy: 'bob' })));
+  // Diğer üye başkasının kaydını okur ama düzenleyemez ve silemez.
   await assertSucceeds(getDoc(ref(bob())));
+  await assertFails(setDoc(ref(bob()), familyTx({ amount: 99 })));
+  await assertFails(deleteDoc(ref(bob())));
   await assertFails(getDoc(ref(carol())));
   await assertFails(setDoc(doc(carol(), 'households/h1/transactions/tx4'), familyTx({ id: 'tx4', createdBy: 'carol' })));
-  await assertSucceeds(deleteDoc(ref(bob())));
+  // Ekleyen kendi kaydını düzenler; ekleyen değiştirilemez.
+  await assertSucceeds(setDoc(ref(alice()), familyTx({ amount: 50 })));
+  await assertFails(setDoc(ref(alice()), familyTx({ createdBy: 'bob' })));
+});
+
+test('aile işlemleri: üye kendi kaydını, yönetici her kaydı düzenler ve siler', async () => {
+  await seedHousehold({ memberUids: ['alice', 'bob', 'carol'] });
+  const ref = (db, id) => doc(db, `households/h1/transactions/${id}`);
+  await assertSucceeds(setDoc(ref(bob(), 'b1'), familyTx({ id: 'b1', createdBy: 'bob' })));
+  await assertSucceeds(setDoc(ref(bob(), 'b1'), familyTx({ id: 'b1', createdBy: 'bob', amount: 12 })));
+  // Başka üye dokunamaz.
+  await assertFails(setDoc(ref(carol(), 'b1'), familyTx({ id: 'b1', createdBy: 'bob', amount: 13 })));
+  await assertFails(deleteDoc(ref(carol(), 'b1')));
+  // Yönetici düzenler ve siler; ekleyeni değiştiremez.
+  await assertSucceeds(setDoc(ref(alice(), 'b1'), familyTx({ id: 'b1', createdBy: 'bob', amount: 14 })));
+  await assertFails(setDoc(ref(alice(), 'b1'), familyTx({ id: 'b1', createdBy: 'alice', amount: 14 })));
+  await assertSucceeds(deleteDoc(ref(alice(), 'b1')));
+  // Üye kendi kaydını siler.
+  await assertSucceeds(setDoc(ref(carol(), 'c1'), familyTx({ id: 'c1', createdBy: 'carol' })));
+  await assertSucceeds(deleteDoc(ref(carol(), 'c1')));
+});
+
+test('aile: ortak dönem başlangıcı 1-28, yalnızca yönetici değiştirir', async () => {
+  await assertSucceeds(setDoc(doc(alice(), 'households/h1'), household({ periodStartDay: 15 })));
+  await assertFails(setDoc(doc(alice(), 'households/h2'), household({ id: 'h2', periodStartDay: 29 })));
+  await assertFails(setDoc(doc(alice(), 'households/h3'), household({ id: 'h3', periodStartDay: 0 })));
+  await assertFails(setDoc(doc(alice(), 'households/h4'), household({ id: 'h4', periodStartDay: '5' })));
+  await seedHousehold({ memberUids: ['alice', 'bob'], memberNames: { alice: 'A', bob: 'B' }, periodStartDay: 1 });
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { periodStartDay: 10, ...meta('web') }));
+  await assertSucceeds(updateDoc(doc(bob(), 'households/h1'), { 'memberNames.bob': 'Bobby', ...meta('web') }));
+  await assertSucceeds(updateDoc(doc(alice(), 'households/h1'), { periodStartDay: 10, ...meta('android') }));
+  await assertFails(updateDoc(doc(alice(), 'households/h1'), { periodStartDay: 31, ...meta('android') }));
 });
 
 test('aile bütçesi: üyeler limit yazar', async () => {

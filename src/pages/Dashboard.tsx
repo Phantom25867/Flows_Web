@@ -22,7 +22,7 @@ import { CardChevron, TapCard } from '../components/ui'
 import { useFamily } from '../hooks/useFamily'
 import { budgetSnapshot, periodLengthDays, upcomingPayments } from '../lib/budget'
 import { convert } from '../lib/currency'
-import { MAX_MEMBERS, familyLimitState, summarizeFamily } from '../lib/family'
+import { MAX_MEMBERS, familyLimitState, familyStartDay, summarizeFamily } from '../lib/family'
 import { findCategory } from '../lib/categories'
 import { iconFor } from '../lib/icons'
 import { periodLabel, periodOf, periodRange, samePeriod, shift, type Period } from '../lib/period'
@@ -373,7 +373,7 @@ function FamilyCard({ period, onOpen }: { period: Period; onOpen: () => void }) 
   const { uid, rates, money, settings } = useApp()
   const family = useFamily(uid)
   const h = family.household
-  const [start, end] = periodRange(period, settings.budgetStartDay)
+  const [start, end] = periodRange(period, h ? familyStartDay(h, settings.budgetStartDay) : settings.budgetStartDay)
   const summary = useMemo(
     () => (h ? summarizeFamily(family.transactions, start, end, (a, from) => convert(a, from, h.mainCurrency, rates)) : null),
     [h, family.transactions, start, end, rates],
