@@ -8,7 +8,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, serverTimestamp, writeBatch, deleteField,
-  collection, query, where, arrayUnion, arrayRemove,
+  collection, query, where, arrayUnion, arrayRemove, Timestamp,
 } from 'firebase/firestore';
 
 let env;
@@ -530,4 +530,178 @@ test('davet kodu: üye açar, en çok 7 gün, kodu bilen okur, listelenemez', as
   await assertFails(getDocs(collection(bob(), 'invites')));
   await assertFails(deleteDoc(doc(bob(), 'invites/ABC234')));
   await assertSucceeds(deleteDoc(doc(alice(), 'invites/ABC234')));
+});
+
+// ---------- Ortak market fiyatları ----------
+
+const TODAY = () => Math.floor(Date.now() / DAY);
+const daysAgo = (n) => Timestamp.fromMillis(Date.now() - n * DAY);
+
+function priceReport(id, o = {}) {
+  return {
+    id, productKey: 'sut-1-l', productName: 'Süt 1 L', price: 30, currency: 'TRY', chain: 'bim',
+    storeName: null, city: 'İstanbul', source: 'label', observedAt: Date.now(), createdAt: serverTimestamp(), ...o,
+  };
+}
+
+function indexDoc(report, count = 1) {
+  const key = `${report.chain}__${report.productKey}`;
+  return {
+    key, chain: report.chain, productKey: report.productKey, productName: report.productName,
+    storeName: report.storeName, price: report.price, currency: report.currency,
+    lastReportId: report.id, observedAt: report.observedAt, lastAt: serverTimestamp(), count,
+  };
+}
+
+function credits(o = {}) {
+  return {
+    earned: 0, spent: 0, dayIndex: 0, dayLabels: 0, monthKey: 0, monthUsed: 0, lastLabelKey: '', ...meta(), ...o,
+  };
+}
+
+/**
+ * Bir etiket ya da fiş kalemi için uygulamaların yazdığı toplu yazım.
+ * index: 'create' | 'update' | null, labelKey: etiket anahtarı yazılsın mı, credit: yazılacak hak belgesi ya da null.
+ */
+function priceBatch(db, uid, id, { report = {}, index = 'create', count = 1, labelKey = true, credit = null, claim = true } = {}) {
+  const r = priceReport(id, report);
+  const key = `${r.chain}__${r.productKey}`;
+  const b = writeBatch(db);
+  b.set(doc(db, 'prices', id), r);
+  if (claim) b.set(doc(db, 'users', uid, 'priceClaims', id), { reportId: id, source: r.source, createdAt: serverTimestamp() });
+  if (index) b.set(doc(db, 'priceIndex', key), indexDoc(r, count));
+  if (labelKey) b.set(doc(db, 'users', uid, 'labelKeys', key), { reportId: id, claimedAt: serverTimestamp() });
+  if (credit) b.set(doc(db, 'users', uid, 'scanCredits', 'state'), credits({ lastLabelKey: key, ...credit }));
+  return b.commit();
+}
+
+async function seed(path, value) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), path), value);
+  });
+}
+
+test('fiyat: etiket + sahiplik + indeks + hak tek yazımda geçer, herkes okur', async () => {
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00001', { credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+  await assertSucceeds(getDoc(doc(bob(), 'prices/rep_00001')));
+  await assertSucceeds(getDoc(doc(bob(), 'priceIndex/bim__sut-1-l')));
+  await assertSucceeds(getDocs(collection(bob(), 'prices')));
+  await assertFails(getDoc(doc(anon(), 'prices/rep_00001')));
+  // Sahiplik ve haklar yalnızca kişinin kendisine açık.
+  await assertSucceeds(getDoc(doc(alice(), 'users/alice/scanCredits/state')));
+  await assertFails(getDoc(doc(bob(), 'users/alice/priceClaims/rep_00001')));
+  await assertFails(getDoc(doc(bob(), 'users/alice/scanCredits/state')));
+});
+
+test('fiyat: sahiplik kaydı olmadan, kimlik ya da fazla alanla yazılamaz', async () => {
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00002', { claim: false, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00003', { report: { uid: 'alice' }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00004', { report: { price: 0 }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00005', { report: { productKey: 'Süt 1L' }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00006', { report: { source: 'manual' }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00007', { report: { observedAt: Date.now() - 90 * DAY }, index: null, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00008', { report: { createdAt: Timestamp.now() }, index: null, labelKey: false }));
+  // Başkasının adına sahiplik yazılamaz.
+  await assertFails(priceBatch(alice(), 'bob', 'rep_00009', { index: null, labelKey: false }));
+  // Fiş kalemi: etiket anahtarı ve hak olmadan geçer.
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00010', { report: { source: 'receipt' }, labelKey: false }));
+});
+
+test('fiyat: rapor değiştirilemez, yalnızca sahibi siler', async () => {
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00011', { index: null, labelKey: false }));
+  await assertFails(updateDoc(doc(alice(), 'prices/rep_00011'), { price: 1 }));
+  await assertFails(deleteDoc(doc(bob(), 'prices/rep_00011')));
+  await assertSucceeds(deleteDoc(doc(alice(), 'prices/rep_00011')));
+});
+
+test('fiyat indeksi: yeni fiyat eskinin yarısı ile iki katı arasında olmalı', async () => {
+  await seed('priceIndex/bim__sut-1-l', {
+    key: 'bim__sut-1-l', chain: 'bim', productKey: 'sut-1-l', productName: 'Süt 1 L', storeName: null,
+    price: 30, currency: 'TRY', lastReportId: 'old', observedAt: Date.now() - DAY, lastAt: daysAgo(1), count: 3,
+  });
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00012', { report: { price: 90 }, index: 'update', count: 4, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00013', { report: { price: 10 }, index: 'update', count: 4, labelKey: false }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00014', { report: { price: 33 }, index: 'update', count: 9, labelKey: false }));
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00015', { report: { price: 33 }, index: 'update', count: 4, labelKey: false }));
+  // Aralık dışı fiyat yine de rapor olarak kaydedilir, indeks değişmez.
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00016', { report: { price: 90 }, index: null, labelKey: false }));
+});
+
+test('fiyat indeksi: eski fiyat 30 günden eskiyse aralık aranmaz', async () => {
+  await seed('priceIndex/bim__sut-1-l', {
+    key: 'bim__sut-1-l', chain: 'bim', productKey: 'sut-1-l', productName: 'Süt 1 L', storeName: null,
+    price: 30, currency: 'TRY', lastReportId: 'old', observedAt: Date.now() - 40 * DAY, lastAt: daysAgo(40), count: 1,
+  });
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00017', { report: { price: 90 }, index: 'update', count: 2, labelKey: false }));
+});
+
+test('etiket hakkı: kabul edilen etiket 1 hak kazandırır, raporsuz hak yazılamaz', async () => {
+  // Rapor ve etiket anahtarı olmadan hak artırılamaz.
+  await assertFails(setDoc(doc(alice(), 'users/alice/scanCredits/state'),
+    credits({ earned: 1, dayIndex: TODAY(), dayLabels: 1, lastLabelKey: 'bim__sut-1-l' })));
+  // İki hak birden yazılamaz.
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00018', { credit: { earned: 2, dayIndex: TODAY(), dayLabels: 1 } }));
+  // Fiyat indeksi yazılmadan (aralık dışı fiyat) hak kazanılmaz.
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00019', { index: null, credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+  // Fişten gelen kalem hak kazandırmaz.
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00020', { report: { source: 'receipt' }, credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00021', { credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+});
+
+test('etiket hakkı: aynı markette aynı ürün 7 gün içinde yeniden hak kazandırmaz', async () => {
+  await seed('users/alice/labelKeys/bim__sut-1-l', { reportId: 'old', claimedAt: daysAgo(3) });
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00022', { credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+  // Hak olmadan fiyat yine eklenebilir.
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00023', { labelKey: false }));
+  // Başka markette aynı ürün hak kazandırır.
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00024', { report: { chain: 'a101' }, credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+});
+
+test('etiket hakkı: 7 gün geçince aynı ürün yeniden hak kazandırır', async () => {
+  await seed('users/alice/labelKeys/bim__sut-1-l', { reportId: 'old', claimedAt: daysAgo(8) });
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00025', { credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+});
+
+test('etiket hakkı: günde en çok 10 etiketten hak, ertesi gün sayaç sıfırlanır', async () => {
+  const state = { earned: 15, spent: 2, dayIndex: TODAY(), dayLabels: 10, monthKey: 202612, monthUsed: 3, lastLabelKey: 'x__y', updatedAt: new Date(), updatedBy: 'android' };
+  await seed('users/alice/scanCredits/state', state);
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00026', { credit: { earned: 16, spent: 2, dayIndex: TODAY(), dayLabels: 11, monthKey: 202612, monthUsed: 3 } }));
+  await assertFails(priceBatch(alice(), 'alice', 'rep_00027', { credit: { earned: 16, spent: 2, dayIndex: TODAY(), dayLabels: 10, monthKey: 202612, monthUsed: 3 } }));
+  await seed('users/alice/scanCredits/state', { ...state, dayIndex: TODAY() - 1 });
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00028', { credit: { earned: 16, spent: 2, dayIndex: TODAY(), dayLabels: 1, monthKey: 202612, monthUsed: 3 } }));
+});
+
+test('tarama hakkı: aylık ücretsiz ya da kazanılmış haktan birer birer harcanır', async () => {
+  const ref = doc(alice(), 'users/alice/scanCredits/state');
+  await assertSucceeds(setDoc(ref, credits({ monthKey: 202612, monthUsed: 1 })));
+  await assertSucceeds(setDoc(ref, credits({ monthKey: 202612, monthUsed: 2 })));
+  await assertFails(setDoc(ref, credits({ monthKey: 202612, monthUsed: 4 })));
+  await assertFails(setDoc(ref, credits({ monthKey: 202612, monthUsed: 0 })));
+  await assertSucceeds(setDoc(ref, credits({ monthKey: 202701, monthUsed: 1 })));
+  await assertFails(setDoc(ref, credits({ monthKey: 202612, monthUsed: 1 })));
+  // Kazanılmamış hak harcanamaz, kazanılmış hak birer birer harcanır.
+  await assertFails(setDoc(ref, credits({ spent: 1, monthKey: 202701, monthUsed: 1 })));
+  await seed('users/alice/scanCredits/state', { ...credits({ earned: 2, monthKey: 202701, monthUsed: 1 }), updatedAt: new Date() });
+  await assertSucceeds(setDoc(ref, credits({ earned: 2, spent: 1, monthKey: 202701, monthUsed: 1 })));
+  await assertFails(setDoc(ref, credits({ earned: 2, spent: 3, monthKey: 202701, monthUsed: 1 })));
+  await assertFails(setDoc(doc(alice(), 'users/alice/scanCredits/other'), credits({ monthKey: 202701, monthUsed: 1 })));
+});
+
+test('ayarlar: fiyat paylaşımı izni yalnızca açık/kapalı', async () => {
+  const ref = doc(alice(), 'users/alice/settings/preferences');
+  await assertSucceeds(setDoc(ref, { sharePrices: true, ...meta() }, { merge: true }));
+  await assertFails(setDoc(ref, { sharePrices: 'yes', ...meta() }, { merge: true }));
+});
+
+test('hesap silme: fiyat sahipliği, etiket anahtarları ve haklar silinir', async () => {
+  await assertSucceeds(priceBatch(alice(), 'alice', 'rep_00029', { credit: { earned: 1, dayIndex: TODAY(), dayLabels: 1 } }));
+  const db = alice();
+  await assertFails(deleteDoc(doc(db, 'users/alice/priceClaims/rep_00029')));
+  await assertFails(deleteDoc(doc(db, 'users/alice/scanCredits/state')));
+  await assertSucceeds(setDoc(doc(db, 'users/alice'), { uid: 'alice', email: 'a@example.com' }));
+  await assertSucceeds(setDoc(doc(db, 'users/alice'), { deletingAt: serverTimestamp() }, { merge: true }));
+  await assertSucceeds(deleteDoc(doc(db, 'prices/rep_00029')));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/priceClaims/rep_00029')));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/labelKeys/bim__sut-1-l')));
+  await assertSucceeds(deleteDoc(doc(db, 'users/alice/scanCredits/state')));
 });
