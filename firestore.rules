@@ -307,6 +307,13 @@ service cloud.firestore {
         && get(path).data.expiresAt > request.time.toMillis();
     }
 
+    // Kodu açan kişi hâlâ ailede olmalı ve katılan kişi olamaz: aileden çıkarılan ya da ayrılan biri,
+    // kendi açtığı eski kodla geri giremez; ayrılan üyenin paylaştığı kodlar da geçersiz olur.
+    function inviteCreatorOk(code) {
+      let creator = get(/databases/$(database)/documents/invites/$(code)).data.createdBy;
+      return creator in resource.data.memberUids && creator != request.auth.uid;
+    }
+
     function validHouseholdFields() {
       let d = data();
       return d.keys().hasOnly([
@@ -361,6 +368,7 @@ service cloud.firestore {
             && data().memberUids.toSet() == resource.data.memberUids.toSet().union([request.auth.uid].toSet())
             && data().memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([request.auth.uid])
             && validInviteFor(data().joinCode, hid)
+            && inviteCreatorOk(data().joinCode)
           )
           ||
           // 2) Üyenin düzenlemesi: ad ve para birimi; üye eklenemez.

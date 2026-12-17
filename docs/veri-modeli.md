@@ -222,7 +222,7 @@ Kararlar (Aralık 2026):
 - Bütün üyeler aile işlemi ekleyebilir. Bir kaydı yalnızca onu ekleyen üye ya da yönetici düzenler ve siler (Aralık 2026'dan beri; önceden herkes her kaydı değiştirebiliyordu). Kaydı ekleyen (`createdBy`) sonradan değişmez.
 - Aile özeti ve limitleri, ailenin ortak dönem başlangıcına (`periodStartDay`) göre hesaplanır; alan yoksa (eski aileler) her üye kendi `budgetStartDay` değerini kullanır.
 - "Aileye de ekle": kişisel gelir/gider eklerken açılırsa kaydın yeni kimlikli bir kopyası aileye yazılır (tekrarlama yok; özel kategori giderde `exp_general`, gelirde `inc_other` olur).
-- Davet: üye 6 karakterlik bir kod üretir, kod 7 gün geçerlidir ve süre içinde birden çok kişi kullanabilir. Kod e-posta ya da mesajla kullanıcının kendisi tarafından paylaşılır; uygulama kimseye bir şey göndermez.
+- Davet: üye 6 karakterlik bir kod üretir, kod 7 gün geçerlidir ve süre içinde birden çok kişi kullanabilir. Kod e-posta ya da mesajla kullanıcının kendisi tarafından paylaşılır; uygulama kimseye bir şey göndermez. Kodu açan kişi ailede kalmalıdır: ailedeki birinin açtığı kodla katılınır; aileden çıkarılan ya da ayrılan biri kendi açtığı eski kodla geri giremez, onun açtığı kodlar da geçersiz olur.
 - Ücretli "Aile" planı: ödeme altyapısı henüz yok. Kapalı testte aile özelliği herkese açıktır; ödeme eklendiğinde yalnızca **aile kurmak** ücretli plana bağlanacak, davetle katılmak ücretsiz kalacak.
 
 ### `households/{hid}`

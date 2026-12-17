@@ -392,6 +392,18 @@ test('aile: süresi dolmuş ya da başka aileye ait davet geçmez', async () => 
   await assertFails(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayUnion('bob'), joinCode: 'ABC234', ...meta('web') }));
 });
 
+test('aile: çıkarılan üye kendi açtığı eski kodla geri giremez', async () => {
+  // Bob üyeyken kod açmış, sonra yönetici onu çıkarmış.
+  await seedHousehold();
+  await seedInvite({ createdBy: 'bob' });
+  await assertFails(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayUnion('bob'), 'memberNames.bob': 'Bob', joinCode: 'ABC234', ...meta('web') }));
+  // Artık ailede olmayan birinin açtığı kod başkasına da geçmez.
+  await assertFails(updateDoc(doc(carol(), 'households/h1'), { memberUids: arrayUnion('carol'), 'memberNames.carol': 'Carol', joinCode: 'ABC234', ...meta('web') }));
+  // Ailedeki birinin yeni açtığı kodla geri dönebilir.
+  await seedInvite({ createdBy: 'alice' });
+  await assertSucceeds(updateDoc(doc(bob(), 'households/h1'), { memberUids: arrayUnion('bob'), 'memberNames.bob': 'Bob', joinCode: 'ABC234', ...meta('web') }));
+});
+
 test('aile: en fazla 6 üye', async () => {
   await seedHousehold({ memberUids: ['alice', 'u2', 'u3', 'u4', 'u5', 'u6'] });
   await seedInvite();
