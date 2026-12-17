@@ -1,4 +1,4 @@
-import { CalendarDays, Copy, Crown, Lock, LogOut, Minus, Pencil, Plus, Share2, Trash2, UserMinus, Users, X } from 'lucide-react'
+import { CalendarDays, Copy, Crown, Download, Lock, LogOut, Minus, Pencil, Plus, Share2, Trash2, UserMinus, Users, X } from 'lucide-react'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useApp } from '../AppContext'
 import { t } from '../i18n'
@@ -11,7 +11,9 @@ import {
   type Household,
   FAMILY_ACCOUNT_ID,
   MAX_MEMBERS,
+  canEditFamilyLimits,
   canEditFamilyTx,
+  familyCsv,
   familyLimitState,
   familyStartDay,
   isOwner,
@@ -240,7 +242,11 @@ function FamilyHome({ h, transactions, budget, period }: { h: Household; transac
           <section className="card p-4">
             <div className="flex items-center mb-3">
               <h3 className="font-bold mr-auto">{t('fam_tab_limits')}</h3>
-              <button type="button" className="btn-ghost" onClick={() => setLimits(true)}><Pencil size={14} /> {t('duzenle')}</button>
+              {canEditFamilyLimits(h, uid) ? (
+                <button type="button" className="btn-ghost" onClick={() => setLimits(true)}><Pencil size={14} /> {t('duzenle')}</button>
+              ) : (
+                <span className="text-xs text-gf-secondary inline-flex items-center gap-1"><Lock size={12} /> {t('fam_limits_owner_only')}</span>
+              )}
             </div>
             {Object.keys(budget.categoryLimits).length === 0 ? (
               <p className="text-sm text-gf-secondary">{t('fam_limits_hint', cur)}</p>
@@ -265,7 +271,7 @@ function FamilyHome({ h, transactions, budget, period }: { h: Household; transac
         </div>
       </div>
 
-      <Members h={h} />
+      <Members h={h} transactions={transactions} />
 
       {editing && (
         <FamilyTxDialog
@@ -277,7 +283,7 @@ function FamilyHome({ h, transactions, budget, period }: { h: Household; transac
           onClose={() => setEditing(null)}
         />
       )}
-      {limits && <LimitsDialog hid={h.id} budget={budget} currency={cur} onClose={() => setLimits(false)} />}
+      {limits && canEditFamilyLimits(h, uid) && <LimitsDialog hid={h.id} budget={budget} currency={cur} onClose={() => setLimits(false)} />}
     </div>
   )
 }
@@ -311,13 +317,16 @@ function FamilyRow({ t, h, locked, onClick }: { t: FamilyTransaction; h: Househo
 
 // ---------- Üyeler ve davet ----------
 
-function Members({ h }: { h: Household }) {
+function Members({ h, transactions }: { h: Household; transactions: FamilyTransaction[] }) {
   const { uid, settings } = useApp()
   const owner = isOwner(h, uid)
   const [invite, setInvite] = useState<{ code: string; expiresAt: number } | null>(() => lastOpenInvite(h.id))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // Ayrılma ya da silme onayı: önce dışa aktarmayı teklif eder.
+  const [confirm, setConfirm] = useState<{ title: string; text: string; action: () => Promise<unknown> } | null>(null)
+  const exportCsv = () => downloadFamilyCsv(h, transactions)
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true)
@@ -446,6 +455,16 @@ function Members({ h }: { h: Household }) {
         )}
       </div>
 
+      <div className="rounded-xl bg-gf-bg p-3 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold mr-auto">{t('fam_export')}</span>
+          <button type="button" className="btn-ghost text-xs" disabled={transactions.length === 0} onClick={exportCsv}>
+            <Download size={13} /> CSV
+          </button>
+        </div>
+        <p className="text-xs text-gf-secondary">{t('fam_export_hint')}</p>
+      </div>
+
       <div className="flex flex-wrap gap-2 pt-1">
         {!alone && (
           <button
@@ -453,11 +472,13 @@ function Members({ h }: { h: Household }) {
             className="btn-ghost text-gf-red"
             disabled={busy}
             onClick={() =>
-              window.confirm(
-                owner
+              setConfirm({
+                title: t('fam_leave'),
+                text: owner
                   ? t('fam_leave_confirm_admin', memberName(h, h.memberUids.find((m) => m !== uid) ?? ''))
                   : t('fam_leave_confirm'),
-              ) && void run(() => removeMember(h, uid))
+                action: () => removeMember(h, uid),
+              })
             }
           >
             <LogOut size={14} /> {t('fam_leave')}
@@ -469,8 +490,11 @@ function Members({ h }: { h: Household }) {
             className="btn-ghost text-gf-red"
             disabled={busy}
             onClick={() =>
-              window.confirm(alone ? t('fam_leave_confirm_last') : t('fam_delete_confirm')) &&
-              void run(() => deleteHousehold(h))
+              setConfirm({
+                title: t('fam_delete'),
+                text: alone ? t('fam_leave_confirm_last') : t('fam_delete_confirm'),
+                action: () => deleteHousehold(h),
+              })
             }
           >
             <Trash2 size={14} /> {t('fam_delete')}
@@ -478,8 +502,46 @@ function Members({ h }: { h: Household }) {
         )}
       </div>
       {msg && <p className="text-sm text-gf-red" role="alert">{msg}</p>}
+      {confirm && (
+        <Modal title={confirm.title} onClose={() => setConfirm(null)}>
+          <div className="space-y-3">
+            <p className="text-sm">{confirm.text}</p>
+            {transactions.length > 0 && <p className="text-xs text-gf-secondary">{t('fam_export_hint')}</p>}
+            <div className="flex flex-wrap justify-end gap-2">
+              {transactions.length > 0 && (
+                <button type="button" className="btn-ghost" onClick={exportCsv}>
+                  <Download size={14} /> {t('fam_export_first')}
+                </button>
+              )}
+              <button type="button" className="btn-ghost" onClick={() => setConfirm(null)}>{t('iptal')}</button>
+              <button
+                type="button"
+                className="btn-primary bg-gf-red"
+                disabled={busy}
+                onClick={() => {
+                  const action = confirm.action
+                  setConfirm(null)
+                  void run(action)
+                }}
+              >
+                {confirm.title}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </section>
   )
+}
+
+/** Aile kayıtlarını CSV olarak indirir (Excel uyumlu, UTF-8 BOM). */
+function downloadFamilyCsv(h: Household, transactions: FamilyTransaction[]) {
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + familyCsv(h, transactions)], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `flows-aile-${toDateInput(Date.now())}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 // ---------- Pencereler ----------

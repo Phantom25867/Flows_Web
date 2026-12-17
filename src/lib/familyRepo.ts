@@ -22,6 +22,7 @@ import {
   type FamilyTransaction,
   type Household,
   clampPeriodStartDay,
+  formerNameToKeep,
   INVITE_DAYS,
   generateInviteCode,
   householdFromDoc,
@@ -99,13 +100,18 @@ export async function joinWithCode(uid: string, displayName: string, code: strin
   }
 }
 
-/** Üyeyi çıkarır (kendisi ayrılıyorsa da). Yönetici ayrılıyorsa yöneticilik sıradaki üyeye geçer. */
-export async function removeMember(h: Household, uid: string): Promise<void> {
+/**
+ * Üyeyi çıkarır (kendisi ayrılıyorsa da). Yönetici ayrılıyorsa yöneticilik sıradaki üyeye geçer.
+ * Adı eski üye adı olarak saklanır, eklediği kayıtlarda görünmeye devam eder (hesap silinirken saklanmaz).
+ */
+export async function removeMember(h: Household, uid: string, keepName = true): Promise<void> {
   const patch: Record<string, unknown> = {
     memberUids: arrayRemove(uid),
     [`memberNames.${uid}`]: deleteField(),
     ...writeMeta(),
   }
+  const former = keepName ? formerNameToKeep(h, uid) : null
+  if (former) patch[`formerNames.${uid}`] = former
   if (uid === h.ownerUid) {
     const next = nextOwner(h, uid)
     if (!next) throw new FamilyError(t('fam_leave_confirm_last'))
@@ -154,7 +160,7 @@ export async function leaveAllHouseholds(uid: string): Promise<void> {
     const h = householdFromDoc(d.id, d.data())
     if (!h) continue
     if (h.memberUids.length <= 1) await deleteHousehold(h)
-    else await removeMember(h, uid)
+    else await removeMember(h, uid, false)
   }
 }
 
