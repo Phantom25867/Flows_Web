@@ -115,6 +115,7 @@ web_sync_connecting	Conectando…
 web_sync_offline	Offline, sincroniza depois
 web_sync_pending	Enviando…
 web_sync_synced	Sincronizado com todos os dispositivos
+web_write_failed	Não foi possível salvar sua última alteração. Recarregue a página e tente novamente.
 web_table	Tabela
 web_target	Meta
 web_target_already_reached	Você já atingiu sua meta.
@@ -136,3 +137,7 @@ web_vs_prev_same_day	em relação ao mesmo dia do período anterior
 web_welcome	Boas-vindas ao Flows
 web_welcome_name	Boas-vindas ao Flows, %1$s
 web_wrong_password	Senha incorreta.
+web_nav_prices_desc	Preços de produtos compartilhados recentemente nos mercados
+web_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
+web_products_phone_hint	Os preços vêm de compartilhamentos anônimos dos usuários. Preços de recibos e etiquetas de prateleira são adicionados pelo app Flows no celular.
+web_scan_credits_hint	Os cupons são lidos no celular. Cada etiqueta de prateleira que você adiciona pelo celular dá 1 leitura.
