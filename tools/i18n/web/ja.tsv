@@ -3,6 +3,7 @@ web_all_time	全期間
 web_amount_capped	目標を超えないよう金額を調整しました。
 web_auth_subtitle	スマホのFlowsアカウントでログインすると、データがすぐに同期されます。
 web_back_to_current	今期に戻る
+web_backup_hint	バックアップファイルはスマホの Flows と同じ形式なので、Android や iPhone でも復元できます。
 web_based_on_days#one	%1$s日分で計算
 web_based_on_days#other	%1$s日分で計算
 web_categories	カテゴリ
@@ -21,7 +22,9 @@ web_custom	カスタム
 web_custom_categories	カスタムカテゴリ
 web_daily_avg_spending	1日あたりの平均支出
 web_delete_confirm_word	削除
+web_edit_category	カテゴリを編集
 web_edit_limit	%1$sの上限を編集
+web_edit_subcategory	サブカテゴリを編集
 web_enter_title	タイトルを入力してください。
 web_expense_amount	支出 %1$s
 web_expense_breakdown	支出の内訳
@@ -33,6 +36,7 @@ web_greeting_day	こんにちは
 web_greeting_evening	こんばんは
 web_greeting_morning	おはようございます
 web_greeting_night	おやすみなさい
+web_icon	アイコン
 web_image_open_failed	この画像を開けませんでした。JPG または PNG をお試しください。
 web_income_sources	収入源
 web_income_spent	収入の使用率: %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	期間の経過: %1$s
 web_photo_removed	プロフィール写真を削除しました。
 web_plans_hint	プランをクリックして編集できます。変更はスマホにも反映されます。
 web_prev_period	前の期間
+web_price_web_hint	一部の価格ソースはブラウザから取得できません。その資産はスマホアプリで現在価格を表示し、Web では取得原価で計算します。
 web_profile	プロフィール
 web_reminders_phone	支払いリマインダーはスマホアプリから通知で届きます。
 web_remove_photo	写真を削除
@@ -110,11 +115,13 @@ web_spendable_this_period	今期の使える金額
 web_spending_by_category	カテゴリ別の支出
 web_spending_flow	支出の推移
 web_spent	使った金額
+web_stock_search_blocked	ブラウザでは株式検索が使えません。シンボルを正確に入力して（例: 7203.T、AAPL）追加してください。
 web_subcategory	サブカテゴリ
 web_sync_connecting	接続中…
 web_sync_offline	オフライン。後で同期されます
 web_sync_pending	送信中…
 web_sync_synced	すべての端末と同期済み
+web_use_symbol	シンボル「%1$s」を追加
 web_write_failed	最後の変更を保存できませんでした。ページを再読み込みしてもう一度お試しください。
 web_table	表
 web_target	目標

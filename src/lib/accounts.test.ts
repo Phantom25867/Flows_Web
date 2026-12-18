@@ -68,3 +68,14 @@ describe('hesap bakiyeleri (Android AccountBalances ile aynı)', () => {
     expect(accountFromDoc('x', { currencyCode: 'euro' })).toBeNull()
   })
 })
+
+describe('yatırım alım/satımı bakiyede', () => {
+  it('alım bağlı hesaptan düşer, satım ekler; hesapsız kayıt etkilemez (Android tradeMovements)', () => {
+    const acc = { id: 'b', name: 'Banka', type: 'BANK' as const, currencyCode: 'TRY', openingBalance: 1000, colorHex: '#38BDF8', sortOrder: 0, isArchived: false, createdAt: 0 }
+    const trade = (side: 'BUY' | 'SELL', cash: number | null, accountId: string | null = 'b') => ({
+      id: `${side}${cash}`, assetId: 'x', side, quantity: 1, unitPrice: 1, timestamp: 0, accountId, cashAmount: cash, note: '',
+    })
+    const balances = computeBalances([acc], [], null, [trade('BUY', 300), trade('SELL', 50), trade('BUY', 999, null), trade('BUY', null)])
+    expect(balances.get('b')?.balance).toBe(750)
+  })
+})

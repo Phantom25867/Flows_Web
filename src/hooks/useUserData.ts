@@ -4,6 +4,8 @@ import { categoryIdByName, mergeCategories } from '../lib/categories'
 import { db } from '../lib/firebase'
 import {
   type Account,
+  type Asset,
+  type AssetTrade,
   type Budget,
   type Contribution,
   type CustomCategory,
@@ -13,6 +15,7 @@ import {
   type Transaction,
   EMPTY_BUDGET,
   accountFromDoc,
+  assetFromDoc,
   EMPTY_PROFILE,
   DEFAULT_SETTINGS,
   browserDefaultSettings,
@@ -24,6 +27,7 @@ import {
   profileFromDoc,
   settingsFromDoc,
   subCategoryFromDoc,
+  tradeFromDoc,
   transactionFromDoc,
 } from '../lib/model'
 import { saveTransactions } from '../lib/repo'
@@ -42,6 +46,9 @@ export function useUserData(uid: string) {
   const [contributions, setContributions] = useState<Contribution[]>([])
   // Telefondaki hesaplar (banka, nakit, kart, birikim); bakiyeler işlemlerden hesaplanır.
   const [accounts, setAccounts] = useState<Account[]>([])
+  // Yatırımlar: alım/satımlar bağlı hesabın bakiyesini değiştirir (Android tradeMovements).
+  const [assets, setAssets] = useState<Asset[]>([])
+  const [trades, setTrades] = useState<AssetTrade[]>([])
   // Bulutta ayar belgesi yoksa ülke ve para birimi tarayıcı dilinden gelir (yalnızca gösterim; yazılmaz).
   const defaults = useMemo(() => browserDefaultSettings(), [])
   const [settings, setSettings] = useState<SharedSettings>(defaults)
@@ -115,6 +122,28 @@ export function useUserData(uid: string) {
         (snap) => setAccounts(snap.docs.map((d) => accountFromDoc(d.id, d.data())).filter((x): x is Account => !!x)),
         onError,
       ),
+      onSnapshot(
+        base('assets'),
+        (snap) =>
+          setAssets(
+            snap.docs
+              .map((d) => assetFromDoc(d.id, d.data()))
+              .filter((x): x is Asset => !!x)
+              .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt - b.createdAt),
+          ),
+        onError,
+      ),
+      onSnapshot(
+        base('assetTrades'),
+        (snap) =>
+          setTrades(
+            snap.docs
+              .map((d) => tradeFromDoc(d.id, d.data()))
+              .filter((x): x is AssetTrade => !!x)
+              .sort((a, b) => b.timestamp - a.timestamp),
+          ),
+        onError,
+      ),
       onSnapshot(doc(db, 'users', uid), (snap) => setProfile(profileFromDoc(snap.data())), onError),
       onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), { includeMetadataChanges: true }, (snap) => {
         if (!snap.metadata.fromCache) setSettingsDocExists(snap.exists())
@@ -136,7 +165,7 @@ export function useUserData(uid: string) {
     if (converted.length) void saveTransactions(uid, converted)
   }, [legacyCount, uid, categories, legacyCurrency])
 
-  return { transactions, categories, customCategories, customSubs, budget, contributions, accounts, settings, settingsDocExists, profile, loaded, sync, error }
+  return { transactions, categories, customCategories, customSubs, budget, contributions, accounts, assets, trades, settings, settingsDocExists, profile, loaded, sync, error }
 }
 
 export type UserData = ReturnType<typeof useUserData>

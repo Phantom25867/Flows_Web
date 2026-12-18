@@ -3,6 +3,7 @@ web_all_time	Sempre
 web_amount_capped	L'importo è stato limitato per non superare l'obiettivo.
 web_auth_subtitle	Accedi con l'account Flows del telefono; i tuoi dati si sincronizzano subito.
 web_back_to_current	Torna al periodo in corso
+web_backup_hint	Il file di backup ha lo stesso formato di Flows sul telefono, quindi puoi ripristinarlo anche su Android o iPhone.
 web_based_on_days#one	Su %1$s giorno
 web_based_on_days#other	Su %1$s giorni
 web_categories	Categorie
@@ -21,7 +22,9 @@ web_custom	Personalizzata
 web_custom_categories	Categorie personalizzate
 web_daily_avg_spending	Spesa media giornaliera
 web_delete_confirm_word	ELIMINA
+web_edit_category	Modifica categoria
 web_edit_limit	Modifica limite di %1$s
+web_edit_subcategory	Modifica sottocategoria
 web_enter_title	Inserisci un titolo.
 web_expense_amount	Spesa %1$s
 web_expense_breakdown	Ripartizione delle spese
@@ -33,6 +36,7 @@ web_greeting_day	Buon pomeriggio
 web_greeting_evening	Buonasera
 web_greeting_morning	Buongiorno
 web_greeting_night	Buonanotte
+web_icon	Icona
 web_image_open_failed	Impossibile aprire questa immagine. Prova un JPG o PNG.
 web_income_sources	Fonti di entrata
 web_income_spent	Entrate spese: %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	Periodo trascorso: %1$s
 web_photo_removed	La tua foto profilo è stata rimossa.
 web_plans_hint	Fai clic su un piano per modificarlo; la modifica compare anche sul telefono.
 web_prev_period	Periodo precedente
+web_price_web_hint	Alcune fonti di prezzo non sono leggibili dal browser; per questi asset l'app sul telefono mostra il prezzo attuale e il web usa il tuo costo.
 web_profile	Profilo
 web_reminders_phone	I promemoria di pagamento arrivano come notifiche dall'app sul telefono.
 web_remove_photo	Rimuovi foto
@@ -110,11 +115,13 @@ web_spendable_this_period	Disponibile da spendere in questo periodo
 web_spending_by_category	Spese per categoria
 web_spending_flow	Andamento delle spese
 web_spent	Speso
+web_stock_search_blocked	La ricerca di azioni non funziona nel browser. Scrivi il simbolo completo (es. ENI.MI, AAPL) e aggiungilo.
 web_subcategory	Sottocategoria
 web_sync_connecting	Connessione…
 web_sync_offline	Offline, si sincronizzerà più tardi
 web_sync_pending	Invio…
 web_sync_synced	Sincronizzato con tutti i dispositivi
+web_use_symbol	Aggiungi il simbolo "%1$s"
 web_write_failed	Non è stato possibile salvare l'ultima modifica. Ricarica la pagina e riprova.
 web_table	Tabella
 web_target	Obiettivo

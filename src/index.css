@@ -12,10 +12,32 @@
   --color-gf-blue: #38BDF8;
   --color-gf-secondary: #94A3B8;
   --color-gf-divider: #24303C;
+  --color-gf-card-hover: #1A232D;
+  --color-gf-text: #FFFFFF;
+  --color-gf-text-soft: #E2E8F0;
+  --color-gf-on-accent: #04140D;
+}
+
+/* Açık tema (Ayarlar → Bu cihaz → Tema modu). "text-white" yazı rengi olarak kullanıldığı için o da koyulaşır. */
+:root[data-theme="light"] {
+  --color-gf-bg: #F4F6F8;
+  --color-gf-surface: #FFFFFF;
+  --color-gf-card: #FFFFFF;
+  --color-gf-card-active: #E3E9EF;
+  --color-gf-card-hover: #F0F3F6;
+  --color-gf-green: #059669;
+  --color-gf-red: #DC2626;
+  --color-gf-orange: #D97706;
+  --color-gf-blue: #0284C7;
+  --color-gf-secondary: #5B6775;
+  --color-gf-divider: #DCE2E8;
+  --color-gf-text: #0F172A;
+  --color-gf-text-soft: #1E293B;
+  --color-white: #0F172A;
 }
 
 html, body, #root { min-height: 100%; }
-body { background-color: var(--color-gf-bg); color: #fff; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+body { background-color: var(--color-gf-bg); color: var(--color-gf-text); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
 /* Tutarlar alt alta hizalı dursun diye rakamlar eşit genişlikte (finans panellerinde standart). */
 body { font-variant-numeric: tabular-nums; }
 /* Telefonda dokunurken mavi parlama olmasın. */
@@ -41,20 +63,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
     border-radius: 0.75rem;
     padding: 0.6rem 0.8rem;
     font-size: 0.875rem;
-    color: #fff;
+    color: var(--color-gf-text);
     outline: none;
   }
   .input:focus { border-color: var(--color-gf-green); }
   .label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--color-gf-secondary); margin-bottom: 0.35rem; }
   .btn-primary {
-    background: var(--color-gf-green); color: #04140d; font-weight: 700; border-radius: 0.75rem;
+    background: var(--color-gf-green); color: var(--color-gf-on-accent); font-weight: 700; border-radius: 0.75rem;
     padding: 0.6rem 1rem; font-size: 0.875rem; transition: filter .15s;
   }
   .btn-primary:hover { filter: brightness(1.08); }
   .btn-primary:disabled { opacity: .5; }
   .btn-ghost {
     border: 1px solid var(--color-gf-divider); border-radius: 0.75rem; padding: 0.55rem 0.9rem;
-    font-size: 0.875rem; color: #e2e8f0; transition: background .15s;
+    font-size: 0.875rem; color: var(--color-gf-text-soft); transition: background .15s;
   }
   .btn-ghost:hover { background: var(--color-gf-card-active); }
   .card { background: var(--color-gf-surface); border: 1px solid var(--color-gf-divider); border-radius: 1rem; }

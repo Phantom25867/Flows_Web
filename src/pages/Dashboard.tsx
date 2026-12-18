@@ -137,7 +137,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
                   disabled={s.done}
                   className={`w-full h-full text-left flex items-start gap-3 rounded-xl border p-3 transition-colors ${s.done ? 'border-gf-green/30 bg-gf-green/5' : 'border-gf-divider hover:bg-gf-card'}`}
                 >
-                  <span className={`w-8 h-8 shrink-0 rounded-lg grid place-items-center ${s.done ? 'bg-gf-green text-[#04140d]' : 'bg-gf-card-active text-gf-secondary'}`}>
+                  <span className={`w-8 h-8 shrink-0 rounded-lg grid place-items-center ${s.done ? 'bg-gf-green text-gf-on-accent' : 'bg-gf-card-active text-gf-secondary'}`}>
                     {s.done ? <Check size={16} strokeWidth={3} /> : s.icon}
                   </span>
                   <span className="min-w-0">

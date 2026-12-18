@@ -53,7 +53,7 @@ export function TapCard({
 }) {
   return (
     <section
-      className={`card group relative transition-[transform,background-color,border-color] duration-150 hover:border-gf-secondary/50 hover:bg-[#1a232d] has-[>button:active]:scale-[0.985] has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-gf-green ${className}`}
+      className={`card group relative transition-[transform,background-color,border-color] duration-150 hover:border-gf-secondary/50 hover:bg-gf-card-hover has-[>button:active]:scale-[0.985] has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-gf-green ${className}`}
     >
       <button type="button" onClick={onOpen} aria-label={label} className="absolute inset-0 z-[1] rounded-[inherit] cursor-pointer outline-none" />
       {children}

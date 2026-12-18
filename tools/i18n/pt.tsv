@@ -177,6 +177,7 @@ raporlar	Relatórios
 gider_ekle	Adicionar despesa
 gelir_ekle	Adicionar receita
 net_akis	Fluxo líquido
+kullanilabilir	Disponível
 tasarruf_orani	Taxa de economia
 islem_adedi	Nº de transações
 onceki_ayin_ayni_gunune	em relação ao mesmo dia do mês anterior
@@ -701,7 +702,7 @@ drive_baglanti_kes_uyari	Seus backups no Drive são mantidos; você pode reconec
 baglantiyi_kes	Desconectar
 hesabi_sil	Excluir conta
 hesabi_sil_aciklama	Exclui permanentemente sua conta e todos os seus dados na nuvem
-hesabi_sil_uyari	Sua conta e todos os seus dados na nuvem (transações, categorias, orçamento, contas, investimentos, configurações) serão excluídos permanentemente. Os dados deste aparelho também serão excluídos. Seus backups no Google Drive não são excluídos. Esta ação não pode ser desfeita.
+hesabi_sil_uyari	Sua conta e todos os seus dados na nuvem (transações, categorias, orçamento, contas, investimentos, configurações, preços de mercado que você compartilhou) serão excluídos permanentemente. Os dados deste aparelho também serão excluídos. Seus backups no Google Drive não são excluídos. Esta ação não pode ser desfeita.
 hesap_silme_sifre	Sua senha para confirmar
 hesap_silme_google	Para confirmar, você precisará entrar novamente com sua conta Google.
 kalici_olarak_sil	Excluir permanentemente
@@ -812,6 +813,12 @@ cokme_raporlari_aciklama	Se o app falhar, são enviados dados técnicos; nunca v
 tekrarlayanlari_otomatik_isle	Registrar pagamentos recorrentes automaticamente
 tekrarlayanlari_otomatik_isle_aciklama	Adiciona o registro no dia; apague se não foi pago
 tekrarlayan_otomatik_islendi	%1$d pagamento(s) recorrente(s) registrado(s) automaticamente
+gunluk_hatirlatici	Lembrete diário
+gunluk_hatirlatici_aciklama	Avisa no horário escolhido se nada foi registrado hoje
+gonderim_saati	Horário do lembrete
+gunluk_hatirlatici_metin	Você ainda não registrou nada hoje. Não esqueça de adicionar seus gastos!
+gunluk_hatirlatici_test	Testar o lembrete agora
+n_3_acik	%1$s/3 ativados
 region_setup_country_hint	Escolha o país onde você usa o app. Os valores são exibidos no formato desse país.
 region_setup_currency_hint	Sugerimos a moeda do seu país. Altere se quiser; você também pode mudar depois em Configurações.
 market_prices_title	Preços de mercado
@@ -849,6 +856,10 @@ share_prices_ask_title	Compartilhar os preços?
 share_prices_ask_body	Podemos adicionar anonimamente os preços deste cupom à lista comum. Só produto, preço, mercado e data são compartilhados. Você pode desativar isso a qualquer momento em Configurações.
 share_prices_ask_yes	Compartilhar
 share_prices_ask_no	Não compartilhar
+android_label_reading	Lendo a etiqueta...
+android_label_credit_none	Preço compartilhado, mas esta etiqueta não rendeu leitura.
+android_label_retake	Tirar de novo
+android_market_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente novamente.
 products_title	Produtos
 products_search_hint	Buscar produto, ex.: leite
 products_empty	Nenhum preço compartilhado para este produto nos últimos 30 dias.

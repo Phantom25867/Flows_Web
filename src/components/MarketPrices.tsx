@@ -47,7 +47,7 @@ export function useScanCreditsText(): { title: string; detail: string | null } |
 export function MarketPricesCard({ onOpen }: { onOpen: () => void }) {
   const credits = useScanCreditsText()
   return (
-    <TapCard label={t('web_open', t('products_title'))} onOpen={onOpen} className="overflow-hidden min-h-44 p-5 text-white">
+    <TapCard label={t('web_open', t('products_title'))} onOpen={onOpen} className="overflow-hidden min-h-44 p-5 text-[#fff]">
       <img
         src={basketArt}
         alt=""
@@ -58,11 +58,11 @@ export function MarketPricesCard({ onOpen }: { onOpen: () => void }) {
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(0,0,0,0.62)_0%,rgba(0,0,0,0)_65%)]" />
       <div className="relative flex flex-col gap-3 w-[60%] min-w-56 max-w-sm [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
         <h3 className="text-lg font-bold">{t('products_title')}</h3>
-        <div className="flex items-center gap-2 rounded-xl border border-white/30 bg-black/45 px-3 py-2.5 text-sm text-white/90 backdrop-blur-sm [text-shadow:none]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#fff]/30 bg-black/45 px-3 py-2.5 text-sm text-[#fff]/90 backdrop-blur-sm [text-shadow:none]">
           <Search size={16} className="shrink-0" aria-hidden="true" />
           <span className="truncate">{t('products_search_hint')}</span>
         </div>
-        {credits?.detail && <p className="text-xs font-semibold text-white">{credits.detail}</p>}
+        {credits?.detail && <p className="text-xs font-semibold text-[#fff]">{credits.detail}</p>}
       </div>
     </TapCard>
   )

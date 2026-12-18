@@ -181,6 +181,7 @@ raporlar	Raporty
 gider_ekle	Dodaj wydatek
 gelir_ekle	Dodaj przychód
 net_akis	Przepływ netto
+kullanilabilir	Dostępne
 tasarruf_orani	Stopa oszczędności
 islem_adedi	Liczba transakcji
 onceki_ayin_ayni_gunune	w porównaniu z tym samym dniem poprzedniego miesiąca
@@ -717,7 +718,7 @@ drive_baglanti_kes_uyari	Kopie na Dysku zostaną zachowane; możesz połączyć 
 baglantiyi_kes	Odłącz
 hesabi_sil	Usuń konto
 hesabi_sil_aciklama	Trwale usuwa Twoje konto i wszystkie dane w chmurze
-hesabi_sil_uyari	Twoje konto i wszystkie dane w chmurze (transakcje, kategorie, budżet, konta, inwestycje, ustawienia) zostaną trwale usunięte. Dane na tym urządzeniu również zostaną usunięte. Kopie zapasowe na Dysku Google nie zostaną usunięte. Tej operacji nie można cofnąć.
+hesabi_sil_uyari	Twoje konto i wszystkie dane w chmurze (transakcje, kategorie, budżet, konta, inwestycje, ustawienia, udostępnione ceny w sklepach) zostaną trwale usunięte. Dane na tym urządzeniu również zostaną usunięte. Kopie zapasowe na Dysku Google nie zostaną usunięte. Tej operacji nie można cofnąć.
 hesap_silme_sifre	Twoje hasło do potwierdzenia
 hesap_silme_google	Aby potwierdzić, musisz ponownie zalogować się kontem Google.
 kalici_olarak_sil	Usuń trwale
@@ -828,6 +829,12 @@ cokme_raporlari_aciklama	Po awarii wysyłane są dane techniczne, bez kwot i wpi
 tekrarlayanlari_otomatik_isle	Automatycznie zapisuj płatności cykliczne
 tekrarlayanlari_otomatik_isle_aciklama	Dodaje wpis w dniu płatności; usuń go, jeśli nie zapłacono
 tekrarlayan_otomatik_islendi	Automatycznie zapisano płatności cykliczne: %1$d
+gunluk_hatirlatici	Codzienne przypomnienie
+gunluk_hatirlatici_aciklama	Przypomnij o wybranej porze, jeśli dziś nic nie zapisano
+gonderim_saati	Godzina przypomnienia
+gunluk_hatirlatici_metin	Dzisiaj nic jeszcze nie zapisałeś. Nie zapomnij dodać wydatków!
+gunluk_hatirlatici_test	Przetestuj przypomnienie teraz
+n_3_acik	Włączone: %1$s/3
 region_setup_country_hint	Wybierz kraj, w którym korzystasz z aplikacji. Kwoty będą wyświetlane w formacie tego kraju.
 region_setup_currency_hint	Zaproponowaliśmy walutę Twojego kraju. Zmień ją, jeśli chcesz; możesz to też zrobić później w Ustawieniach.
 market_prices_title	Ceny w sklepach
@@ -866,6 +873,10 @@ share_prices_ask_title	Udostępnić ceny?
 share_prices_ask_body	Możemy anonimowo dodać ceny produktów z tego paragonu do wspólnej listy. Udostępniane są tylko produkt, cena, sklep i data. W każdej chwili możesz to wyłączyć w Ustawieniach.
 share_prices_ask_yes	Udostępnij
 share_prices_ask_no	Nie udostępniaj
+android_label_reading	Odczytywanie etykiety...
+android_label_credit_none	Cena udostępniona, ale ta etykieta nie dała skanu.
+android_label_retake	Zrób ponownie
+android_market_prices_load_failed	Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.
 products_title	Produkty
 products_search_hint	Szukaj produktu, np. mleko
 products_empty	W ciągu ostatnich 30 dni nikt nie udostępnił ceny tego produktu.

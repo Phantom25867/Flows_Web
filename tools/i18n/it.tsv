@@ -177,6 +177,7 @@ raporlar	Report
 gider_ekle	Aggiungi uscita
 gelir_ekle	Aggiungi entrata
 net_akis	Flusso netto
+kullanilabilir	Disponibile
 tasarruf_orani	Tasso di risparmio
 islem_adedi	N. transazioni
 onceki_ayin_ayni_gunune	rispetto allo stesso giorno del mese scorso
@@ -701,7 +702,7 @@ drive_baglanti_kes_uyari	I backup su Drive restano; puoi ricollegarti quando vuo
 baglantiyi_kes	Scollega
 hesabi_sil	Elimina account
 hesabi_sil_aciklama	Elimina definitivamente il tuo account e tutti i tuoi dati nel cloud
-hesabi_sil_uyari	Il tuo account e tutti i tuoi dati nel cloud (transazioni, categorie, budget, conti, investimenti, impostazioni) verranno eliminati definitivamente. Verranno eliminati anche i dati su questo dispositivo. I backup su Google Drive non vengono eliminati. L'operazione non può essere annullata.
+hesabi_sil_uyari	Il tuo account e tutti i tuoi dati nel cloud (transazioni, categorie, budget, conti, investimenti, impostazioni, prezzi del supermercato condivisi) verranno eliminati definitivamente. Verranno eliminati anche i dati su questo dispositivo. I backup su Google Drive non vengono eliminati. L'operazione non può essere annullata.
 hesap_silme_sifre	La tua password per confermare
 hesap_silme_google	Per confermare ti verrà chiesto di accedere di nuovo con il tuo account Google.
 kalici_olarak_sil	Elimina definitivamente
@@ -812,6 +813,12 @@ cokme_raporlari_aciklama	Se l'app si arresta, vengono inviati dati tecnici; mai 
 tekrarlayanlari_otomatik_isle	Registra automaticamente i pagamenti ricorrenti
 tekrarlayanlari_otomatik_isle_aciklama	Aggiunge la voce nel giorno previsto; eliminala se non è stata pagata
 tekrarlayan_otomatik_islendi	%1$d pagamento/i ricorrente/i registrato/i automaticamente
+gunluk_hatirlatici	Promemoria giornaliero
+gunluk_hatirlatici_aciklama	Ti avvisa all'orario scelto se oggi non hai registrato nulla
+gonderim_saati	Orario del promemoria
+gunluk_hatirlatici_metin	Oggi non hai ancora registrato nulla. Non dimenticare di aggiungere le tue spese!
+gunluk_hatirlatici_test	Prova il promemoria ora
+n_3_acik	%1$s/3 attivi
 region_setup_country_hint	Scegli il paese in cui usi l'app. Gli importi vengono mostrati nel formato di quel paese.
 region_setup_currency_hint	Ti abbiamo suggerito la valuta del tuo paese. Cambiala se vuoi; puoi farlo anche più tardi nelle Impostazioni.
 market_prices_title	Prezzi del supermercato
@@ -849,6 +856,10 @@ share_prices_ask_title	Condividiamo i prezzi?
 share_prices_ask_body	Possiamo aggiungere in forma anonima i prezzi di questo scontrino all'elenco comune. Vengono condivisi solo prodotto, prezzo, negozio e data. Puoi disattivarlo quando vuoi nelle Impostazioni.
 share_prices_ask_yes	Condividi
 share_prices_ask_no	Non condividere
+android_label_reading	Lettura dell'etichetta...
+android_label_credit_none	Prezzo condiviso, ma questa etichetta non ha dato scansioni.
+android_label_retake	Scatta di nuovo
+android_market_prices_load_failed	Impossibile caricare i prezzi. Controlla la connessione e riprova.
 products_title	Prodotti
 products_search_hint	Cerca un prodotto, es. latte
 products_empty	Nessun prezzo condiviso per questo prodotto negli ultimi 30 giorni.

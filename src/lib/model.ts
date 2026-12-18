@@ -460,3 +460,107 @@ export function accountFromDoc(id: string, d: Raw): Account | null {
     createdAt: num(d.createdAt) ?? 0,
   }
 }
+
+// ---------- Yatırımlar ----------
+
+export type AssetKind = 'GOLD' | 'SILVER' | 'STOCK' | 'CRYPTO'
+export type AssetSource = 'ALTINKAYNAK' | 'GOLD_API' | 'YAHOO' | 'COINGECKO'
+export type TradeSide = 'BUY' | 'SELL'
+const ASSET_KINDS: AssetKind[] = ['GOLD', 'SILVER', 'STOCK', 'CRYPTO']
+const ASSET_SOURCES: AssetSource[] = ['ALTINKAYNAK', 'GOLD_API', 'YAHOO', 'COINGECKO']
+
+/** Android CloudModels.assetToMap ile aynı alanlar. */
+export interface Asset {
+  id: string
+  kind: AssetKind
+  source: AssetSource
+  symbol: string
+  name: string
+  /** GRAM, PIECE, OUNCE … (Android AssetUnit). */
+  unit: string
+  currencyCode: string
+  sortOrder: number
+  createdAt: number
+}
+
+export interface AssetTrade {
+  id: string
+  assetId: string
+  side: TradeSide
+  quantity: number
+  unitPrice: number
+  timestamp: number
+  /** Para çıkan/giren hesap; null ise hesaba yansımaz. */
+  accountId: string | null
+  /** Hesaba yansıyan tutar (hesabın biriminde); null ise quantity × unitPrice. */
+  cashAmount: number | null
+  note: string
+}
+
+export function assetToDoc(a: Asset): Raw {
+  return {
+    id: a.id,
+    kind: ASSET_KINDS.includes(a.kind) ? a.kind : 'STOCK',
+    source: ASSET_SOURCES.includes(a.source) ? a.source : 'YAHOO',
+    symbol: a.symbol.trim().slice(0, 64) || '?',
+    name: a.name.slice(0, 200),
+    unit: a.unit.slice(0, 16) || 'PIECE',
+    currencyCode: CURRENCY.test(a.currencyCode) ? a.currencyCode : 'TRY',
+    sortOrder: int(a.sortOrder),
+    createdAt: int(Math.max(0, a.createdAt)),
+    updatedBy: SOURCE,
+  }
+}
+
+export function assetFromDoc(id: string, d: Raw): Asset | null {
+  const kind = str(d.kind) as AssetKind | undefined
+  const source = str(d.source) as AssetSource | undefined
+  const symbol = str(d.symbol)
+  const currencyCode = str(d.currencyCode)
+  if (!kind || !ASSET_KINDS.includes(kind) || !source || !ASSET_SOURCES.includes(source) || !symbol || !currencyCode) return null
+  return {
+    id,
+    kind,
+    source,
+    symbol,
+    name: str(d.name) ?? '',
+    unit: str(d.unit) ?? 'PIECE',
+    currencyCode,
+    sortOrder: num(d.sortOrder) ?? 0,
+    createdAt: num(d.createdAt) ?? 0,
+  }
+}
+
+export function tradeToDoc(t: AssetTrade): Raw {
+  return {
+    id: t.id,
+    assetId: t.assetId,
+    side: t.side === 'SELL' ? 'SELL' : 'BUY',
+    quantity: money(t.quantity),
+    unitPrice: money(t.unitPrice),
+    timestamp: int(Math.max(0, t.timestamp)),
+    accountId: t.accountId ? t.accountId.slice(0, 128) : null,
+    cashAmount: t.cashAmount == null ? null : money(t.cashAmount),
+    note: t.note.slice(0, 2000),
+    updatedBy: SOURCE,
+  }
+}
+
+export function tradeFromDoc(id: string, d: Raw): AssetTrade | null {
+  const assetId = str(d.assetId)
+  const side = str(d.side)
+  const quantity = num(d.quantity)
+  const unitPrice = num(d.unitPrice)
+  if (!assetId || (side !== 'BUY' && side !== 'SELL') || quantity == null || !(quantity > 0) || unitPrice == null) return null
+  return {
+    id,
+    assetId,
+    side,
+    quantity,
+    unitPrice,
+    timestamp: num(d.timestamp) ?? 0,
+    accountId: str(d.accountId) ?? null,
+    cashAmount: num(d.cashAmount) ?? null,
+    note: str(d.note) ?? '',
+  }
+}
