@@ -1,6 +1,6 @@
 // Hesap bakiyeleri: Android data/accounts/Accounts.kt (AccountBalances) ile aynı kurallar.
 import { convert, currencyOf, type Rates } from './currency'
-import { DEFAULT_ACCOUNT_ID, type Account, type Transaction } from './model'
+import { DEFAULT_ACCOUNT_ID, type Account, type AssetTrade, type Transaction } from './model'
 
 export interface AccountBalance {
   /** Hesabın kendi para birimindeki bakiye. */
@@ -38,7 +38,12 @@ export function withDefaultAccount(accounts: Account[], mainCurrency: string): A
  * Hesabın biriminden farklı kayıtlar kurla çevrilir; kur yoksa tutar olduğu gibi eklenir ve
  * bakiye tahmini işaretlenir. Bilinmeyen hesaba ait kayıtlar yok sayılır.
  */
-export function computeBalances(accounts: Account[], transactions: Transaction[], rates: Rates | null): Map<string, AccountBalance> {
+export function computeBalances(
+  accounts: Account[],
+  transactions: Transaction[],
+  rates: Rates | null,
+  trades: AssetTrade[] = [],
+): Map<string, AccountBalance> {
   const byId = new Map(accounts.map((a) => [a.id, a]))
   const totals = new Map(accounts.map((a) => [a.id, a.openingBalance]))
   const approximate = new Set<string>()
@@ -64,6 +69,13 @@ export function computeBalances(accounts: Account[], transactions: Transaction[]
       if (received != null && Number.isFinite(received)) totals.set(target.id, (totals.get(target.id) ?? 0) + received)
       else add(target.id, t.amount, t.currencyCode)
     }
+  }
+  // Yatırım alım/satımları yalnızca bağlı hesabın bakiyesini değiştirir; gelir/gider sayılmaz (Android tradeMovements).
+  // cashAmount hesabın kendi birimindedir.
+  for (const tr of trades) {
+    const account = tr.accountId ? byId.get(tr.accountId) : undefined
+    if (!account || tr.cashAmount == null || !Number.isFinite(tr.cashAmount)) continue
+    totals.set(account.id, (totals.get(account.id) ?? 0) + (tr.side === 'SELL' ? tr.cashAmount : -tr.cashAmount))
   }
   return new Map([...totals].map(([id, balance]) => [id, { balance, approximate: approximate.has(id) }]))
 }
@@ -103,6 +115,9 @@ export function accountName(a: Account, defaultName: string): string {
 }
 
 /** Hesapta kayıt var mı (silinemez, birimi değişmez). */
-export function accountHasRecords(accountId: string, transactions: Transaction[]): boolean {
-  return transactions.some((t) => (t.accountId || DEFAULT_ACCOUNT_ID) === accountId || t.transferToAccountId === accountId)
+export function accountHasRecords(accountId: string, transactions: Transaction[], trades: AssetTrade[] = []): boolean {
+  return (
+    transactions.some((t) => (t.accountId || DEFAULT_ACCOUNT_ID) === accountId || t.transferToAccountId === accountId) ||
+    trades.some((tr) => tr.accountId === accountId)
+  )
 }

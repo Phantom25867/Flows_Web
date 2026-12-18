@@ -3,6 +3,7 @@ web_all_time	Cały okres
 web_amount_capped	Kwotę ograniczono, aby nie przekroczyć celu.
 web_auth_subtitle	Zaloguj się kontem Flows z telefonu; dane zsynchronizują się natychmiast.
 web_back_to_current	Wróć do bieżącego okresu
+web_backup_hint	Plik kopii ma ten sam format co Flows w telefonie, więc możesz go przywrócić także na Androidzie lub iPhonie.
 web_based_on_days#few	Na podstawie %1$s dni
 web_based_on_days#many	Na podstawie %1$s dni
 web_based_on_days#one	Na podstawie %1$s dnia
@@ -23,7 +24,9 @@ web_custom	Własna
 web_custom_categories	Własne kategorie
 web_daily_avg_spending	Średnie dzienne wydatki
 web_delete_confirm_word	USUŃ
+web_edit_category	Edytuj kategorię
 web_edit_limit	Edytuj limit: %1$s
+web_edit_subcategory	Edytuj podkategorię
 web_enter_title	Wpisz tytuł.
 web_expense_amount	Wydatek %1$s
 web_expense_breakdown	Podział wydatków
@@ -35,6 +38,7 @@ web_greeting_day	Dzień dobry
 web_greeting_evening	Dobry wieczór
 web_greeting_morning	Dzień dobry
 web_greeting_night	Dobranoc
+web_icon	Ikona
 web_image_open_failed	Nie można otworzyć tego obrazu. Spróbuj JPG lub PNG.
 web_income_sources	Źródła przychodów
 web_income_spent	Wydano z przychodu: %1$s
@@ -95,6 +99,7 @@ web_period_elapsed	Upłynęło z okresu: %1$s
 web_photo_removed	Zdjęcie profilowe zostało usunięte.
 web_plans_hint	Kliknij plan, aby go edytować; zmiana pojawi się też w telefonie.
 web_prev_period	Poprzedni okres
+web_price_web_hint	Niektórych źródeł cen nie da się odczytać w przeglądarce; dla tych aktywów aplikacja w telefonie pokazuje bieżącą cenę, a web liczy według kosztu.
 web_profile	Profil
 web_reminders_phone	Przypomnienia o płatnościach przychodzą jako powiadomienia z aplikacji na telefonie.
 web_remove_photo	Usuń zdjęcie
@@ -116,11 +121,13 @@ web_spendable_this_period	Do wydania w tym okresie
 web_spending_by_category	Wydatki według kategorii
 web_spending_flow	Przebieg wydatków
 web_spent	Wydano
+web_stock_search_blocked	Wyszukiwanie akcji nie działa w przeglądarce. Wpisz pełny symbol (np. PKO.WA, AAPL) i dodaj go.
 web_subcategory	Podkategoria
 web_sync_connecting	Łączenie…
 web_sync_offline	Offline, synchronizacja później
 web_sync_pending	Wysyłanie…
 web_sync_synced	Zsynchronizowano ze wszystkimi urządzeniami
+web_use_symbol	Dodaj symbol „%1$s”
 web_write_failed	Nie udało się zapisać ostatniej zmiany. Odśwież stronę i spróbuj ponownie.
 web_table	Tabela
 web_target	Cel

@@ -3,6 +3,7 @@ web_all_time	Gesamter Zeitraum
 web_amount_capped	Der Betrag wurde begrenzt, damit das Ziel nicht überschritten wird.
 web_auth_subtitle	Melde dich mit dem Flows-Konto von deinem Handy an; deine Daten werden sofort synchronisiert.
 web_back_to_current	Zurück zum aktuellen Zeitraum
+web_backup_hint	Die Sicherungsdatei hat dasselbe Format wie Flows auf dem Handy und lässt sich auch auf Android oder dem iPhone wiederherstellen.
 web_based_on_days#one	Basierend auf %1$s Tag
 web_based_on_days#other	Basierend auf %1$s Tagen
 web_categories	Kategorien
@@ -21,7 +22,9 @@ web_custom	Eigene
 web_custom_categories	Eigene Kategorien
 web_daily_avg_spending	Durchschnittliche Tagesausgaben
 web_delete_confirm_word	LÖSCHEN
+web_edit_category	Kategorie bearbeiten
 web_edit_limit	Limit für %1$s bearbeiten
+web_edit_subcategory	Unterkategorie bearbeiten
 web_enter_title	Gib einen Titel ein.
 web_expense_amount	Ausgabe %1$s
 web_expense_breakdown	Ausgabenverteilung
@@ -33,6 +36,7 @@ web_greeting_day	Guten Tag
 web_greeting_evening	Guten Abend
 web_greeting_morning	Guten Morgen
 web_greeting_night	Gute Nacht
+web_icon	Symbol
 web_image_open_failed	Dieses Bild konnte nicht geöffnet werden. Versuche JPG oder PNG.
 web_income_sources	Einnahmequellen
 web_income_spent	Einnahmen ausgegeben: %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	Zeitraum vergangen: %1$s
 web_photo_removed	Dein Profilbild wurde entfernt.
 web_plans_hint	Klicke auf einen Plan, um ihn zu bearbeiten; die Änderung erscheint auch auf dem Handy.
 web_prev_period	Vorheriger Zeitraum
+web_price_web_hint	Manche Preisquellen sind im Browser nicht lesbar; für diese Werte zeigt die Handy-App den aktuellen Preis, das Web rechnet mit deinen Kosten.
 web_profile	Profil
 web_reminders_phone	Zahlungserinnerungen kommen als Benachrichtigungen aus der Handy-App.
 web_remove_photo	Foto entfernen
@@ -110,11 +115,13 @@ web_spendable_this_period	In diesem Zeitraum verfügbar
 web_spending_by_category	Ausgaben nach Kategorie
 web_spending_flow	Ausgabenverlauf
 web_spent	Ausgegeben
+web_stock_search_blocked	Die Aktiensuche funktioniert im Browser nicht. Gib das vollständige Symbol ein (z. B. SAP.DE, AAPL) und füge es hinzu.
 web_subcategory	Unterkategorie
 web_sync_connecting	Verbinden…
 web_sync_offline	Offline, wird später synchronisiert
 web_sync_pending	Wird gesendet…
 web_sync_synced	Mit allen Geräten synchronisiert
+web_use_symbol	Symbol „%1$s“ hinzufügen
 web_write_failed	Deine letzte Änderung konnte nicht gespeichert werden. Lade die Seite neu und versuche es erneut.
 web_table	Tabelle
 web_target	Ziel

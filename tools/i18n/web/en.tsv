@@ -3,6 +3,7 @@ web_all_time	All time
 web_amount_capped	The amount was capped so you don't exceed your goal.
 web_auth_subtitle	Sign in with the Flows account from your phone; your data syncs instantly.
 web_back_to_current	Back to the current period
+web_backup_hint	The backup file uses the same format as Flows on your phone, so you can also restore it on Android or iPhone.
 web_based_on_days#one	Based on %1$s day
 web_based_on_days#other	Based on %1$s days
 web_categories	Categories
@@ -21,7 +22,9 @@ web_custom	Custom
 web_custom_categories	Custom categories
 web_daily_avg_spending	Average daily spending
 web_delete_confirm_word	DELETE
+web_edit_category	Edit category
 web_edit_limit	Edit %1$s limit
+web_edit_subcategory	Edit subcategory
 web_enter_title	Enter a title.
 web_expense_amount	Expense %1$s
 web_expense_breakdown	Expense breakdown
@@ -33,6 +36,7 @@ web_greeting_day	Good afternoon
 web_greeting_evening	Good evening
 web_greeting_morning	Good morning
 web_greeting_night	Good night
+web_icon	Icon
 web_image_open_failed	This image couldn't be opened. Try a JPG or PNG.
 web_income_sources	Income sources
 web_income_spent	Income spent: %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	Period elapsed: %1$s
 web_photo_removed	Your profile photo was removed.
 web_plans_hint	Click a plan to edit it; the change also shows on your phone.
 web_prev_period	Previous period
+web_price_web_hint	Some price sources can't be read from the browser; for those assets the phone app shows the live price and the web uses your cost.
 web_profile	Profile
 web_reminders_phone	Payment reminders arrive as notifications from the phone app.
 web_remove_photo	Remove photo
@@ -110,11 +115,13 @@ web_spendable_this_period	Available to spend this period
 web_spending_by_category	Spending by category
 web_spending_flow	Spending flow
 web_spent	Spent
+web_stock_search_blocked	Stock search doesn't work in the browser. Type the full symbol (e.g. AAPL, VOD.L) and add it.
 web_subcategory	Subcategory
 web_sync_connecting	Connecting…
 web_sync_offline	Offline, will sync later
 web_sync_pending	Sending…
 web_sync_synced	Synced with all devices
+web_use_symbol	Add symbol "%1$s"
 web_write_failed	Your last change couldn't be saved. Refresh the page and try again.
 web_table	Table
 web_target	Goal

@@ -3,6 +3,7 @@ web_all_time	Todo o período
 web_amount_capped	O valor foi limitado para não ultrapassar a meta.
 web_auth_subtitle	Entre com a conta Flows do seu celular; seus dados sincronizam na hora.
 web_back_to_current	Voltar ao período atual
+web_backup_hint	O arquivo de backup tem o mesmo formato do Flows no celular, então você também pode restaurá-lo no Android ou no iPhone.
 web_based_on_days#one	Com base em %1$s dia
 web_based_on_days#other	Com base em %1$s dias
 web_categories	Categorias
@@ -21,7 +22,9 @@ web_custom	Personalizada
 web_custom_categories	Categorias personalizadas
 web_daily_avg_spending	Gasto médio diário
 web_delete_confirm_word	EXCLUIR
+web_edit_category	Editar categoria
 web_edit_limit	Editar limite de %1$s
+web_edit_subcategory	Editar subcategoria
 web_enter_title	Informe um título.
 web_expense_amount	Despesa %1$s
 web_expense_breakdown	Distribuição das despesas
@@ -33,6 +36,7 @@ web_greeting_day	Boa tarde
 web_greeting_evening	Boa noite
 web_greeting_morning	Bom dia
 web_greeting_night	Boa noite
+web_icon	Ícone
 web_image_open_failed	Não foi possível abrir esta imagem. Tente JPG ou PNG.
 web_income_sources	Fontes de receita
 web_income_spent	Receita gasta: %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	Período decorrido: %1$s
 web_photo_removed	Sua foto de perfil foi removida.
 web_plans_hint	Clique em um plano para editá-lo; a alteração também aparece no celular.
 web_prev_period	Período anterior
+web_price_web_hint	Algumas fontes de preço não podem ser lidas pelo navegador; para esses ativos o app do celular mostra o preço atual e a web usa o seu custo.
 web_profile	Perfil
 web_reminders_phone	Os lembretes de pagamento chegam como notificações pelo app do celular.
 web_remove_photo	Remover foto
@@ -110,11 +115,13 @@ web_spendable_this_period	Disponível para gastar neste período
 web_spending_by_category	Gastos por categoria
 web_spending_flow	Evolução dos gastos
 web_spent	Gasto
+web_stock_search_blocked	A busca de ações não funciona no navegador. Digite o símbolo completo (ex.: PETR4.SA, AAPL) e adicione.
 web_subcategory	Subcategoria
 web_sync_connecting	Conectando…
 web_sync_offline	Offline, sincroniza depois
 web_sync_pending	Enviando…
 web_sync_synced	Sincronizado com todos os dispositivos
+web_use_symbol	Adicionar o símbolo "%1$s"
 web_write_failed	Não foi possível salvar sua última alteração. Recarregue a página e tente novamente.
 web_table	Tabela
 web_target	Meta

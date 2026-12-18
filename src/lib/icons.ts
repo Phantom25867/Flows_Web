@@ -151,3 +151,6 @@ const ICONS: Record<string, LucideIcon> = {
 export function iconFor(name: string | undefined): LucideIcon {
   return (name && ICONS[name]) || Tag
 }
+
+/** Kategori simgesi seçicide gösterilen adlar (hepsi Android'deki Material ikon adlarıdır). */
+export const ICON_NAMES: string[] = Object.keys(ICONS)

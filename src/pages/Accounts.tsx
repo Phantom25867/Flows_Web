@@ -1,6 +1,7 @@
-import { Archive, ArrowLeftRight, Banknote, CreditCard, Landmark, PiggyBank, Plus, Trash2, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { Archive, ArrowLeftRight, Banknote, CreditCard, Landmark, PiggyBank, Plus, Trash2, type LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useApp, type DisplayTransaction } from '../AppContext'
+import { Modal } from '../components/Modal'
 import { t } from '../i18n'
 import { accountHasRecords, accountName, computeBalances, suggestTransferAmount, totalBalance, withDefaultAccount } from '../lib/accounts'
 import { CURRENCIES } from '../lib/currency'
@@ -13,12 +14,12 @@ const TYPE_KEYS: Record<AccountType, string> = { CASH: 'acc_type_cash', BANK: 'a
 const TYPE_ICONS: Record<AccountType, LucideIcon> = { CASH: Banknote, BANK: Landmark, CREDIT_CARD: CreditCard, SAVINGS: PiggyBank }
 
 export function Accounts({ onEdit }: { onEdit: (t: DisplayTransaction) => void }) {
-  const { accounts: cloudAccounts, transactions, display, settings, rates, money } = useApp()
+  const { accounts: cloudAccounts, transactions, trades, display, settings, rates, money } = useApp()
   const [editing, setEditing] = useState<{ account: Account; isNew: boolean } | null>(null)
   const [transferOpen, setTransferOpen] = useState(false)
 
   const all = useMemo(() => withDefaultAccount(cloudAccounts, settings.mainCurrency), [cloudAccounts, settings.mainCurrency])
-  const balances = useMemo(() => computeBalances(all, transactions, rates), [all, transactions, rates])
+  const balances = useMemo(() => computeBalances(all, transactions, rates, trades), [all, transactions, rates, trades])
   const active = all.filter((a) => !a.isArchived)
   const archived = all.filter((a) => a.isArchived)
   const total = totalBalance(active, balances, settings.mainCurrency, rates)
@@ -119,33 +120,11 @@ export function Accounts({ onEdit }: { onEdit: (t: DisplayTransaction) => void }
         <AccountDialog
           account={editing.account}
           isNew={editing.isNew}
-          hasRecords={!editing.isNew && accountHasRecords(editing.account.id, transactions)}
+          hasRecords={!editing.isNew && accountHasRecords(editing.account.id, transactions, trades)}
           onClose={() => setEditing(null)}
         />
       )}
       {transferOpen && <TransferDialog accounts={active} onClose={() => setTransferOpen(false)} />}
-    </div>
-  )
-}
-
-function Modal({ title, onClose, onSubmit, children, footer }: { title: string; onClose: () => void; onSubmit: (e: FormEvent) => void; children: ReactNode; footer: ReactNode }) {
-  useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [])
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4">
-      <form onSubmit={onSubmit} role="dialog" aria-modal="true" aria-label={title} className="card w-full sm:max-w-md max-h-[92dvh] overflow-y-auto p-5 sm:p-6 rounded-b-none sm:rounded-b-2xl">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold">{title}</h2>
-          <button type="button" onClick={onClose} className="text-gf-secondary hover:text-white" aria-label={t('kapat')}><X size={20} /></button>
-        </div>
-        <div className="space-y-4">{children}</div>
-        <div className="flex items-center gap-3 mt-6">{footer}</div>
-      </form>
     </div>
   )
 }

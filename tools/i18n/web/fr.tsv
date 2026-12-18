@@ -3,6 +3,7 @@ web_all_time	Toute la période
 web_amount_capped	Le montant a été plafonné pour ne pas dépasser l'objectif.
 web_auth_subtitle	Connecte-toi avec le compte Flows de ton téléphone ; tes données se synchronisent instantanément.
 web_back_to_current	Revenir à la période en cours
+web_backup_hint	Le fichier de sauvegarde a le même format que Flows sur ton téléphone : tu peux aussi le restaurer sur Android ou iPhone.
 web_based_on_days#one	Sur %1$s jour
 web_based_on_days#other	Sur %1$s jours
 web_categories	Catégories
@@ -21,7 +22,9 @@ web_custom	Perso
 web_custom_categories	Catégories perso
 web_daily_avg_spending	Dépense moyenne par jour
 web_delete_confirm_word	SUPPRIMER
+web_edit_category	Modifier la catégorie
 web_edit_limit	Modifier la limite de %1$s
+web_edit_subcategory	Modifier la sous-catégorie
 web_enter_title	Saisis un titre.
 web_expense_amount	Dépense %1$s
 web_expense_breakdown	Répartition des dépenses
@@ -33,6 +36,7 @@ web_greeting_day	Bon après-midi
 web_greeting_evening	Bonsoir
 web_greeting_morning	Bonjour
 web_greeting_night	Bonne nuit
+web_icon	Icône
 web_image_open_failed	Impossible d'ouvrir cette image. Essaie un JPG ou un PNG.
 web_income_sources	Sources de revenus
 web_income_spent	Revenus dépensés : %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	Période écoulée : %1$s
 web_photo_removed	Ta photo de profil a été supprimée.
 web_plans_hint	Clique sur un plan pour le modifier ; le changement apparaît aussi sur ton téléphone.
 web_prev_period	Période précédente
+web_price_web_hint	Certaines sources de prix ne sont pas lisibles depuis le navigateur ; pour ces actifs, l'appli mobile affiche le prix actuel et le web utilise ton coût.
 web_profile	Profil
 web_reminders_phone	Les rappels de paiement arrivent en notifications depuis l'app mobile.
 web_remove_photo	Supprimer la photo
@@ -110,11 +115,13 @@ web_spendable_this_period	Disponible pour cette période
 web_spending_by_category	Dépenses par catégorie
 web_spending_flow	Évolution des dépenses
 web_spent	Dépensé
+web_stock_search_blocked	La recherche d'actions ne fonctionne pas dans le navigateur. Saisis le symbole complet (ex. MC.PA, AAPL) et ajoute-le.
 web_subcategory	Sous-catégorie
 web_sync_connecting	Connexion…
 web_sync_offline	Hors ligne, synchronisation plus tard
 web_sync_pending	Envoi…
 web_sync_synced	Synchronisé avec tous les appareils
+web_use_symbol	Ajouter le symbole « %1$s »
 web_write_failed	Ta dernière modification n'a pas pu être enregistrée. Recharge la page et réessaie.
 web_table	Tableau
 web_target	Objectif

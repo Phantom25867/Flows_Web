@@ -3,6 +3,7 @@ web_all_time	전체 기간
 web_amount_capped	목표를 넘지 않도록 금액을 조정했어요.
 web_auth_subtitle	휴대폰의 Flows 계정으로 로그인하면 데이터가 즉시 동기화돼요.
 web_back_to_current	현재 기간으로 돌아가기
+web_backup_hint	백업 파일은 휴대폰의 Flows와 같은 형식이라 Android나 iPhone에서도 복원할 수 있습니다.
 web_based_on_days#one	%1$s일 기준
 web_based_on_days#other	%1$s일 기준
 web_categories	카테고리
@@ -21,7 +22,9 @@ web_custom	사용자 지정
 web_custom_categories	사용자 지정 카테고리
 web_daily_avg_spending	일평균 지출
 web_delete_confirm_word	삭제
+web_edit_category	카테고리 편집
 web_edit_limit	%1$s 한도 수정
+web_edit_subcategory	하위 카테고리 편집
 web_enter_title	제목을 입력하세요.
 web_expense_amount	지출 %1$s
 web_expense_breakdown	지출 분포
@@ -33,6 +36,7 @@ web_greeting_day	좋은 오후예요
 web_greeting_evening	좋은 저녁이에요
 web_greeting_morning	좋은 아침이에요
 web_greeting_night	좋은 밤 되세요
+web_icon	아이콘
 web_image_open_failed	이 이미지를 열 수 없습니다. JPG 또는 PNG를 사용해 보세요.
 web_income_sources	수입원
 web_income_spent	수입 사용률: %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	기간 경과: %1$s
 web_photo_removed	프로필 사진이 삭제됐어요.
 web_plans_hint	계획을 클릭해 수정하세요. 변경 사항은 휴대폰에도 나타나요.
 web_prev_period	이전 기간
+web_price_web_hint	일부 가격 출처는 브라우저에서 읽을 수 없습니다. 해당 자산은 휴대폰 앱에서 현재가를 보여 주고, 웹에서는 매입가로 계산합니다.
 web_profile	프로필
 web_reminders_phone	결제 알림은 휴대폰 앱에서 알림으로 와요.
 web_remove_photo	사진 삭제
@@ -110,11 +115,13 @@ web_spendable_this_period	이번 기간 사용 가능 금액
 web_spending_by_category	카테고리별 지출
 web_spending_flow	지출 흐름
 web_spent	지출액
+web_stock_search_blocked	브라우저에서는 주식 검색이 되지 않습니다. 심볼을 정확히 입력(예: 005930.KS, AAPL)해 추가하세요.
 web_subcategory	하위 카테고리
 web_sync_connecting	연결 중…
 web_sync_offline	오프라인, 나중에 동기화돼요
 web_sync_pending	보내는 중…
 web_sync_synced	모든 기기와 동기화됨
+web_use_symbol	"%1$s" 심볼 추가
 web_write_failed	마지막 변경 사항을 저장하지 못했습니다. 페이지를 새로고침한 후 다시 시도하세요.
 web_table	표
 web_target	목표

@@ -173,6 +173,7 @@ raporlar	Berichte
 gider_ekle	Ausgabe hinzufügen
 gelir_ekle	Einnahme hinzufügen
 net_akis	Nettofluss
+kullanilabilir	Verfügbar
 tasarruf_orani	Sparquote
 islem_adedi	Anzahl Buchungen
 onceki_ayin_ayni_gunune	im Vergleich zum gleichen Tag des Vormonats
@@ -685,7 +686,7 @@ drive_baglanti_kes_uyari	Deine Sicherungen in Drive bleiben erhalten; du kannst 
 baglantiyi_kes	Trennen
 hesabi_sil	Konto löschen
 hesabi_sil_aciklama	Löscht dein Konto und alle deine Cloud-Daten dauerhaft
-hesabi_sil_uyari	Dein Konto und alle deine Cloud-Daten (Buchungen, Kategorien, Budget, Konten, Investments, Einstellungen) werden dauerhaft gelöscht. Auch die Daten auf diesem Gerät werden gelöscht. Deine Google-Drive-Sicherungen bleiben erhalten. Dies kann nicht rückgängig gemacht werden.
+hesabi_sil_uyari	Dein Konto und alle deine Cloud-Daten (Buchungen, Kategorien, Budget, Konten, Investments, Einstellungen, von dir geteilte Supermarktpreise) werden dauerhaft gelöscht. Auch die Daten auf diesem Gerät werden gelöscht. Deine Google-Drive-Sicherungen bleiben erhalten. Dies kann nicht rückgängig gemacht werden.
 hesap_silme_sifre	Dein Passwort zur Bestätigung
 hesap_silme_google	Zur Bestätigung wirst du gebeten, dich erneut mit deinem Google-Konto anzumelden.
 kalici_olarak_sil	Endgültig löschen
@@ -796,6 +797,12 @@ cokme_raporlari_aciklama	Bei einem Absturz werden technische Daten gesendet, kei
 tekrarlayanlari_otomatik_isle	Wiederkehrende Zahlungen automatisch buchen
 tekrarlayanlari_otomatik_isle_aciklama	Fügt den Eintrag am Fälligkeitstag hinzu; lösche ihn, wenn nicht bezahlt
 tekrarlayan_otomatik_islendi	%1$d wiederkehrende Zahlung(en) automatisch gebucht
+gunluk_hatirlatici	Tägliche Erinnerung
+gunluk_hatirlatici_aciklama	Zur gewählten Zeit erinnern, wenn heute nichts erfasst wurde
+gonderim_saati	Erinnerungszeit
+gunluk_hatirlatici_metin	Du hast heute noch nichts erfasst. Vergiss nicht, deine Ausgaben einzutragen!
+gunluk_hatirlatici_test	Erinnerung jetzt testen
+n_3_acik	%1$s/3 an
 region_setup_country_hint	Wähle das Land, in dem du die App nutzt. Beträge werden im Format dieses Landes angezeigt.
 region_setup_currency_hint	Wir haben die Währung deines Landes vorgeschlagen. Ändere sie bei Bedarf; das geht auch später in den Einstellungen.
 market_prices_title	Supermarktpreise
@@ -832,6 +839,10 @@ share_prices_ask_title	Preise teilen?
 share_prices_ask_body	Wir können die Produktpreise dieses Belegs anonym zur gemeinsamen Liste hinzufügen. Geteilt werden nur Produkt, Preis, Markt und Datum. Du kannst das jederzeit in den Einstellungen ausschalten.
 share_prices_ask_yes	Teilen
 share_prices_ask_no	Nicht teilen
+android_label_reading	Etikett wird gelesen...
+android_label_credit_none	Preis geteilt, aber für dieses Etikett gab es keinen Scan.
+android_label_retake	Erneut aufnehmen
+android_market_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.
 products_title	Produkte
 products_search_hint	Produkt suchen, z. B. Milch
 products_empty	In den letzten 30 Tagen wurden für dieses Produkt keine Preise geteilt.

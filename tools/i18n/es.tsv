@@ -177,6 +177,7 @@ raporlar	Informes
 gider_ekle	Añadir gasto
 gelir_ekle	Añadir ingreso
 net_akis	Flujo neto
+kullanilabilir	Disponible
 tasarruf_orani	Tasa de ahorro
 islem_adedi	N.º de movimientos
 onceki_ayin_ayni_gunune	respecto al mismo día del mes anterior
@@ -701,7 +702,7 @@ drive_baglanti_kes_uyari	Tus copias en Drive se conservan; puedes volver a conec
 baglantiyi_kes	Desconectar
 hesabi_sil	Eliminar cuenta
 hesabi_sil_aciklama	Elimina de forma permanente tu cuenta y todos tus datos en la nube
-hesabi_sil_uyari	Tu cuenta y todos tus datos en la nube (movimientos, categorías, presupuesto, cuentas, inversiones, ajustes) se eliminarán de forma permanente. También se eliminarán los datos de este dispositivo. Tus copias de seguridad de Google Drive no se eliminan. Esta acción no se puede deshacer.
+hesabi_sil_uyari	Tu cuenta y todos tus datos en la nube (movimientos, categorías, presupuesto, cuentas, inversiones, ajustes, precios del súper que compartiste) se eliminarán de forma permanente. También se eliminarán los datos de este dispositivo. Tus copias de seguridad de Google Drive no se eliminan. Esta acción no se puede deshacer.
 hesap_silme_sifre	Tu contraseña para confirmar
 hesap_silme_google	Para confirmar, se te pedirá que vuelvas a iniciar sesión con tu cuenta de Google.
 kalici_olarak_sil	Eliminar definitivamente
@@ -812,6 +813,12 @@ cokme_raporlari_aciklama	Si la app falla, se envían datos técnicos; nunca impo
 tekrarlayanlari_otomatik_isle	Registrar pagos recurrentes automáticamente
 tekrarlayanlari_otomatik_isle_aciklama	Añade el registro en su día; bórralo si no se pagó
 tekrarlayan_otomatik_islendi	%1$d pago(s) recurrente(s) registrado(s) automáticamente
+gunluk_hatirlatici	Recordatorio diario
+gunluk_hatirlatici_aciklama	Avisa a la hora elegida si hoy no has registrado nada
+gonderim_saati	Hora del recordatorio
+gunluk_hatirlatici_metin	Hoy aún no has registrado nada. ¡No olvides añadir tus gastos!
+gunluk_hatirlatici_test	Probar el recordatorio ahora
+n_3_acik	%1$s/3 activados
 region_setup_country_hint	Elige el país donde usas la app. Los importes se muestran con el formato de ese país.
 region_setup_currency_hint	Te sugerimos la moneda de tu país. Cámbiala si quieres; también puedes hacerlo más tarde en Ajustes.
 market_prices_title	Precios del súper
@@ -849,6 +856,10 @@ share_prices_ask_title	¿Compartimos los precios?
 share_prices_ask_body	Podemos añadir de forma anónima los precios de este ticket a la lista común. Solo se comparten producto, precio, tienda y fecha. Puedes desactivarlo cuando quieras en Ajustes.
 share_prices_ask_yes	Compartir
 share_prices_ask_no	No compartir
+android_label_reading	Leyendo la etiqueta...
+android_label_credit_none	Precio compartido, pero esta etiqueta no sumó escaneos.
+android_label_retake	Repetir foto
+android_market_prices_load_failed	No se pudieron cargar los precios. Revisa tu conexión e inténtalo de nuevo.
 products_title	Productos
 products_search_hint	Buscar producto, p. ej. leche
 products_empty	No se han compartido precios de este producto en los últimos 30 días.

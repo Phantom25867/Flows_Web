@@ -169,6 +169,7 @@ raporlar	보고서
 gider_ekle	지출 추가
 gelir_ekle	수입 추가
 net_akis	순현금흐름
+kullanilabilir	사용 가능
 tasarruf_orani	저축률
 islem_adedi	거래 건수
 onceki_ayin_ayni_gunune	지난달 같은 날 대비
@@ -669,7 +670,7 @@ drive_baglanti_kes_uyari	드라이브의 백업은 유지되며 언제든 다시
 baglantiyi_kes	연결 해제
 hesabi_sil	계정 삭제
 hesabi_sil_aciklama	계정과 클라우드의 모든 데이터를 영구적으로 삭제합니다
-hesabi_sil_uyari	계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.
+hesabi_sil_uyari	계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정, 공유한 마트 가격)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.
 hesap_silme_sifre	확인을 위한 비밀번호
 hesap_silme_google	확인을 위해 Google 계정으로 다시 로그인하라는 요청이 표시됩니다.
 kalici_olarak_sil	영구 삭제
@@ -780,6 +781,12 @@ cokme_raporlari_aciklama	앱이 멈추면 기술 정보만 보내며 금액과 �
 tekrarlayanlari_otomatik_isle	정기 결제 자동 기록
 tekrarlayanlari_otomatik_isle_aciklama	결제일에 기록을 추가합니다. 결제하지 않았다면 삭제하세요
 tekrarlayan_otomatik_islendi	정기 결제 %1$d건이 자동으로 기록되었습니다
+gunluk_hatirlatici	매일 알림
+gunluk_hatirlatici_aciklama	오늘 아직 기록이 없으면 선택한 시간에 알려줘요
+gonderim_saati	알림 시간
+gunluk_hatirlatici_metin	오늘 아직 기록하지 않았어요. 지출 기록을 잊지 마세요!
+gunluk_hatirlatici_test	지금 알림 테스트
+n_3_acik	%1$s/3 켬
 region_setup_country_hint	앱을 사용하는 국가를 선택하세요. 금액은 해당 국가의 형식으로 표시됩니다.
 region_setup_currency_hint	해당 국가의 통화를 추천했습니다. 원하면 변경하세요. 나중에 설정에서도 변경할 수 있습니다.
 market_prices_title	마트 가격
@@ -815,6 +822,10 @@ share_prices_ask_title	가격을 공유할까요?
 share_prices_ask_body	이 영수증의 상품 가격을 익명으로 공동 목록에 추가할 수 있습니다. 상품, 가격, 매장, 날짜만 공유됩니다. 설정에서 언제든지 끌 수 있습니다.
 share_prices_ask_yes	공유
 share_prices_ask_no	공유 안 함
+android_label_reading	가격표를 읽는 중...
+android_label_credit_none	가격을 공유했지만 이 가격표로는 횟수가 지급되지 않았습니다.
+android_label_retake	다시 찍기
+android_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
 products_title	상품
 products_search_hint	상품 검색 (예: 우유)
 products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.

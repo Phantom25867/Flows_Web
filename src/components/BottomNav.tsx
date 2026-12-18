@@ -93,7 +93,7 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
               onClick={() => setSheet(!sheet)}
               aria-label={sheet ? t('kapat') : t('hizli_islem_ekle')}
               aria-expanded={sheet}
-              className={`-mt-6 w-14 h-14 rounded-2xl grid place-items-center shadow-lg shadow-black/40 transition-all ${sheet ? 'bg-gf-card-active text-white rotate-0' : 'bg-gf-green text-[#04140d]'}`}
+              className={`-mt-6 w-14 h-14 rounded-2xl grid place-items-center shadow-lg shadow-black/40 transition-all ${sheet ? 'bg-gf-card-active text-white rotate-0' : 'bg-gf-green text-gf-on-accent'}`}
             >
               {sheet ? <X size={24} /> : <Plus size={26} strokeWidth={2.6} />}
             </button>

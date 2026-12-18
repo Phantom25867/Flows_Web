@@ -177,6 +177,7 @@ raporlar	Rapports
 gider_ekle	Ajouter une dépense
 gelir_ekle	Ajouter un revenu
 net_akis	Flux net
+kullanilabilir	Disponible
 tasarruf_orani	Taux d'épargne
 islem_adedi	Nombre d'opérations
 onceki_ayin_ayni_gunune	par rapport au même jour du mois dernier
@@ -701,7 +702,7 @@ drive_baglanti_kes_uyari	Vos sauvegardes sur Drive sont conservées ; vous pouve
 baglantiyi_kes	Déconnecter
 hesabi_sil	Supprimer le compte
 hesabi_sil_aciklama	Supprime définitivement votre compte et toutes vos données dans le cloud
-hesabi_sil_uyari	Votre compte et toutes vos données dans le cloud (transactions, catégories, budget, comptes, investissements, réglages) seront définitivement supprimés. Les données de cet appareil seront aussi supprimées. Vos sauvegardes Google Drive ne sont pas supprimées. Cette action est irréversible.
+hesabi_sil_uyari	Votre compte et toutes vos données dans le cloud (transactions, catégories, budget, comptes, investissements, réglages, prix de supermarché partagés) seront définitivement supprimés. Les données de cet appareil seront aussi supprimées. Vos sauvegardes Google Drive ne sont pas supprimées. Cette action est irréversible.
 hesap_silme_sifre	Votre mot de passe pour confirmer
 hesap_silme_google	Pour confirmer, vous devrez vous reconnecter avec votre compte Google.
 kalici_olarak_sil	Supprimer définitivement
@@ -812,6 +813,12 @@ cokme_raporlari_aciklama	En cas de plantage, des détails techniques sont envoy�
 tekrarlayanlari_otomatik_isle	Enregistrer les paiements récurrents automatiquement
 tekrarlayanlari_otomatik_isle_aciklama	Ajoute l'opération le jour prévu ; supprime-la si elle n'a pas été payée
 tekrarlayan_otomatik_islendi	%1$d paiement(s) récurrent(s) enregistré(s) automatiquement
+gunluk_hatirlatici	Rappel quotidien
+gunluk_hatirlatici_aciklama	Rappel à l'heure choisie si rien n'a été saisi aujourd'hui
+gonderim_saati	Heure du rappel
+gunluk_hatirlatici_metin	Vous n'avez encore rien saisi aujourd'hui. N'oubliez pas d'ajouter vos dépenses !
+gunluk_hatirlatici_test	Tester le rappel maintenant
+n_3_acik	%1$s/3 activé(s)
 region_setup_country_hint	Choisis le pays où tu utilises l'app. Les montants sont affichés au format de ce pays.
 region_setup_currency_hint	Nous avons proposé la devise de ton pays. Modifie-la si tu veux ; tu pourras aussi le faire plus tard dans les Paramètres.
 market_prices_title	Prix des supermarchés
@@ -849,6 +856,10 @@ share_prices_ask_title	Partager les prix ?
 share_prices_ask_body	Nous pouvons ajouter anonymement les prix des produits de ce ticket à la liste commune. Seuls le produit, le prix, le magasin et la date sont partagés. Tu peux désactiver cela à tout moment dans les Réglages.
 share_prices_ask_yes	Partager
 share_prices_ask_no	Ne pas partager
+android_label_reading	Lecture de l'étiquette...
+android_label_credit_none	Prix partagé, mais aucun scan gagné pour cette étiquette.
+android_label_retake	Reprendre
+android_market_prices_load_failed	Impossible de charger les prix. Vérifie ta connexion et réessaie.
 products_title	Produits
 products_search_hint	Rechercher un produit, ex. lait
 products_empty	Aucun prix partagé pour ce produit au cours des 30 derniers jours.

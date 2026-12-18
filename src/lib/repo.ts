@@ -5,6 +5,8 @@ import { deleteSharedPrices } from './priceRepo'
 import { reportWriteFailure } from './writeErrors'
 import {
   type Account,
+  type Asset,
+  type AssetTrade,
   type Budget,
   type Contribution,
   type CustomCategory,
@@ -12,13 +14,16 @@ import {
   type SharedSettings,
   type Transaction,
   accountToDoc,
+  assetToDoc,
   budgetToDoc,
   categoryToDoc,
   contributionToDoc,
   settingsPatchToDoc,
   subCategoryToDoc,
+  tradeToDoc,
   transactionToDoc,
 } from './model'
+import type { BackupPayload } from './backup'
 
 const meta = <T extends object>(data: T) => ({ ...data, updatedAt: serverTimestamp() })
 const userCol = (uid: string, name: string) => collection(db, 'users', uid, name)
@@ -49,6 +54,29 @@ export function saveCategory(uid: string, c: CustomCategory) {
 
 export function saveSubCategory(uid: string, s: CustomSubCategory) {
   return fireAndLog(setDoc(doc(userCol(uid, 'subcategories'), s.id), meta(subCategoryToDoc(s))), 'Alt kategori')
+}
+
+/**
+ * Özel kategoriyi siler (Android `deleteCustomCategory`): kayıtları türüne uygun "Diğer"e taşır,
+ * alt kategorilerini de siler. Taşıma ve silme tek toplu yazımdadır.
+ */
+export async function deleteCustomCategory(uid: string, category: CustomCategory, subIds: string[], transactions: Transaction[]) {
+  const fallback = category.type === 'INCOME' ? 'inc_other' : 'exp_general'
+  const moved = transactions
+    .filter((t) => t.categoryId === category.id)
+    .map((t) => ({ ...t, categoryId: fallback, subCategoryId: null }))
+  await saveTransactions(uid, moved)
+  const batch = writeBatch(db)
+  for (const id of subIds) batch.delete(doc(userCol(uid, 'subcategories'), id))
+  batch.delete(doc(userCol(uid, 'categories'), category.id))
+  await fireAndLog(batch.commit(), 'Kategori silme')
+}
+
+/** Özel alt kategoriyi siler; ona bağlı kayıtlar kategorisinde kalır, yalnızca alt kategorisi boşalır. */
+export async function deleteCustomSubCategory(uid: string, subId: string, transactions: Transaction[]) {
+  const cleared = transactions.filter((t) => t.subCategoryId === subId).map((t) => ({ ...t, subCategoryId: null }))
+  await saveTransactions(uid, cleared)
+  await fireAndLog(deleteDoc(doc(userCol(uid, 'subcategories'), subId)), 'Alt kategori silme')
 }
 
 export function saveBudget(uid: string, b: Budget) {
@@ -148,4 +176,76 @@ export async function deleteAllUserData(uid: string) {
     }
   }
   await deleteDoc(doc(db, 'users', uid))
+}
+
+// ---------- Yatırımlar ve yedek ----------
+
+export function saveAsset(uid: string, a: Asset) {
+  return fireAndLog(setDoc(doc(userCol(uid, 'assets'), a.id), meta(assetToDoc(a))), 'Varlık')
+}
+
+export function saveTrade(uid: string, t: AssetTrade) {
+  return fireAndLog(setDoc(doc(userCol(uid, 'assetTrades'), t.id), meta(tradeToDoc(t))), 'Alım/satım')
+}
+
+export function deleteTrade(uid: string, id: string) {
+  return fireAndLog(deleteDoc(doc(userCol(uid, 'assetTrades'), id)), 'Alım/satım silme')
+}
+
+/** Varlığı ve bütün alım/satımlarını siler (Android: Varlığı sil). */
+export async function deleteAsset(uid: string, assetId: string, tradeIds: string[]) {
+  const batch = writeBatch(db)
+  for (const id of tradeIds.slice(0, 450)) batch.delete(doc(userCol(uid, 'assetTrades'), id))
+  batch.delete(doc(userCol(uid, 'assets'), assetId))
+  await fireAndLog(batch.commit(), 'Varlık silme')
+}
+
+/**
+ * Bir koleksiyonu yedektekiyle değiştirir: yedekte olmayan belgeler silinir, yedektekiler yazılır
+ * (Android geri yüklemesi yerel veriyi değiştirir, eşitleme de silmeleri buluta taşır; web aynısını doğrudan yapar).
+ * Hata fırlatır; çağıran kullanıcıya gösterir.
+ */
+async function replaceCollection(uid: string, name: string, items: { id: string; data: Record<string, unknown> }[], keep: string[] = []) {
+  const wanted = new Set(items.map((i) => i.id))
+  const snap = await getDocsFromServer(userCol(uid, name))
+  const stale = snap.docs.filter((d) => !wanted.has(d.id) && !keep.includes(d.id))
+  type Op = { kind: 'delete'; id: string } | { kind: 'set'; id: string; data: Record<string, unknown> }
+  const ops: Op[] = [...stale.map((d) => ({ kind: 'delete' as const, id: d.id })), ...items.map((i) => ({ kind: 'set' as const, ...i }))]
+  for (let i = 0; i < ops.length; i += 400) {
+    const batch = writeBatch(db)
+    for (const op of ops.slice(i, i + 400)) {
+      const ref = doc(userCol(uid, name), op.id)
+      if (op.kind === 'delete') batch.delete(ref)
+      else batch.set(ref, meta(op.data))
+    }
+    await batch.commit()
+  }
+}
+
+/** Yedeği buluta geri yükler; yedekte olmayan bölümlere dokunmaz. Telefonlar değişikliği eşitlemeyle alır. */
+export async function restoreBackup(uid: string, p: BackupPayload, currentBudget: Budget) {
+  if (p.mainCurrency) {
+    await setDoc(doc(db, 'users', uid, 'settings', 'preferences'), meta(settingsPatchToDoc({ mainCurrency: p.mainCurrency })), { merge: true })
+  }
+  if (p.accounts) {
+    // Varsayılan hesap silinemez (kurallar); yedekte yoksa olduğu gibi kalır.
+    await replaceCollection(uid, 'accounts', p.accounts.map((a) => ({ id: a.id, data: accountToDoc(a) })), ['default'])
+  }
+  if (p.customCategories) await replaceCollection(uid, 'categories', p.customCategories.map((c) => ({ id: c.id, data: categoryToDoc(c) })))
+  if (p.customSubs) await replaceCollection(uid, 'subcategories', p.customSubs.map((s) => ({ id: s.id, data: subCategoryToDoc(s) })))
+  if (p.transactions) await replaceCollection(uid, 'transactions', p.transactions.map((t) => ({ id: t.id, data: transactionToDoc(t) })))
+  if (p.contributions) await replaceCollection(uid, 'savingsContributions', p.contributions.map((c) => ({ id: c.id, data: contributionToDoc(c) })))
+  if (p.categoryLimits || p.savingsTarget !== undefined || p.savingsCurrent !== undefined) {
+    const budget: Budget = {
+      ...currentBudget,
+      categoryLimits: p.categoryLimits ?? currentBudget.categoryLimits,
+      savingsTarget: p.savingsTarget ?? currentBudget.savingsTarget,
+      savingsCurrent: p.savingsCurrent ?? currentBudget.savingsCurrent,
+    }
+    await setDoc(doc(db, 'users', uid, 'budget', 'current'), meta(budgetToDoc(budget)))
+  }
+  if (p.assets) {
+    await replaceCollection(uid, 'assets', p.assets.map((a) => ({ id: a.id, data: assetToDoc(a) })))
+    await replaceCollection(uid, 'assetTrades', (p.trades ?? []).map((t) => ({ id: t.id, data: tradeToDoc(t) })))
+  }
 }

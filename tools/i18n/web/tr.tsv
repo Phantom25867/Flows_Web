@@ -3,6 +3,7 @@ web_all_time	Tüm zamanlar
 web_amount_capped	Hedefi aşmamak için tutar sınırlandı.
 web_auth_subtitle	Telefonundaki Flows hesabıyla giriş yap; verilerin anında eşitlenir.
 web_back_to_current	Bu döneme dön
+web_backup_hint	Yedek dosyası telefondaki Flows ile aynı biçimdedir; Android'de ve iPhone'da da geri yüklenebilir.
 web_based_on_days#one	%1$s güne göre
 web_based_on_days#other	%1$s güne göre
 web_categories	Kategoriler
@@ -21,7 +22,9 @@ web_custom	Özel
 web_custom_categories	Özel kategori
 web_daily_avg_spending	Günlük ortalama harcama
 web_delete_confirm_word	SİL
+web_edit_category	Kategoriyi düzenle
 web_edit_limit	%1$s: limiti düzenle
+web_edit_subcategory	Alt kategoriyi düzenle
 web_enter_title	Bir başlık gir.
 web_expense_amount	Gider %1$s
 web_expense_breakdown	Gider dağılımı
@@ -33,6 +36,7 @@ web_greeting_day	İyi günler
 web_greeting_evening	İyi akşamlar
 web_greeting_morning	Günaydın
 web_greeting_night	İyi geceler
+web_icon	Simge
 web_image_open_failed	Bu resim açılamadı. JPG veya PNG deneyin.
 web_income_sources	Gelir kaynakları
 web_income_spent	Gelirin harcanan kısmı: %1$s
@@ -91,6 +95,7 @@ web_period_elapsed	Dönemin geçen kısmı: %1$s
 web_photo_removed	Profil fotoğrafın kaldırıldı.
 web_plans_hint	Düzenlemek için bir plana tıkla; değişiklik telefonda da görünür.
 web_prev_period	Önceki dönem
+web_price_web_hint	Bazı fiyat kaynakları tarayıcıdan okunamıyor; bu varlıklarda telefondaki uygulama güncel fiyatı gösterir, burada maliyetle hesaplanır.
 web_profile	Profil
 web_reminders_phone	Ödeme hatırlatmaları telefondaki uygulamadan bildirim olarak gelir.
 web_remove_photo	Fotoğrafı kaldır
@@ -110,11 +115,13 @@ web_spendable_this_period	Bu dönem harcanabilir
 web_spending_by_category	Kategorilere göre harcama
 web_spending_flow	Harcama akışı
 web_spent	Harcanan
+web_stock_search_blocked	Hisse araması tarayıcıda çalışmıyor. Sembolü tam yaz (ör. THYAO.IS, AAPL) ve ekle.
 web_subcategory	Alt kategori
 web_sync_connecting	Bağlanıyor…
 web_sync_offline	Çevrimdışı, sonra eşitlenecek
 web_sync_pending	Gönderiliyor…
 web_sync_synced	Bütün cihazlarla eşitlendi
+web_use_symbol	"%1$s" sembolünü ekle
 web_write_failed	Son değişikliğin kaydedilemedi. Sayfayı yenileyip tekrar dene.
 web_table	Tablo
 web_target	Hedef

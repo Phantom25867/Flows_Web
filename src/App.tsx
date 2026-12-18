@@ -24,6 +24,7 @@ import { Profile } from './pages/Profile'
 import { Reports } from './pages/Reports'
 import { Savings } from './pages/Savings'
 import { Accounts } from './pages/Accounts'
+import { Investments } from './pages/Investments'
 import { Settings } from './pages/Settings'
 import { Transactions } from './pages/Transactions'
 import { Upcoming } from './pages/Upcoming'
@@ -163,14 +164,14 @@ function Shell() {
           {/* Telefonda Gelir/Gider butonları alt menüdeki + butonunda. */}
           <button
             type="button"
-            className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-green text-[#04140d] hover:brightness-110"
+            className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-green text-gf-on-accent hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('INCOME', settings.mainCurrency), isNew: true })}
           >
             <Plus size={16} /> {t('gelir')}
           </button>
           <button
             type="button"
-            className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-red text-white hover:brightness-110"
+            className="hidden md:flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold bg-gf-red text-[#fff] hover:brightness-110"
             onClick={() => setEditing({ t: newTransaction('EXPENSE', settings.mainCurrency), isNew: true })}
           >
             <Minus size={16} /> {t('gider')}
@@ -198,6 +199,8 @@ function Shell() {
           <Budget period={period} />
         ) : page === 'accounts' ? (
           <Accounts onEdit={edit} />
+        ) : page === 'investments' ? (
+          <Investments />
         ) : page === 'savings' ? (
           <Savings />
         ) : page === 'upcoming' ? (

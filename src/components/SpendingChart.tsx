@@ -78,7 +78,7 @@ export function SpendingChart({ current, previous, days, dayLabel, money, budget
           {current.length > 0 && (
             <path d={curPath} fill="none" stroke="var(--color-gf-green)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
           )}
-          {h !== null && <line x1={x(h)} x2={x(h)} y1={PAD_T} y2={H - PAD_B} stroke="#fff" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />}
+          {h !== null && <line x1={x(h)} x2={x(h)} y1={PAD_T} y2={H - PAD_B} stroke="currentColor" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />}
         </svg>
 
         {/* Bugünün noktası (SVG oranı bozulmasın diye HTML ile). */}

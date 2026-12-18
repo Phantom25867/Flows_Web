@@ -9,8 +9,10 @@ import {
 } from 'firebase/auth'
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
+import { BackupSection } from '../components/BackupSection'
 import { CityField, useScanCreditsText } from '../components/MarketPrices'
 import { LANGUAGES, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
+import { type ThemeMode, setThemeMode, themeMode } from '../lib/theme'
 import { db } from '../lib/firebase'
 import { COUNTRIES, countryName } from '../lib/countries'
 import { CURRENCIES, convert, currencyName } from '../lib/currency'
@@ -156,12 +158,15 @@ export function Settings() {
       <section className="card p-5 space-y-4">
         <h3 className="font-bold">{t('web_this_device')}</h3>
         <LanguagePicker />
+        <ThemePicker />
         <Toggle label={t('bakiyeleri_gizle')} checked={hideBalances} onChange={setHideBalances} />
         <p className="text-xs text-gf-secondary">
           {t('web_signed_in_as', user.email ?? '')}
           {rates && <> · {t('doviz_kurlari')}: {new Date(rates.updatedAt).toLocaleString(uiLocale())} (ExchangeRate-API)</>}
         </p>
       </section>
+
+      <BackupSection />
 
       <DeleteAccount user={user} uid={uid} />
     </div>
@@ -197,6 +202,38 @@ function PrivacySection({ uid, sharePrices }: { uid: string; sharePrices: boolea
       </div>
       <CityField id="settings-city" />
     </section>
+  )
+}
+
+/** Tema modu (Android: Ayarlar → Tema → Tema modu). Cihaza özeldir; seçim hemen uygulanır. */
+function ThemePicker() {
+  const [mode, setMode] = useState<ThemeMode>(themeMode)
+  const options: { value: ThemeMode; label: string }[] = [
+    { value: 'system', label: t('tema_modu_sistem') },
+    { value: 'light', label: t('tema_modu_acik') },
+    { value: 'dark', label: t('tema_modu_koyu') },
+  ]
+  return (
+    <div>
+      <span className="label">{t('tema_modu')}</span>
+      <div className="grid grid-cols-3 bg-gf-bg p-1 rounded-xl border border-gf-divider" role="radiogroup" aria-label={t('tema_modu')}>
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={mode === o.value}
+            onClick={() => {
+              setMode(o.value)
+              setThemeMode(o.value)
+            }}
+            className={`py-1.5 text-sm font-semibold rounded-lg ${mode === o.value ? 'bg-gf-card-active text-white' : 'text-gf-secondary hover:text-white'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
