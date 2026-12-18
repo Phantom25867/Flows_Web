@@ -319,12 +319,14 @@ Herkese açık fiyat raporu. Oturum açmış herkes okur; yalnızca oluşturulur
 | `chain` | string | zincir anahtarı, en çok 40 |
 | `storeName` | string \| null | yalnızca "Diğer" seçildiyse kullanıcının yazdığı ad (≤ 60); bilinen zincirde `null` |
 | `city` | string \| null | ≤ 40; kullanıcının şehir ayarı ya da `null` |
-| `source` | string | `label` (raf etiketi), `receipt` (fiş) ya da `voice` (sesle; hak kazandırmaz) |
+| `source` | string | `label` (raf etiketi), `receipt` (fiş), `voice` (sesle; hak kazandırmaz) ya da `site` (zincirin kendi sitesinden, yalnız sunucudaki toplayıcı yazar; bkz. `tools/prices/README.md`) |
 | `observedAt` | int | epoch ms; en çok 60 gün önce, en çok 1 gün sonra |
 | `createdAt` | timestamp | `serverTimestamp()` |
 | `tokens` | list | zorunlu, 1–40 arama anahtarı: `priceTokens(productName, city, observedAt)` (bkz. "Ürün araması") |
 
 Aynı yazımda `users/{uid}/priceClaims/{id}` oluşturulmalıdır (kurallar `getAfter` ile bakar).
+
+`source: 'site'` raporları kullanıcıya ait değildir: `priceClaims` kaydı olmaz, `city` `null` olur ve Admin SDK ile yazıldıkları için kurallardan geçmezler. İstemciler bu değeri yazamaz (kurallar yalnız `label`, `receipt`, `voice` kabul eder).
 
 ### Ürün araması
 

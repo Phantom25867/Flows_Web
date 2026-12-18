@@ -3,3 +3,6 @@ dist/
 *-debug.log
 .wrangler/
 *.tsbuildinfo
+
+# Fiyat toplayıcı çıktıları
+out/
