@@ -1,4 +1,3 @@
-import { signOut } from 'firebase/auth'
 import {
   BarChart3,
   CalendarClock,
@@ -26,7 +25,7 @@ import { useEffect, useMemo } from 'react'
 import { useApp } from '../AppContext'
 import { t, tp } from '../i18n'
 import { upcomingPayments } from '../lib/budget'
-import { auth } from '../lib/firebase'
+import { signOutAndClear } from '../lib/firebase'
 import { periodOf } from '../lib/period'
 import { summarize } from '../lib/stats'
 import { Avatar } from './Avatar'
@@ -202,7 +201,7 @@ export function Sidebar({ page, onNavigate, collapsed, onToggleCollapsed, mobile
                 </span>
               )}
             </button>
-            <button type="button" onClick={() => void signOut(auth)} className="p-2 rounded-lg text-gf-secondary hover:text-gf-red hover:bg-gf-card" aria-label={t('cikis_yap')} title={t('cikis_yap')}>
+            <button type="button" onClick={() => void signOutAndClear()} className="p-2 rounded-lg text-gf-secondary hover:text-gf-red hover:bg-gf-card" aria-label={t('cikis_yap')} title={t('cikis_yap')}>
               <LogOut size={17} />
             </button>
           </div>

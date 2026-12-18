@@ -1,4 +1,4 @@
-import { sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth'
+import { sendPasswordResetEmail, updateProfile } from 'firebase/auth'
 import { Camera, KeyRound, LogOut, Mail, Pencil, Trash2 } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useApp } from '../AppContext'
@@ -6,7 +6,7 @@ import { t } from '../i18n'
 import { Avatar } from '../components/Avatar'
 import { countryName } from '../lib/countries'
 import { currencyOf } from '../lib/currency'
-import { auth } from '../lib/firebase'
+import { auth, signOutAndClear } from '../lib/firebase'
 import { formatDate } from '../lib/format'
 import { photoToDataUrl } from '../lib/image'
 import { fullName, splitName } from '../lib/model'
@@ -165,7 +165,7 @@ export function Profile() {
             <KeyRound size={15} /> {t('web_change_password')}
           </button>
         )}
-        <button type="button" onClick={() => void signOut(auth)} className="btn-ghost flex items-center gap-1.5 text-gf-red">
+        <button type="button" onClick={() => void signOutAndClear()} className="btn-ghost flex items-center gap-1.5 text-gf-red">
           <LogOut size={15} /> {t('cikis_yap')}
         </button>
       </section>

@@ -1,0 +1,9 @@
+# Cloudflare Workers statik dosya başlıkları (wrangler.jsonc → assets). Tüm sayfalar için güvenlik başlıkları.
+# Content-Security-Policy bilerek yok: Google ile giriş penceresi, Firestore ve fiyat/kur kaynakları tarayıcıda
+# denenmeden eklenirse girişi bozabilir. Eklenecekse önce `npx wrangler dev` ile denenmeli.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
