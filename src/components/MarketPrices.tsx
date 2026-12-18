@@ -5,9 +5,8 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../AppContext'
 import basketArt from '../assets/urunler-sepet.svg'
 import { t, tp } from '../i18n'
-import { useScanCredits } from '../hooks/useMarketPrices'
 import { formatMoney } from '../lib/format'
-import { type PriceReport, chainDisplayName, cityKey, daysAgo, scanAllowance } from '../lib/marketPrices'
+import { type PriceReport, chainDisplayName, cityKey, daysAgo } from '../lib/marketPrices'
 import { cleanCity } from '../lib/model'
 import { saveSettings } from '../lib/repo'
 import { TapCard } from './ui'
@@ -27,17 +26,6 @@ export function usePriceText() {
   return (e: Pick<PriceReport, 'price' | 'currency'>) => formatMoney(e.price, e.currency, settings.country)
 }
 
-/** Kalan fiş tarama hakkı: "Kalan tarama hakkı: 10" + "Bu ay 7 ücretsiz + 3 kazanılmış". Yüklenirken null. */
-export function useScanCreditsText(): { title: string; detail: string | null } | null {
-  const { uid } = useApp()
-  const state = useScanCredits(uid)
-  if (state === undefined) return null
-  const a = scanAllowance(state, Date.now())
-  return a.unlimited
-    ? { title: t('scan_credits_unlimited'), detail: null }
-    : { title: t('scan_credits_left', a.total), detail: t('scan_credits_detail', a.free, a.earned) }
-}
-
 /**
  * Ana sayfa "Ürünler" kartı (Android/iOS ile aynı MARKET_PRICES kartı; adı spec EK 2 ile değişti).
  * Sepet resmi kartı kaplar (sağa hizalı); üstünde soldan sağa siyah %62 → %0 karartma (genişliğin
@@ -45,7 +33,6 @@ export function useScanCreditsText(): { title: string; detail: string | null } |
  * kartın tamamı Ürünler sayfasını açar, odak oradaki aramadadır.
  */
 export function MarketPricesCard({ onOpen }: { onOpen: () => void }) {
-  const credits = useScanCreditsText()
   return (
     <TapCard label={t('web_open', t('products_title'))} onOpen={onOpen} className="overflow-hidden min-h-44 p-5 text-[#fff]">
       <img
@@ -62,7 +49,6 @@ export function MarketPricesCard({ onOpen }: { onOpen: () => void }) {
           <Search size={16} className="shrink-0" aria-hidden="true" />
           <span className="truncate">{t('products_search_hint')}</span>
         </div>
-        {credits?.detail && <p className="text-xs font-semibold text-[#fff]">{credits.detail}</p>}
       </div>
     </TapCard>
   )

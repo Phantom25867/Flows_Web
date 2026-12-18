@@ -147,4 +147,3 @@ web_wrong_password	Falsches Passwort.
 web_nav_prices_desc	Aktuelle Produktpreise, geteilt aus Supermärkten
 web_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.
 web_products_phone_hint	Die Preise stammen aus anonymen Beiträgen der Nutzer. Preise von Kassenbons und Regaletiketten werden in der Flows-App auf dem Handy hinzugefügt.
-web_scan_credits_hint	Belege werden auf dem Handy gescannt. Jedes Regaletikett, das du dort hinzufügst, bringt 1 Scan.

@@ -14,11 +14,10 @@ import {
   where,
 } from 'firebase/firestore'
 import { db } from './firebase'
-import { type PriceReport, type ScanCredits, SEARCH_QUERY_LIMIT } from './marketPrices'
+import { type PriceReport, SEARCH_QUERY_LIMIT } from './marketPrices'
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
-const count = (v: unknown) => Math.max(0, Math.floor(num(v) ?? 0))
 
 /** prices belgesi (havuzdaki tek rapor); eksik ya da bozuksa null. */
 export function priceReportFromDoc(id: string, d: DocumentData | undefined): PriceReport | null {
@@ -43,20 +42,6 @@ export function priceReportFromDoc(id: string, d: DocumentData | undefined): Pri
   }
 }
 
-/** users/{uid}/scanCredits/state; belge yoksa null (sayaçlar sıfırdan başlar). */
-export function scanCreditsFromDoc(d: DocumentData | undefined): ScanCredits | null {
-  if (!d) return null
-  return {
-    earned: count(d.earned),
-    spent: count(d.spent),
-    dayIndex: count(d.dayIndex),
-    dayLabels: count(d.dayLabels),
-    monthKey: count(d.monthKey),
-    monthUsed: count(d.monthUsed),
-  }
-}
-
-export const scanCreditsRef = (uid: string) => doc(db, 'users', uid, 'scanCredits', 'state')
 export const priceClaimsCol = (uid: string) => collection(db, 'users', uid, 'priceClaims')
 
 /**

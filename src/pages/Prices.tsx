@@ -2,7 +2,7 @@ import { MapPin, Search, Smartphone, Tags } from 'lucide-react'
 import { useState } from 'react'
 import { useApp } from '../AppContext'
 import { t } from '../i18n'
-import { CityField, ProductResultRow, useScanCreditsText } from '../components/MarketPrices'
+import { CityField, ProductResultRow } from '../components/MarketPrices'
 import { Empty } from '../components/ui'
 import { useProductSearch } from '../hooks/useMarketPrices'
 
@@ -16,7 +16,6 @@ export function Prices() {
   const [text, setText] = useState('')
   const [editCity, setEditCity] = useState(false)
   const search = useProductSearch(text, settings.city)
-  const credits = useScanCreditsText()
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -52,12 +51,6 @@ export function Prices() {
         <p className="flex items-start gap-2 text-xs text-gf-secondary">
           <Smartphone size={14} className="shrink-0 mt-0.5" /> {t('web_products_phone_hint')}
         </p>
-        {credits && (
-          <p className="text-xs text-gf-secondary">
-            <span className="font-semibold text-white">{credits.title}</span>
-            {credits.detail && <> · {credits.detail}</>}
-          </p>
-        )}
       </div>
 
       {search.status === 'idle' ? (

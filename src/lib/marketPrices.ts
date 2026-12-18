@@ -1,9 +1,6 @@
-// Ortak market fiyatları ve fiş tarama hakkı: saf yardımcılar (Firestore'a bağlı değil; vitest ile test edilir).
+// Ortak market fiyatları: saf yardımcılar (Firestore'a bağlı değil; vitest ile test edilir).
 // Ürün ve zincir anahtarı Android ve iOS ile birebir aynı algoritmayla üretilir (spec: "Ürün anahtarı").
 // Ayrıntılar: docs/veri-modeli.md → "Ortak market fiyatları".
-
-/** Ayda ücretsiz fiş taraması. null = sınırsız. Değer değişebilir; tek yerde durur. */
-export const FREE_MONTHLY_SCANS: number | null = 10
 
 /** Kart ve listede bundan eski fiyat gösterilmez. */
 export const PRICE_MAX_AGE_DAYS = 90
@@ -96,37 +93,12 @@ export function chainDisplayName(chain: string, storeName: string | null): strin
 /** İndeks ve etiket anahtarı: zincir + "__" + ürün anahtarı. */
 export const indexKey = (chain: string, product: string) => `${chain}__${product}`
 
-// ---------- Fiş tarama hakkı ----------
-
-export interface ScanCredits {
-  earned: number
-  spent: number
-  dayIndex: number
-  dayLabels: number
-  monthKey: number
-  monthUsed: number
-}
+// ---------- Ay anahtarı ----------
 
 /** UTC ay anahtarı: yıl*100 + ay (Aralık 2026 → 202612). */
 export function monthKeyOf(millis: number): number {
   const d = new Date(millis)
   return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1
-}
-
-/** UTC gün sırası: floor(ms / 86 400 000). */
-export const dayIndexOf = (millis: number) => Math.floor(millis / DAY_MS)
-
-export type ScanAllowance =
-  | { unlimited: true }
-  | { unlimited: false; free: number; earned: number; total: number }
-
-/** Kalan = max(0, ücretsiz − bu ay kullanılan) + (kazanılan − harcanan). Belge yoksa sıfırlarla başlar. */
-export function scanAllowance(state: ScanCredits | null, now: number, free: number | null = FREE_MONTHLY_SCANS): ScanAllowance {
-  if (free === null) return { unlimited: true }
-  const used = state && state.monthKey === monthKeyOf(now) ? state.monthUsed : 0
-  const freeLeft = Math.max(0, free - used)
-  const earnedLeft = state ? Math.max(0, state.earned - state.spent) : 0
-  return { unlimited: false, free: freeLeft, earned: earnedLeft, total: freeLeft + earnedLeft }
 }
 
 // ---------- Fiyat listesi ----------

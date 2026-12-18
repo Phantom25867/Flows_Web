@@ -286,13 +286,13 @@ Hesap silinirken, kişisel veriden **önce** aileden çıkılır: kullanıcı te
 
 ## Ortak market fiyatları
 
-Kullanıcılar raf etiketinden ya da (izin verdilerse) taradıkları fişten ürün fiyatlarını **isimsiz** olarak ortak bir listeye ekler; herkes her ürünün market zincirlerindeki son fiyatını görür. Raf etiketinden kabul edilen her fiyat 1 fiş tarama hakkı kazandırır. Etiket ve fiş okuma telefonda (ML Kit / Vision) yapılır; fotoğraf sunucuya gönderilmez, yalnızca okunan ürün adı ve fiyat yazılır. Web fiyat yazmaz: listeyi, ana sayfa kartını, kalan tarama hakkını ve paylaşım ayarını gösterir.
+Kullanıcılar raf etiketinden ya da (izin verdilerse) taradıkları fişten ürün fiyatlarını **isimsiz** olarak ortak bir listeye ekler; herkes her ürünün market zincirlerindeki son fiyatını görür. Raf etiketinden kabul edilen her fiyat 1 fiş tarama hakkı kazandırır. Etiket ve fiş okuma telefonda (ML Kit / Vision) yapılır; fotoğraf sunucuya gönderilmez, yalnızca okunan ürün adı ve fiyat yazılır. Web fiyat yazmaz ve fiş taramaz: listeyi, ana sayfa kartını ve paylaşım ayarını gösterir; tarama hakkını göstermez.
 
 Kurallar (Aralık 2026):
 - Kabul edilen her etiket fiyatı = 1 fiş tarama hakkı. Etiket okunamazsa ekleme ve hak yoktur.
 - Fiyat bilinen son fiyatın 0,5x–2x aralığı dışındaysa fiyat paylaşılır ama indeks güncellenmez ve hak verilmez.
 - Aynı markette aynı ürün 7 gün içinde yeniden hak kazandırmaz (fiyat yine paylaşılır). Günde (UTC) en çok 10 etiketten hak.
-- Ücretsiz aylık fiş taraması istemcilerde tek sabittir: `FREE_MONTHLY_SCANS` (şimdilik 10; `null` = sınırsız). Tarama sınırı istemcide uygulanır; hak **kazanma** kurallarla sunucuda zorlanır.
+- Ücretsiz aylık fiş taraması mobil istemcilerde tek sabittir: `FREE_MONTHLY_SCANS` (şimdilik 10; `null` = sınırsız). Tarama sınırı istemcide uygulanır; hak **kazanma** kurallarla sunucuda zorlanır.
 
 ### Kimlik ve kişisel veri
 

@@ -147,4 +147,3 @@ web_wrong_password	Senha incorreta.
 web_nav_prices_desc	Preços de produtos compartilhados recentemente nos mercados
 web_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
 web_products_phone_hint	Os preços vêm de compartilhamentos anônimos dos usuários. Preços de recibos e etiquetas de prateleira são adicionados pelo app Flows no celular.
-web_scan_credits_hint	Os cupons são lidos no celular. Cada etiqueta de prateleira que você adiciona pelo celular dá 1 leitura.
