@@ -407,3 +407,56 @@ export function transferToAmountFor(original: Transaction, newAmount: number): n
   if (to == null || !(original.amount > 0) || to === original.amount) return newAmount
   return Math.round((to * newAmount) / original.amount * 100) / 100
 }
+
+// ---------- Hesaplar ----------
+
+export type AccountType = 'CASH' | 'BANK' | 'CREDIT_CARD' | 'SAVINGS'
+export const ACCOUNT_TYPES: AccountType[] = ['CASH', 'BANK', 'CREDIT_CARD', 'SAVINGS']
+/** Uygulamanın ilk (silinemeyen, arşivlenemeyen) hesabı; eski kayıtların tümü buna bağlıdır. */
+export const DEFAULT_ACCOUNT_ID = 'default'
+
+export interface Account {
+  id: string
+  name: string
+  type: AccountType
+  currencyCode: string
+  openingBalance: number
+  colorHex: string
+  sortOrder: number
+  isArchived: boolean
+  createdAt: number
+}
+
+/** Android CloudModels.accountToMap ile aynı alanlar (updatedAt yazımda eklenir). */
+export function accountToDoc(a: Account): Raw {
+  const opening = Number.isFinite(a.openingBalance) ? clamp(a.openingBalance, -999_999_999_999, 999_999_999_999) : 0
+  return {
+    id: a.id,
+    name: a.name.slice(0, 60),
+    type: ACCOUNT_TYPES.includes(a.type) ? a.type : 'BANK',
+    currencyCode: CURRENCY.test(a.currencyCode) ? a.currencyCode : 'TRY',
+    openingBalance: opening,
+    colorHex: COLOR.test(a.colorHex) ? a.colorHex : '#10B981',
+    sortOrder: int(a.sortOrder),
+    isArchived: a.id === DEFAULT_ACCOUNT_ID ? false : a.isArchived,
+    createdAt: int(Math.max(0, a.createdAt)),
+    updatedBy: SOURCE,
+  }
+}
+
+export function accountFromDoc(id: string, d: Raw): Account | null {
+  const currencyCode = str(d.currencyCode)
+  if (!currencyCode || !CURRENCY.test(currencyCode)) return null
+  const type = str(d.type) as AccountType | undefined
+  return {
+    id,
+    name: str(d.name) ?? '',
+    type: type && ACCOUNT_TYPES.includes(type) ? type : 'BANK',
+    currencyCode,
+    openingBalance: num(d.openingBalance) ?? 0,
+    colorHex: str(d.colorHex) ?? '#10B981',
+    sortOrder: num(d.sortOrder) ?? 0,
+    isArchived: bool(d.isArchived) ?? false,
+    createdAt: num(d.createdAt) ?? 0,
+  }
+}

@@ -23,6 +23,7 @@ import { Prices } from './pages/Prices'
 import { Profile } from './pages/Profile'
 import { Reports } from './pages/Reports'
 import { Savings } from './pages/Savings'
+import { Accounts } from './pages/Accounts'
 import { Settings } from './pages/Settings'
 import { Transactions } from './pages/Transactions'
 import { Upcoming } from './pages/Upcoming'
@@ -195,6 +196,8 @@ function Shell() {
           <Transactions period={period} onEdit={edit} />
         ) : page === 'budget' ? (
           <Budget period={period} />
+        ) : page === 'accounts' ? (
+          <Accounts onEdit={edit} />
         ) : page === 'savings' ? (
           <Savings />
         ) : page === 'upcoming' ? (

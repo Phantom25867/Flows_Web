@@ -7,16 +7,24 @@ import { TransactionRow } from '../components/TransactionRow'
 import { findCategory, subCategoryName } from '../lib/categories'
 import { csvAmount, csvFormat, formatDate, toDateInput } from '../lib/format'
 import { periodOf, samePeriod, type Period } from '../lib/period'
+import { accountName, withDefaultAccount } from '../lib/accounts'
+
+/** ISO tarih ve saat (2026-12-16 14:30): her dildeki Excel tarih olarak okur (telefondaki CSV ile aynı). */
+function csvDateTime(millis: number): string {
+  const d = new Date(millis)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${toDateInput(millis)} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
 
 interface Props {
   period: Period
   onEdit: (t: DisplayTransaction) => void
 }
 
-type TypeFilter = 'ALL' | 'EXPENSE' | 'INCOME'
+type TypeFilter = 'ALL' | 'EXPENSE' | 'INCOME' | 'TRANSFER'
 
 export function Transactions({ period, onEdit }: Props) {
-  const { display, categories, settings, money } = useApp()
+  const { display, categories, settings, money, accounts } = useApp()
   const [query, setQuery] = useState('')
   const [type, setType] = useState<TypeFilter>('ALL')
   const [categoryId, setCategoryId] = useState('')
@@ -58,17 +66,25 @@ export function Transactions({ period, onEdit }: Props) {
 
   function exportCsv() {
     const csv = csvFormat(settings.country)
-    const rows = [[tr('tarih'), tr('tur'), tr('baslik'), tr('kategori'), tr('web_subcategory'), tr('tutar'), tr('acc_currency'), tr('odeme_yontemi'), tr('fam_tx_note')]]
+    // Sütunlar Android ve iOS'taki CSV ile aynı sırada.
+    const accountList = withDefaultAccount(accounts, settings.mainCurrency)
+    const accountOf = (id: string) => {
+      const a = accountList.find((x) => x.id === (id || 'default'))
+      return a ? accountName(a, tr('acc_default_name')) : id
+    }
+    const rows = [[tr('tarih'), tr('baslik'), tr('kategori'), tr('alt_kategori_adi'), tr('tur'), tr('tutar'), tr('acc_currency'), tr('acc_field'), tr('odeme_yontemi'), tr('tekrarlayan'), tr('fam_tx_note')]]
     for (const t of filtered) {
       rows.push([
-        toDateInput(t.timestamp),
-        t.type === 'INCOME' ? tr('gelir') : t.type === 'EXPENSE' ? tr('gider') : tr('transfer'),
+        csvDateTime(t.timestamp),
         t.title,
-        findCategory(categories, t.categoryId).name,
+        t.type === 'TRANSFER' ? tr('transfer') : findCategory(categories, t.categoryId).name,
         subCategoryName(categories, t.categoryId, t.subCategoryId) ?? '',
+        t.type === 'INCOME' ? tr('gelir') : t.type === 'EXPENSE' ? tr('gider') : tr('transfer'),
         csvAmount(t.amount, csv.decimal),
         t.currencyCode,
+        t.type === 'TRANSFER' && t.transferToAccountId ? `${accountOf(t.accountId)} → ${accountOf(t.transferToAccountId)}` : accountOf(t.accountId),
         paymentLabel(t.paymentMethod),
+        t.isRecurring ? (t.recurringPeriod ?? 'MONTHLY') : '-',
         t.note,
       ])
     }
@@ -94,13 +110,14 @@ export function Transactions({ period, onEdit }: Props) {
           <option value="ALL">{tr('tumu')}</option>
           <option value="EXPENSE">{tr('giderler')}</option>
           <option value="INCOME">{tr('gelirler')}</option>
+          <option value="TRANSFER">{tr('transfer')}</option>
         </select>
-        <select className="input w-auto" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        {type !== 'TRANSFER' && <select className="input w-auto" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">{tr('tum_kategoriler')}</option>
           {typeCategories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
-        </select>
+        </select>}
         <label className="flex items-center gap-2 text-sm text-gf-secondary cursor-pointer">
           <input type="checkbox" className="accent-[#10B981]" checked={allTime} onChange={(e) => setAllTime(e.target.checked)} />
           {tr('web_all_time')}

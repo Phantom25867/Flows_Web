@@ -76,8 +76,12 @@ export function Profile() {
 
   async function resetPassword() {
     if (!user.email) return
-    await sendPasswordResetEmail(auth, user.email)
-    setMessage({ text: t('sifre_sifirlama_baglantisi_adres', user.email) })
+    try {
+      await sendPasswordResetEmail(auth, user.email)
+      setMessage({ text: t('sifre_sifirlama_baglantisi_adres', user.email) })
+    } catch {
+      setMessage({ text: t('beklenmeyen_bir_hata_olustu'), error: true })
+    }
   }
 
   return (

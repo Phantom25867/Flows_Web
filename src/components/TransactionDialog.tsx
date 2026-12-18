@@ -7,6 +7,7 @@ import { CURRENCIES } from '../lib/currency'
 import { fromDateInput, moneyInput, parseAmount, roundToCurrency, toDateInput } from '../lib/format'
 import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType, newId, transferToAmountFor } from '../lib/model'
 import { deleteTransaction, saveTransaction } from '../lib/repo'
+import { accountName, withDefaultAccount } from '../lib/accounts'
 import { useFamily } from '../hooks/useFamily'
 import { familyCopyOf } from '../lib/family'
 import { saveFamilyTransaction } from '../lib/familyRepo'
@@ -53,7 +54,7 @@ interface Props {
 }
 
 export function TransactionDialog({ initial, isNew, onClose }: Props) {
-  const { uid, categories, settings } = useApp()
+  const { uid, categories, settings, accounts } = useApp()
   const [tx, setTx] = useState<Transaction>(initial)
   const [amountText, setAmountText] = useState(initial.amount > 0 ? moneyInput(initial.amount, settings.country, initial.currencyCode) : '')
   // Telefonda girilen transfer burada da düzenlenebilir; türü, kategorisi ve para birimi değişmez.
@@ -64,6 +65,13 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
   const household = useFamily(uid).household
   const [alsoFamily, setAlsoFamily] = useState(false)
   const canAlsoFamily = isNew && !!household && !isTransfer
+
+  // Hesap seçici telefondaki gibi yalnızca birden fazla hesap varsa (ya da kayıt başka hesaptaysa) görünür.
+  const accountChoices = useMemo(
+    () => withDefaultAccount(accounts, settings.mainCurrency).filter((a) => !a.isArchived || a.id === initial.accountId),
+    [accounts, settings.mainCurrency, initial.accountId],
+  )
+  const showAccount = !isTransfer && (accountChoices.length > 1 || (initial.accountId || 'default') !== 'default')
 
   const typeCategories = useMemo(() => categories.filter((c) => c.type === (tx.type === 'INCOME' ? 'INCOME' : 'EXPENSE')), [categories, tx.type])
   const selectedCategory = categories.find((c) => c.id === tx.categoryId)
@@ -276,6 +284,17 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
               </select>
             </div>
           </div>
+
+          {showAccount && (
+            <div>
+              <label className="label" htmlFor="account">{t('acc_field')}</label>
+              <select id="account" className="input" value={tx.accountId || 'default'} onChange={(e) => update({ accountId: e.target.value })}>
+                {accountChoices.map((a) => (
+                  <option key={a.id} value={a.id}>{accountName(a, t('acc_default_name'))} ({a.currencyCode})</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="label" htmlFor="note">{t('fam_tx_note')}</label>

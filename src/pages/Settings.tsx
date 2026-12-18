@@ -132,7 +132,7 @@ export function Settings() {
               value={settings.storyHorizonDays}
               onChange={(e) => void saveSettings(uid, { storyHorizonDays: Number(e.target.value) })}
             >
-              {[3, 5, 7, 10, 14, 21, 30].map((d) => (
+              {horizonOptions(settings.storyHorizonDays).map((d) => (
                 <option key={d} value={d}>{tp('within_days', d, d)}</option>
               ))}
             </select>
@@ -334,4 +334,9 @@ function Toggle({ label, description, checked, onChange }: { label: string; desc
       </button>
     </label>
   )
+}
+
+/** Telefondakiyle ve Yaklaşan Ödemeler sayfasıyla aynı seçenekler; eskiden kaydedilmiş başka bir değer de listede kalır. */
+function horizonOptions(current: number): number[] {
+  return [...new Set([3, 7, 14, 30, current])].sort((a, b) => a - b)
 }

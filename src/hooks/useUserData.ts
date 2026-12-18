@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { categoryIdByName, mergeCategories } from '../lib/categories'
 import { db } from '../lib/firebase'
 import {
+  type Account,
   type Budget,
   type Contribution,
   type CustomCategory,
@@ -11,6 +12,7 @@ import {
   type SharedSettings,
   type Transaction,
   EMPTY_BUDGET,
+  accountFromDoc,
   EMPTY_PROFILE,
   DEFAULT_SETTINGS,
   browserDefaultSettings,
@@ -38,6 +40,8 @@ export function useUserData(uid: string) {
   const [customSubs, setCustomSubs] = useState<CustomSubCategory[]>([])
   const [budget, setBudget] = useState<Budget>(EMPTY_BUDGET)
   const [contributions, setContributions] = useState<Contribution[]>([])
+  // Telefondaki hesaplar (banka, nakit, kart, birikim); bakiyeler işlemlerden hesaplanır.
+  const [accounts, setAccounts] = useState<Account[]>([])
   // Bulutta ayar belgesi yoksa ülke ve para birimi tarayıcı dilinden gelir (yalnızca gösterim; yazılmaz).
   const defaults = useMemo(() => browserDefaultSettings(), [])
   const [settings, setSettings] = useState<SharedSettings>(defaults)
@@ -106,6 +110,11 @@ export function useUserData(uid: string) {
           ),
         onError,
       ),
+      onSnapshot(
+        base('accounts'),
+        (snap) => setAccounts(snap.docs.map((d) => accountFromDoc(d.id, d.data())).filter((x): x is Account => !!x)),
+        onError,
+      ),
       onSnapshot(doc(db, 'users', uid), (snap) => setProfile(profileFromDoc(snap.data())), onError),
       onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), { includeMetadataChanges: true }, (snap) => {
         if (!snap.metadata.fromCache) setSettingsDocExists(snap.exists())
@@ -127,7 +136,7 @@ export function useUserData(uid: string) {
     if (converted.length) void saveTransactions(uid, converted)
   }, [legacyCount, uid, categories, legacyCurrency])
 
-  return { transactions, categories, customCategories, customSubs, budget, contributions, settings, settingsDocExists, profile, loaded, sync, error }
+  return { transactions, categories, customCategories, customSubs, budget, contributions, accounts, settings, settingsDocExists, profile, loaded, sync, error }
 }
 
 export type UserData = ReturnType<typeof useUserData>
