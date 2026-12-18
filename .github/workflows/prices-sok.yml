@@ -1,7 +1,8 @@
 name: ŞOK fiyat toplayıcı
 
-# Şimdilik yalnız elle çalışır. Günlük çalıştırma Gökhan'ın onayıyla açılacak:
-# aşağıdaki "schedule" satırlarının başındaki # işaretlerini kaldırın (04:00 UTC = 07:00 TR).
+# Her gün 04:00 UTC'de (07:00 TR) çalışır ve fiyatı değişenleri canlı Firestore'a yazar.
+# Elle çalıştırmada "write" kapalıysa yalnız deneme yapar.
+# Durdurmak için: Actions > ŞOK fiyat toplayıcı > ... > Disable workflow.
 on:
   workflow_dispatch:
     inputs:
@@ -13,8 +14,8 @@ on:
         description: "En çok kaç sayfa (boş = hepsi)"
         type: string
         default: ""
-  # schedule:
-  #   - cron: "0 4 * * *"
+  schedule:
+    - cron: "0 4 * * *"
 
 concurrency:
   group: prices-sok
@@ -43,6 +44,7 @@ jobs:
         env:
           WRITE: ${{ github.event_name == 'schedule' || inputs.write }}
           PAGES: ${{ inputs.pages }}
+          COLLECTOR_CONTACT: ${{ vars.COLLECTOR_CONTACT }}
         run: |
           args=()
           if [ "$WRITE" = "true" ]; then args+=(--write); fi

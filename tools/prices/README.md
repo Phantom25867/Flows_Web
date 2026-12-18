@@ -59,6 +59,21 @@ Fiyatı değişmeyen ürün için yazım yapılmaz; böylece günde yaklaşık 3
 değişenler yazılır. Stokta olmayan ürünler ve aynı ürün anahtarına düşen ikinci kayıt atlanır.
 Yazım Admin SDK ile yapılır, güvenlik kurallarından geçmez; istemciler `source: "site"` yazamaz.
 
+## Günlük çalıştırma (GitHub Actions)
+
+`.github/workflows/prices-sok.yml` her gün 04:00 UTC'de (07:00 TR) çalışır ve `--write` ile
+yazar. Elle de çalıştırılabilir: Actions > ŞOK fiyat toplayıcı > Run workflow
+(`write` kapalıysa yalnız deneme; `pages` ile sayfa sayısı sınırlanır).
+
+Gereken tek gizli değişken `FIREBASE_SERVICE_ACCOUNT`: `flowsbudget` projesinde yalnız
+**Cloud Datastore User** rolü olan ayrı bir servis hesabının JSON anahtarı. Depo >
+Settings > Secrets and variables > Actions > New repository secret ile eklenir.
+İsteğe bağlı `COLLECTOR_CONTACT` (aynı sayfanın Variables sekmesinde) User-Agent'a iletişim
+bilgisi ekler.
+
+Çıktı dosyası her çalıştırmada `sok-fiyatlari` adıyla 14 gün saklanır. Durdurmak için
+Actions > ŞOK fiyat toplayıcı > ... > Disable workflow.
+
 ## Bilinen sınırlar
 
 - Ürün anahtarı ŞOK'un uzun adından üretilir ("Mis Pastörize Doğal İçme Sütü 1 L" →
