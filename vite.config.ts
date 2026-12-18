@@ -7,6 +7,6 @@ export default defineConfig({
   // Paketin büyük kısmı Firebase SDK'sı (sıkıştırılmış ~270 KB); tek sayfa için kabul edilebilir.
   build: { chunkSizeWarningLimit: 1000 },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tools/**/*.test.ts'],
   },
 })

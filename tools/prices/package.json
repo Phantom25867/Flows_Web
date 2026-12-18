@@ -1,0 +1,14 @@
+{
+  "name": "flows-price-collectors",
+  "private": true,
+  "type": "module",
+  "description": "Zincir sitelerinden fiyat toplayıcıları; firebase-admin yalnız Firestore'a yazarken gerekir.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "sok": "node run-sok.ts",
+    "sok:write": "node run-sok.ts --write"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
+  }
+}

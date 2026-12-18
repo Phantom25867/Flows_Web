@@ -1,0 +1,56 @@
+name: ŞOK fiyat toplayıcı
+
+# Şimdilik yalnız elle çalışır. Günlük çalıştırma Gökhan'ın onayıyla açılacak:
+# aşağıdaki "schedule" satırlarının başındaki # işaretlerini kaldırın (04:00 UTC = 07:00 TR).
+on:
+  workflow_dispatch:
+    inputs:
+      write:
+        description: "Firestore'a yaz (kapalıysa yalnız deneme)"
+        type: boolean
+        default: false
+      pages:
+        description: "En çok kaç sayfa (boş = hepsi)"
+        type: string
+        default: ""
+  # schedule:
+  #   - cron: "0 4 * * *"
+
+concurrency:
+  group: prices-sok
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bağımlılıklar (yalnız firebase-admin)
+        run: npm ci --prefix tools/prices
+      - name: Servis hesabı
+        if: ${{ github.event_name == 'schedule' || inputs.write }}
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$SA" || { echo "FIREBASE_SERVICE_ACCOUNT gizli değişkeni yok"; exit 1; }
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Topla
+        env:
+          WRITE: ${{ github.event_name == 'schedule' || inputs.write }}
+          PAGES: ${{ inputs.pages }}
+        run: |
+          args=()
+          if [ "$WRITE" = "true" ]; then args+=(--write); fi
+          if [ -n "$PAGES" ]; then args+=(--pages "$PAGES"); fi
+          node tools/prices/run-sok.ts "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sok-fiyatlari
+          path: out/
+          retention-days: 14
