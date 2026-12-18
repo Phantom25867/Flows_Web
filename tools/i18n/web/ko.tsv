@@ -147,4 +147,3 @@ web_wrong_password	비밀번호가 틀렸어요.
 web_nav_prices_desc	마트에서 공유된 최신 상품 가격
 web_prices_load_failed	가격을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.
 web_products_phone_hint	가격은 사용자들의 익명 공유로 모입니다. 영수증과 가격표 가격은 휴대폰의 Flows 앱에서 추가합니다.
-web_scan_credits_hint	영수증 스캔은 휴대폰에서 해요. 휴대폰에서 매대 가격표를 추가할 때마다 스캔 1회를 받아요.

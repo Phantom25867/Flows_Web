@@ -1,25 +1,6 @@
-import { onSnapshot } from 'firebase/firestore'
 import { useEffect, useState } from 'react'
-import { type PriceReport, type ScanCredits, filterSearchResults, searchPlan } from '../lib/marketPrices'
-import { scanCreditsFromDoc, scanCreditsRef, searchPriceReports } from '../lib/priceRepo'
-
-/** Fiş tarama hakkı belgesini canlı dinler. undefined: yükleniyor, null: belge yok (sıfırdan). */
-export function useScanCredits(uid: string): ScanCredits | null | undefined {
-  const [state, setState] = useState<ScanCredits | null | undefined>(undefined)
-  useEffect(
-    () =>
-      onSnapshot(
-        scanCreditsRef(uid),
-        (snap) => setState(scanCreditsFromDoc(snap.data())),
-        (e) => {
-          console.warn('[Flows] tarama hakkı okunamadı', e)
-          setState(null)
-        },
-      ),
-    [uid],
-  )
-  return state
-}
+import { type PriceReport, filterSearchResults, searchPlan } from '../lib/marketPrices'
+import { searchPriceReports } from '../lib/priceRepo'
 
 export type ProductSearchState =
   /** Sorguda aranacak kelime yok (başlangıç ekranı). */

@@ -13,13 +13,11 @@ import {
   CHAINS,
   chainDisplayName,
   chainKey,
-  dayIndexOf,
   daysAgo,
   groupByProduct,
   indexKey,
   monthKeyOf,
   productKey,
-  scanAllowance,
   searchPrefix,
   visiblePrices,
 } from './marketPrices'
@@ -88,34 +86,12 @@ describe('zincir', () => {
   })
 })
 
-describe('tarama hakkı', () => {
-  const dec = Date.UTC(2026, 11, 17, 12)
-  const base = { earned: 0, spent: 0, dayIndex: 0, dayLabels: 0, monthKey: 0, monthUsed: 0 }
-
-  it('ay anahtarı UTC yıl*100+ay', () => {
-    expect(monthKeyOf(dec)).toBe(202612)
+describe('ay anahtarı', () => {
+  it('UTC yıl*100+ay', () => {
+    expect(monthKeyOf(Date.UTC(2026, 11, 17, 12))).toBe(202612)
     expect(monthKeyOf(Date.UTC(2027, 0, 1, 0, 0))).toBe(202701)
     // UTC'de hâlâ 31 Aralık.
     expect(monthKeyOf(Date.UTC(2026, 11, 31, 23, 59))).toBe(202612)
-    expect(dayIndexOf(Date.UTC(1970, 0, 2, 5))).toBe(1)
-  })
-
-  it('belge yoksa tam ücretsiz hak', () => {
-    expect(scanAllowance(null, dec, 10)).toEqual({ unlimited: false, free: 10, earned: 0, total: 10 })
-  })
-
-  it('bu ayın kullanımı ve kazanılan haklar', () => {
-    const s = { ...base, monthKey: 202612, monthUsed: 3, earned: 5, spent: 2 }
-    expect(scanAllowance(s, dec, 10)).toEqual({ unlimited: false, free: 7, earned: 3, total: 10 })
-  })
-
-  it('geçen ayın kullanımı sayılmaz; ücretsiz eksiye düşmez', () => {
-    expect(scanAllowance({ ...base, monthKey: 202611, monthUsed: 10 }, dec, 10)).toMatchObject({ free: 10, total: 10 })
-    expect(scanAllowance({ ...base, monthKey: 202612, monthUsed: 12, earned: 1 }, dec, 10)).toMatchObject({ free: 0, earned: 1, total: 1 })
-  })
-
-  it('null sınırsız', () => {
-    expect(scanAllowance({ ...base, monthKey: 202612, monthUsed: 99 }, dec, null)).toEqual({ unlimited: true })
   })
 })
 

@@ -10,7 +10,7 @@ import {
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
 import { BackupSection } from '../components/BackupSection'
-import { CityField, useScanCreditsText } from '../components/MarketPrices'
+import { CityField } from '../components/MarketPrices'
 import { LANGUAGES, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
 import { type ThemeMode, setThemeMode, themeMode } from '../lib/theme'
 import { db } from '../lib/firebase'
@@ -175,10 +175,9 @@ export function Settings() {
 
 /**
  * Gizlilik: fişten fiyatların ortak listeye isimsiz paylaşılması (cihazlar arası ortak ayar; tarama
- * telefonda yapıldığı için web yalnızca onayı değiştirir), fiş tarama hakkı özeti ve ürün aramasının şehri.
+ * telefonda yapıldığı için web yalnızca onayı değiştirir) ve ürün aramasının şehri.
  */
 function PrivacySection({ uid, sharePrices }: { uid: string; sharePrices: boolean }) {
-  const credits = useScanCreditsText()
   return (
     <section className="card p-5 space-y-4">
       <h3 className="font-bold">{t('gizlilik')}</h3>
@@ -188,18 +187,6 @@ function PrivacySection({ uid, sharePrices }: { uid: string; sharePrices: boolea
         checked={sharePrices}
         onChange={(v) => void saveSettings(uid, { sharePrices: v })}
       />
-      <div className="border-t border-gf-divider pt-4">
-        <div className="text-sm font-semibold">{t('market_prices_title')}</div>
-        {credits ? (
-          <p className="text-sm mt-1">
-            {credits.title}
-            {credits.detail && <span className="text-gf-secondary"> · {credits.detail}</span>}
-          </p>
-        ) : (
-          <div className="skeleton h-5 w-48 mt-1" />
-        )}
-        <p className="text-xs text-gf-secondary mt-1">{t('web_scan_credits_hint')}</p>
-      </div>
       <CityField id="settings-city" />
     </section>
   )
