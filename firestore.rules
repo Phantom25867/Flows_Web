@@ -266,7 +266,7 @@ service cloud.firestore {
           && docId == 'preferences'
           && data().keys().hasOnly([
               'mainCurrency', 'country', 'language', 'budgetStartDay', 'storyHorizonDays',
-              'budgetAlertsEnabled', 'paymentRemindersEnabled', 'updatedAt', 'updatedBy'
+              'budgetAlertsEnabled', 'paymentRemindersEnabled', 'sharePrices', 'city', 'updatedAt', 'updatedBy'
             ])
           && data().get('mainCurrency', 'TRY').matches('^[A-Z]{3}$')
           && isShortString(data().get('country', ''), 8)
@@ -277,8 +277,222 @@ service cloud.firestore {
           && data().get('storyHorizonDays', 7) >= 3 && data().get('storyHorizonDays', 7) <= 30
           && data().get('budgetAlertsEnabled', true) is bool
           && data().get('paymentRemindersEnabled', true) is bool
+          && data().get('sharePrices', false) is bool
+          && isNullableString(data().get('city', null), 40)
           && hasWriteMeta();
       }
+
+      // ---------- Ortak market fiyatları: kişiye ait kayıtlar ----------
+      // Ayrıntılar: docs/veri-modeli.md → "Ortak market fiyatları".
+
+      // Paylaşılan fiyatın sahibi. Herkese açık prices belgesinde kullanıcı kimliği yoktur;
+      // sahiplik (silme, "son paylaştıklarım") bu özel kayıtla bilinir.
+      match /priceClaims/{reportId} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && deletingAccount();
+        allow create: if signedInAs(uid)
+          && data().keys().hasOnly(['reportId', 'source', 'createdAt'])
+          && data().keys().hasAll(['reportId', 'source', 'createdAt'])
+          && data().reportId == reportId
+          && data().source in ['label', 'receipt', 'voice']
+          && data().createdAt == request.time
+          // Yalnızca aynı yazımda oluşturulan rapor sahiplenilebilir.
+          && existsAfter(/databases/$(database)/documents/prices/$(reportId))
+          && getAfter(/databases/$(database)/documents/prices/$(reportId)).data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/prices/$(reportId)).data.source == data().source;
+      }
+
+      // Hak kazanılan son etiket: aynı markette aynı ürün 7 gün içinde yeniden hak kazandırmaz.
+      match /labelKeys/{key} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && deletingAccount();
+        allow create, update: if signedInAs(uid)
+          && data().keys().hasOnly(['reportId', 'claimedAt'])
+          && data().keys().hasAll(['reportId', 'claimedAt'])
+          && data().claimedAt == request.time
+          && labelReportOk(key, getAfter(/databases/$(database)/documents/prices/$(data().reportId)).data)
+          && (resource == null || resource.data.claimedAt < request.time - duration.value(7, 'd'));
+      }
+
+      function labelReportOk(key, report) {
+        return report.createdAt == request.time
+          && report.source == 'label'
+          && key == report.chain + '__' + report.productKey;
+      }
+
+      // Fiş tarama hakları. Tarama cihazda yapıldığı için harcama istemcide sınırlanır;
+      // kurallar sayaçların yalnızca tutarlı artmasına ve hak KAZANMANIN koşullarına bakar.
+      match /scanCredits/{docId} {
+        allow read: if signedInAs(uid);
+        allow delete: if signedInAs(uid) && deletingAccount();
+        allow create, update: if signedInAs(uid)
+          && docId == 'state'
+          && validCreditsShape()
+          && (creditEarnOk(oldCredits()) || creditSpendFreeOk(oldCredits()) || creditSpendEarnedOk(oldCredits()));
+      }
+
+      function oldCredits() {
+        return resource == null
+          ? { 'earned': 0, 'spent': 0, 'dayIndex': 0, 'dayLabels': 0, 'monthKey': 0, 'monthUsed': 0, 'lastLabelKey': '' }
+          : resource.data;
+      }
+
+      function validCreditsShape() {
+        let d = data();
+        return d.keys().hasOnly(['earned', 'spent', 'dayIndex', 'dayLabels', 'monthKey', 'monthUsed', 'lastLabelKey', 'updatedAt', 'updatedBy'])
+          && d.keys().hasAll(['earned', 'spent', 'dayIndex', 'dayLabels', 'monthKey', 'monthUsed', 'lastLabelKey', 'updatedAt', 'updatedBy'])
+          && d.earned is int && d.earned >= 0
+          && d.spent is int && d.spent >= 0 && d.spent <= d.earned
+          && d.dayIndex is int && d.dayIndex >= 0
+          && d.dayLabels is int && d.dayLabels >= 0 && d.dayLabels <= 10
+          && d.monthKey is int && d.monthKey >= 0
+          && d.monthUsed is int && d.monthUsed >= 0
+          && isShortString(d.lastLabelKey, 130)
+          && hasWriteMeta();
+      }
+
+      // +1 hak: aynı yazımda etiket anahtarı (7 gün kuralı) ve fiyat indeksi (aralık kuralı) bu rapora yazılmış olmalı.
+      // Günde en çok 10 etiketten hak (UTC günü).
+      function creditEarnOk(o) {
+        let d = data();
+        let today = math.floor(request.time.toMillis() / 86400000);
+        return d.earned == o.earned + 1
+          && d.spent == o.spent
+          && d.monthKey == o.monthKey
+          && d.monthUsed == o.monthUsed
+          && d.dayIndex == today
+          && d.dayLabels == (o.dayIndex == today ? o.dayLabels + 1 : 1)
+          && labelEarnOk(
+            getAfter(/databases/$(database)/documents/users/$(uid)/labelKeys/$(d.lastLabelKey)).data,
+            getAfter(/databases/$(database)/documents/priceIndex/$(d.lastLabelKey)).data
+          );
+      }
+
+      function labelEarnOk(labelKey, index) {
+        return labelKey.claimedAt == request.time
+          && index.lastAt == request.time
+          && index.lastReportId == labelKey.reportId;
+      }
+
+      // Aylık ücretsiz tarama: yeni ayda sayaç 1'den başlar.
+      function creditSpendFreeOk(o) {
+        let d = data();
+        return d.earned == o.earned
+          && d.spent == o.spent
+          && d.dayIndex == o.dayIndex
+          && d.dayLabels == o.dayLabels
+          && d.lastLabelKey == o.lastLabelKey
+          && d.monthKey >= o.monthKey
+          && d.monthUsed == (d.monthKey == o.monthKey ? o.monthUsed + 1 : 1);
+      }
+
+      // Kazanılmış haktan tarama.
+      function creditSpendEarnedOk(o) {
+        let d = data();
+        return d.spent == o.spent + 1
+          && d.earned == o.earned
+          && d.dayIndex == o.dayIndex
+          && d.dayLabels == o.dayLabels
+          && d.lastLabelKey == o.lastLabelKey
+          && d.monthKey == o.monthKey
+          && d.monthUsed == o.monthUsed;
+      }
+    }
+
+    // ---------- Ortak market fiyatları ----------
+    // Herkesin gördüğü fiyat raporları ve zincir başına son kabul edilen fiyat.
+    // Kullanıcı kimliği ve fişin kişisel bilgileri (kart, isim, fiş no, toplam) burada tutulmaz.
+
+    function isSlug(v, maxLen) {
+      return v is string && v.size() > 0 && v.size() <= maxLen && v.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
+    }
+
+    function isPrice(v) {
+      return (v is int || v is float) && v > 0 && v < 1000000;
+    }
+
+    function myPriceClaimPath(reportId) {
+      return /databases/$(database)/documents/users/$(request.auth.uid)/priceClaims/$(reportId);
+    }
+
+    match /prices/{reportId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && reportId.matches('^[A-Za-z0-9_-]{8,64}$')
+        && data().keys().hasOnly([
+            'id', 'productKey', 'productName', 'price', 'currency', 'chain', 'storeName', 'city',
+            'source', 'observedAt', 'createdAt', 'tokens'
+          ])
+        && data().keys().hasAll([
+            'id', 'productKey', 'productName', 'price', 'currency', 'chain', 'storeName', 'city',
+            'source', 'observedAt', 'createdAt', 'tokens'
+          ])
+        && data().id == reportId
+        && isSlug(data().productKey, 80)
+        && isNonEmptyString(data().productName, 80)
+        && isPrice(data().price)
+        && isCurrency(data().currency)
+        && isSlug(data().chain, 40)
+        && isNullableString(data().storeName, 60)
+        && isNullableString(data().city, 40)
+        && data().source in ['label', 'receipt', 'voice']
+        // Arama anahtarları: "ay:kelime" ve "ay:şehir:kelime" (docs/veri-modeli.md → Ortak market fiyatları).
+        && data().tokens is list && data().tokens.size() > 0 && data().tokens.size() <= 40
+        && isMillis(data().observedAt)
+        // Fiyatın görüldüğü an: en çok 60 gün önce, en çok 1 gün sonra (saat farkı payı).
+        && data().observedAt <= request.time.toMillis() + 86400000
+        && data().observedAt >= request.time.toMillis() - 5184000000
+        && data().createdAt == request.time
+        // Aynı yazımda sahiplik kaydı (users/{uid}/priceClaims/{id}) oluşturulmalı.
+        && existsAfter(myPriceClaimPath(reportId))
+        && getAfter(myPriceClaimPath(reportId)).data.reportId == reportId;
+      allow delete: if request.auth != null && exists(myPriceClaimPath(reportId));
+    }
+
+    // Belge kimliği: chain + '__' + productKey. Güncellemede fiyat eskinin 0,5–2 katı aralığında olmalı
+    // (ya da eski fiyat 30 günden eski); aralık dışı fiyat yalnızca prices'a yazılır, indeksi değiştirmez.
+    function validPriceIndex(key, report) {
+      let d = data();
+      return d.keys().hasOnly([
+          'key', 'chain', 'productKey', 'productName', 'storeName', 'price', 'currency',
+          'lastReportId', 'observedAt', 'lastAt', 'count'
+        ])
+        && d.keys().hasAll([
+          'key', 'chain', 'productKey', 'productName', 'storeName', 'price', 'currency',
+          'lastReportId', 'observedAt', 'lastAt', 'count'
+        ])
+        && d.key == key
+        && key == d.chain + '__' + d.productKey
+        && d.lastAt == request.time
+        && d.count is int
+        && report.createdAt == request.time
+        && report.chain == d.chain
+        && report.productKey == d.productKey
+        && report.productName == d.productName
+        && report.storeName == d.storeName
+        && report.price == d.price
+        && report.currency == d.currency
+        && report.observedAt == d.observedAt;
+    }
+
+    function priceReportAfter(reportId) {
+      return getAfter(/databases/$(database)/documents/prices/$(reportId)).data;
+    }
+
+    match /priceIndex/{key} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && data().lastReportId is string
+        && validPriceIndex(key, priceReportAfter(data().lastReportId))
+        && data().count == 1;
+      allow update: if request.auth != null
+        && data().lastReportId is string
+        && validPriceIndex(key, priceReportAfter(data().lastReportId))
+        && data().count == resource.data.count + 1
+        && (resource.data.lastAt < request.time - duration.value(30, 'd')
+            || (data().currency == resource.data.currency
+                && data().price >= resource.data.price * 0.5
+                && data().price <= resource.data.price * 2));
     }
 
     // ---------- Aile bütçesi ----------

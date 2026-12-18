@@ -137,3 +137,7 @@ web_vs_prev_same_day	vs. the same day last period
 web_welcome	Welcome to Flows
 web_welcome_name	Welcome to Flows, %1$s
 web_wrong_password	Incorrect password.
+web_nav_prices_desc	Latest product prices shared at stores
+web_prices_load_failed	Couldn't load prices. Check your connection and try again.
+web_products_phone_hint	Prices come from users' anonymous shares. Receipt and shelf label prices are added from the Flows app on your phone.
+web_scan_credits_hint	Receipts are scanned on your phone. Each shelf label you add from your phone earns 1 scan.

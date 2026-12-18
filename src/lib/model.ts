@@ -70,6 +70,10 @@ export interface SharedSettings {
   storyHorizonDays: number
   budgetAlertsEnabled: boolean
   paymentRemindersEnabled: boolean
+  /** Fişten fiyatları ortak listeye isimsiz paylaşma onayı (yoksa false). */
+  sharePrices: boolean
+  /** Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (görünen ad, ≤ 40); yoksa null = tüm şehirler. */
+  city: string | null
 }
 
 export const DEFAULT_SETTINGS: SharedSettings = {
@@ -79,6 +83,8 @@ export const DEFAULT_SETTINGS: SharedSettings = {
   storyHorizonDays: 7,
   budgetAlertsEnabled: true,
   paymentRemindersEnabled: true,
+  sharePrices: false,
+  city: null,
 }
 
 /**
@@ -358,6 +364,8 @@ export function settingsFromDoc(d: Raw | undefined, defaults: SharedSettings = D
     storyHorizonDays: clamp(num(d.storyHorizonDays) ?? 7, 3, 30),
     budgetAlertsEnabled: bool(d.budgetAlertsEnabled) ?? true,
     paymentRemindersEnabled: bool(d.paymentRemindersEnabled) ?? true,
+    sharePrices: bool(d.sharePrices) ?? false,
+    city: cleanCity(str(d.city)),
   }
 }
 
@@ -370,7 +378,15 @@ export function settingsPatchToDoc(patch: Partial<SharedSettings>): Raw {
   if (patch.storyHorizonDays !== undefined) out.storyHorizonDays = int(clamp(patch.storyHorizonDays, 3, 30))
   if (patch.budgetAlertsEnabled !== undefined) out.budgetAlertsEnabled = patch.budgetAlertsEnabled
   if (patch.paymentRemindersEnabled !== undefined) out.paymentRemindersEnabled = patch.paymentRemindersEnabled
+  if (patch.sharePrices !== undefined) out.sharePrices = patch.sharePrices
+  if (patch.city !== undefined) out.city = cleanCity(patch.city)
   return out
+}
+
+/** Şehir ayarı: boşluklar toparlanır, en çok 40 karakter; boşsa null (kurallar: string ≤ 40 | null). */
+export function cleanCity(city: string | null | undefined): string | null {
+  const c = (city ?? '').trim().replace(/\s+/g, ' ').slice(0, 40).trim()
+  return c || null
 }
 
 /** Android'deki kimlik biçimleri: custom_expense_<uuid>, custom_sub_<uuid>. */

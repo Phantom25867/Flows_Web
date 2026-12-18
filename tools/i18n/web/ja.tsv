@@ -137,3 +137,7 @@ web_vs_prev_same_day	前の期間の同じ日と比較
 web_welcome	Flowsへようこそ
 web_welcome_name	%1$sさん、Flowsへようこそ
 web_wrong_password	パスワードが正しくありません。
+web_nav_prices_desc	店舗で共有された最新の商品価格
+web_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
+web_products_phone_hint	価格はユーザーの匿名の共有によるものです。レシートや棚札の価格はスマートフォンのFlowsアプリから追加します。
+web_scan_credits_hint	レシートのスキャンはスマートフォンで行います。スマートフォンから棚札を追加するたびにスキャンを1回獲得できます。
