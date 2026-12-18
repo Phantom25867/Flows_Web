@@ -6,6 +6,7 @@ import {
   ChevronsRight,
   CloudCheck,
   CloudOff,
+  Landmark,
   LayoutDashboard,
   ListOrdered,
   LogOut,
@@ -30,7 +31,7 @@ import { summarize } from '../lib/stats'
 import { Avatar } from './Avatar'
 import { Logo } from './Logo'
 
-export type Page = 'dashboard' | 'transactions' | 'budget' | 'savings' | 'upcoming' | 'family' | 'reports' | 'categories' | 'prices' | 'profile' | 'settings'
+export type Page = 'dashboard' | 'transactions' | 'budget' | 'accounts' | 'savings' | 'upcoming' | 'family' | 'reports' | 'categories' | 'prices' | 'profile' | 'settings'
 
 export interface PageMeta {
   id: Page
@@ -52,6 +53,7 @@ export const NAV: { title: string | null; items: PageMeta[] }[] = [
     title: t('web_nav_planning'),
     items: [
       { id: 'budget', label: t('butce'), description: t('web_nav_budget_desc'), icon: WalletCards },
+      { id: 'accounts', label: t('acc_title'), description: t('acc_card_desc'), icon: Landmark },
       { id: 'savings', label: t('birikim'), description: t('hedeflenen_birikim_ve_kumbara'), icon: PiggyBank },
       { id: 'upcoming', label: t('yaklasan_odemeler'), description: t('yaklasan_faturalar_ve_sabit'), icon: CalendarClock },
       { id: 'family', label: t('fam_title'), description: t('fam_card_desc'), icon: Users },

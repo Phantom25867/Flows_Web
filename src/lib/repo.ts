@@ -4,12 +4,14 @@ import { db } from './firebase'
 import { deleteSharedPrices } from './priceRepo'
 import { reportWriteFailure } from './writeErrors'
 import {
+  type Account,
   type Budget,
   type Contribution,
   type CustomCategory,
   type CustomSubCategory,
   type SharedSettings,
   type Transaction,
+  accountToDoc,
   budgetToDoc,
   categoryToDoc,
   contributionToDoc,
@@ -59,6 +61,15 @@ export function saveContribution(uid: string, c: Contribution) {
 
 export function deleteContribution(uid: string, id: string) {
   return fireAndLog(deleteDoc(doc(userCol(uid, 'savingsContributions'), id)), 'Birikim katkısı silme')
+}
+
+export function saveAccount(uid: string, a: Account) {
+  return fireAndLog(setDoc(doc(userCol(uid, 'accounts'), a.id), meta(accountToDoc(a))), 'Hesap')
+}
+
+/** Varsayılan hesap ve kaydı olan hesap silinmez (çağıran denetler; kurallar varsayılanı ayrıca korur). */
+export function deleteAccount(uid: string, id: string) {
+  return fireAndLog(deleteDoc(doc(userCol(uid, 'accounts'), id)), 'Hesap silme')
 }
 
 export function saveSettings(uid: string, patch: Partial<SharedSettings>) {

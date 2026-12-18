@@ -56,7 +56,7 @@ export function Upcoming({ onEdit, onNew }: Props) {
             <p className="text-xs text-gf-secondary mt-0.5">{t('web_upcoming_desc', horizon)}</p>
           </div>
           <div className="flex items-center gap-1 rounded-xl border border-gf-divider p-1" role="group" aria-label={t('web_time_range')}>
-            {[7, 14, 30].map((d) => (
+            {[3, 7, 14, 30].map((d) => (
               <button
                 key={d}
                 type="button"
