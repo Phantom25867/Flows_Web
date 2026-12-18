@@ -16,6 +16,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useApp, type DisplayTransaction } from '../AppContext'
 import { formatDayMonth, formatPercent, formatShortMonth, t, tp } from '../i18n'
 import type { Page } from '../components/Sidebar'
+import { MarketPricesCard } from '../components/MarketPrices'
 import { SpendingChart } from '../components/SpendingChart'
 import { SpendingSuggestionCard } from '../components/SpendingSuggestionCard'
 import { TransactionRow } from '../components/TransactionRow'
@@ -301,6 +302,8 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
           </TapCard>
 
           <FamilyCard period={period} onOpen={() => onNavigate('family')} />
+
+          <MarketPricesCard onOpen={() => onNavigate('prices')} />
 
           {upcoming.length > 0 && (
             <TapCard label={t('web_open', t('yaklasan_odemeler'))} onOpen={() => onNavigate('upcoming')} className="p-5">

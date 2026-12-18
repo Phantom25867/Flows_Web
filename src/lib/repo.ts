@@ -1,6 +1,8 @@
 // Firestore yazımları. Her yazım updatedAt (sunucu zamanı) ve updatedBy: 'web' taşır.
 import { collection, deleteDoc, deleteField, doc, getDocsFromServer, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
+import { deleteSharedPrices } from './priceRepo'
+import { reportWriteFailure } from './writeErrors'
 import {
   type Budget,
   type Contribution,
@@ -20,8 +22,7 @@ const meta = <T extends object>(data: T) => ({ ...data, updatedAt: serverTimesta
 const userCol = (uid: string, name: string) => collection(db, 'users', uid, name)
 
 // Yazımlar beklenmez: çevrimdışıyken de yerel önbelleğe hemen yansır.
-const fireAndLog = (p: Promise<unknown>, what: string) =>
-  p.catch((e) => console.warn(`[Flows] ${what} yazılamadı`, e))
+const fireAndLog = (p: Promise<unknown>, what: string) => p.catch((e) => reportWriteFailure(what, e))
 
 export function saveTransaction(uid: string, t: Transaction) {
   return fireAndLog(setDoc(doc(userCol(uid, 'transactions'), t.id), meta(transactionToDoc(t))), 'İşlem')
@@ -113,16 +114,20 @@ export function saveProfilePhoto(uid: string, photoData: string | null) {
 export const USER_COLLECTIONS = [
   'transactions', 'categories', 'subcategories', 'budget', 'savingsContributions',
   'settings', 'accounts', 'assets', 'assetTrades',
+  // Ortak market fiyatları: prices belgeleri bunlardan önce silinir (deleteSharedPrices).
+  'priceClaims', 'labelKeys', 'scanCredits',
 ] as const
 
 /**
  * Kullanıcının Firestore'daki bütün verisini siler. Önce profile deletingAt yazılır (kurallar
- * varsayılan hesabı, bütçeyi ve ayarları ancak bundan sonra sildirir), sonra alt koleksiyonlar
+ * varsayılan hesabı, bütçeyi ve ayarları ancak bundan sonra sildirir), sonra paylaşılan fiyatlar, alt koleksiyonlar
  * 400'lük toplu silmelerle, en son profil silinir. Bu yazımlar beklenir: yarıda kalırsa hata fırlatır
  * ve kullanıcı tekrar deneyebilir. Firebase Auth kullanıcısını çağıran siler.
  */
 export async function deleteAllUserData(uid: string) {
   await setDoc(doc(db, 'users', uid), { uid, deletingAt: serverTimestamp() }, { merge: true })
+  // Paylaşılan fiyatlar sahiplik kayıtları (priceClaims) silinmeden önce silinmeli.
+  await deleteSharedPrices(uid)
   for (const name of USER_COLLECTIONS) {
     const snap = await getDocsFromServer(userCol(uid, name))
     for (let i = 0; i < snap.docs.length; i += 400) {

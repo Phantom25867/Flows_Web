@@ -115,6 +115,7 @@ web_sync_connecting	Connexion…
 web_sync_offline	Hors ligne, synchronisation plus tard
 web_sync_pending	Envoi…
 web_sync_synced	Synchronisé avec tous les appareils
+web_write_failed	Ta dernière modification n'a pas pu être enregistrée. Recharge la page et réessaie.
 web_table	Tableau
 web_target	Objectif
 web_target_already_reached	Tu as déjà atteint ton objectif.
@@ -136,3 +137,7 @@ web_vs_prev_same_day	par rapport au même jour de la période précédente
 web_welcome	Bienvenue sur Flows
 web_welcome_name	Bienvenue sur Flows, %1$s
 web_wrong_password	Mot de passe incorrect.
+web_nav_prices_desc	Derniers prix de produits partagés en magasin
+web_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
+web_products_phone_hint	Les prix proviennent des partages anonymes des utilisateurs. Les prix des tickets et des étiquettes de rayon s'ajoutent depuis l'application Flows sur votre téléphone.
+web_scan_credits_hint	Les tickets se scannent sur le téléphone. Chaque étiquette de rayon ajoutée depuis votre téléphone rapporte 1 scan.

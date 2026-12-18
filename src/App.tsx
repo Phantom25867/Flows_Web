@@ -9,6 +9,7 @@ import { Logo } from './components/Logo'
 import { ALL_PAGES, Sidebar, type Page } from './components/Sidebar'
 import { TransactionDialog, newTransaction } from './components/TransactionDialog'
 import { RegionSetupDialog } from './components/RegionSetupDialog'
+import { SyncBanner } from './components/SyncBanner'
 import { useAuth } from './hooks/useAuth'
 import type { Transaction } from './lib/model'
 import { needsRegionSetup, saveRegionChoice } from './lib/regionSetup'
@@ -18,6 +19,7 @@ import { Budget } from './pages/Budget'
 import { Categories } from './pages/Categories'
 import { Dashboard } from './pages/Dashboard'
 import { Family } from './pages/Family'
+import { Prices } from './pages/Prices'
 import { Profile } from './pages/Profile'
 import { Reports } from './pages/Reports'
 import { Savings } from './pages/Savings'
@@ -50,7 +52,7 @@ function Splash() {
 }
 
 function Shell() {
-  const { uid, settings, settingsDocExists, loaded, transactions, budget, contributions, hideBalances, setHideBalances } = useApp()
+  const { uid, settings, settingsDocExists, loaded, transactions, budget, contributions, hideBalances, setHideBalances, sync } = useApp()
   // İlk açılışta ülke ve para birimi yalnızca tamamen yeni hesaba sorulur; seçim kaydedilince
   // ayar belgesi oluşur ve soru bir daha gelmez.
   const [regionDone, setRegionDone] = useState(false)
@@ -177,6 +179,8 @@ function Shell() {
           </button>
         </header>
 
+        <SyncBanner syncError={sync === 'error'} />
+
         {!loaded ? (
           <LoadingSkeleton />
         ) : page === 'dashboard' ? (
@@ -201,6 +205,8 @@ function Shell() {
           <Reports period={period} onEdit={edit} />
         ) : page === 'categories' ? (
           <Categories />
+        ) : page === 'prices' ? (
+          <Prices />
         ) : page === 'profile' ? (
           <Profile />
         ) : (

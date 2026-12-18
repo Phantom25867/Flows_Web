@@ -115,6 +115,7 @@ web_sync_connecting	Conectando…
 web_sync_offline	Sin conexión, se sincronizará después
 web_sync_pending	Enviando…
 web_sync_synced	Sincronizado con todos los dispositivos
+web_write_failed	No se pudo guardar tu último cambio. Recarga la página e inténtalo de nuevo.
 web_table	Tabla
 web_target	Meta
 web_target_already_reached	Ya has alcanzado tu meta.
@@ -136,3 +137,7 @@ web_vs_prev_same_day	frente al mismo día del periodo anterior
 web_welcome	Te damos la bienvenida a Flows
 web_welcome_name	Te damos la bienvenida a Flows, %1$s
 web_wrong_password	Contraseña incorrecta.
+web_nav_prices_desc	Últimos precios de productos compartidos en tiendas
+web_prices_load_failed	No se pudieron cargar los precios. Comprueba tu conexión e inténtalo de nuevo.
+web_products_phone_hint	Los precios proceden de lo que comparten los usuarios de forma anónima. Los precios de tickets y etiquetas de estantería se añaden desde la app Flows del teléfono.
+web_scan_credits_hint	Los tickets se escanean en el teléfono. Cada etiqueta de estante que añadas desde el teléfono te da 1 escaneo.

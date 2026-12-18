@@ -115,6 +115,7 @@ web_sync_connecting	Bağlanıyor…
 web_sync_offline	Çevrimdışı, sonra eşitlenecek
 web_sync_pending	Gönderiliyor…
 web_sync_synced	Bütün cihazlarla eşitlendi
+web_write_failed	Son değişikliğin kaydedilemedi. Sayfayı yenileyip tekrar dene.
 web_table	Tablo
 web_target	Hedef
 web_target_already_reached	Hedefe zaten ulaştın.
@@ -136,3 +137,7 @@ web_vs_prev_same_day	önceki dönemin aynı gününe göre
 web_welcome	Flows'a hoş geldin
 web_welcome_name	Flows'a hoş geldin, %1$s
 web_wrong_password	Şifre hatalı.
+web_nav_prices_desc	Marketlerde paylaşılan güncel ürün fiyatları
+web_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
+web_products_phone_hint	Fiyatlar kullanıcıların isimsiz paylaşımlarından gelir. Fiş ve raf etiketi fiyatları telefondaki Flows uygulamasından eklenir.
+web_scan_credits_hint	Fiş tarama telefonda yapılır. Telefondan eklediğin her raf etiketi 1 tarama hakkı kazandırır.

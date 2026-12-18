@@ -70,6 +70,10 @@ export interface SharedSettings {
   storyHorizonDays: number
   budgetAlertsEnabled: boolean
   paymentRemindersEnabled: boolean
+  /** Fişten fiyatları ortak listeye isimsiz paylaşma onayı (yoksa false). */
+  sharePrices: boolean
+  /** Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (görünen ad, ≤ 40); yoksa null = tüm şehirler. */
+  city: string | null
 }
 
 export const DEFAULT_SETTINGS: SharedSettings = {
@@ -79,6 +83,8 @@ export const DEFAULT_SETTINGS: SharedSettings = {
   storyHorizonDays: 7,
   budgetAlertsEnabled: true,
   paymentRemindersEnabled: true,
+  sharePrices: false,
+  city: null,
 }
 
 /**
@@ -133,8 +139,10 @@ export function transactionToDoc(t: Transaction): Raw {
     recurringDayOfMonth: int(clamp(t.recurringDayOfMonth, 1, 31)),
     recurringId: t.recurringId,
     // Telefonda girilen transferler web'de düzenlense de alan hesap bilgisi kaybolmasın.
-    transferToAccountId: t.type === 'TRANSFER' ? (t.transferToAccountId ?? null) : null,
-    transferToAmount: t.type === 'TRANSFER' && t.transferToAmount != null ? money(t.transferToAmount) : null,
+    // Kurallar transferde ikisini de zorunlu tutar; eksikse (eski kayıt) Android gibi varsayılanla yazılır,
+    // yoksa yazım reddedilip kayıt sessizce kaybolurdu.
+    transferToAccountId: t.type === 'TRANSFER' ? (t.transferToAccountId || 'default') : null,
+    transferToAmount: t.type === 'TRANSFER' ? money(t.transferToAmount ?? t.amount) : null,
     updatedBy: SOURCE,
   }
 }
@@ -356,6 +364,8 @@ export function settingsFromDoc(d: Raw | undefined, defaults: SharedSettings = D
     storyHorizonDays: clamp(num(d.storyHorizonDays) ?? 7, 3, 30),
     budgetAlertsEnabled: bool(d.budgetAlertsEnabled) ?? true,
     paymentRemindersEnabled: bool(d.paymentRemindersEnabled) ?? true,
+    sharePrices: bool(d.sharePrices) ?? false,
+    city: cleanCity(str(d.city)),
   }
 }
 
@@ -368,7 +378,15 @@ export function settingsPatchToDoc(patch: Partial<SharedSettings>): Raw {
   if (patch.storyHorizonDays !== undefined) out.storyHorizonDays = int(clamp(patch.storyHorizonDays, 3, 30))
   if (patch.budgetAlertsEnabled !== undefined) out.budgetAlertsEnabled = patch.budgetAlertsEnabled
   if (patch.paymentRemindersEnabled !== undefined) out.paymentRemindersEnabled = patch.paymentRemindersEnabled
+  if (patch.sharePrices !== undefined) out.sharePrices = patch.sharePrices
+  if (patch.city !== undefined) out.city = cleanCity(patch.city)
   return out
+}
+
+/** Şehir ayarı: boşluklar toparlanır, en çok 40 karakter; boşsa null (kurallar: string ≤ 40 | null). */
+export function cleanCity(city: string | null | undefined): string | null {
+  const c = (city ?? '').trim().replace(/\s+/g, ' ').slice(0, 40).trim()
+  return c || null
 }
 
 /** Android'deki kimlik biçimleri: custom_expense_<uuid>, custom_sub_<uuid>. */
@@ -381,4 +399,11 @@ export function newId(prefix = ''): string {
 export function cssColor(hex: string): string {
   if (/^#[0-9A-Fa-f]{8}$/.test(hex)) return `#${hex.slice(3)}${hex.slice(1, 3)}`
   return hex
+}
+
+/** Düzenlenen transferin alan hesaba giren tutarı: aynı tutarsa eşit kalır, farklıysa aynı kurla ölçeklenir. */
+export function transferToAmountFor(original: Transaction, newAmount: number): number {
+  const to = original.transferToAmount
+  if (to == null || !(original.amount > 0) || to === original.amount) return newAmount
+  return Math.round((to * newAmount) / original.amount * 100) / 100
 }

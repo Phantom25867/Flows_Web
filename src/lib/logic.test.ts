@@ -96,6 +96,14 @@ describe('bütçe ve ayarlar', () => {
     expect(settingsFromDoc({ budgetStartDay: 40, mainCurrency: 'eur' }).budgetStartDay).toBe(28)
     expect(settingsFromDoc({ mainCurrency: 'eur' }).mainCurrency).toBe('TRY')
     expect(settingsPatchToDoc({ budgetStartDay: 15 })).toEqual({ updatedBy: 'web', budgetStartDay: 15 })
+    // Şehir: boşluklar toparlanır, ≤ 40; boş → null.
+    expect(settingsFromDoc({ city: '  İstanbul ' }).city).toBe('İstanbul')
+    expect(settingsFromDoc({ city: 42 }).city).toBeNull()
+    expect(settingsFromDoc({}).city).toBeNull()
+    expect(settingsPatchToDoc({ city: '  Ankara   Merkez ' })).toEqual({ updatedBy: 'web', city: 'Ankara Merkez' })
+    expect(settingsPatchToDoc({ city: '   ' })).toEqual({ updatedBy: 'web', city: null })
+    expect(settingsPatchToDoc({ city: null })).toEqual({ updatedBy: 'web', city: null })
+    expect((settingsPatchToDoc({ city: 'x'.repeat(60) }).city as string).length).toBe(40)
   })
 })
 

@@ -121,6 +121,7 @@ web_sync_connecting	Łączenie…
 web_sync_offline	Offline, synchronizacja później
 web_sync_pending	Wysyłanie…
 web_sync_synced	Zsynchronizowano ze wszystkimi urządzeniami
+web_write_failed	Nie udało się zapisać ostatniej zmiany. Odśwież stronę i spróbuj ponownie.
 web_table	Tabela
 web_target	Cel
 web_target_already_reached	Cel został już osiągnięty.
@@ -144,3 +145,7 @@ web_vs_prev_same_day	w porównaniu z tym samym dniem poprzedniego okresu
 web_welcome	Witaj w Flows
 web_welcome_name	Witaj w Flows, %1$s
 web_wrong_password	Nieprawidłowe hasło.
+web_nav_prices_desc	Najnowsze ceny produktów udostępnione w sklepach
+web_prices_load_failed	Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.
+web_products_phone_hint	Ceny pochodzą z anonimowych zgłoszeń użytkowników. Ceny z paragonów i etykiet półkowych dodaje się w aplikacji Flows na telefonie.
+web_scan_credits_hint	Paragony skanuje się na telefonie. Każda etykieta z półki dodana z telefonu daje 1 skan.
