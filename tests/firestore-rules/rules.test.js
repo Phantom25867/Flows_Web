@@ -1,6 +1,7 @@
 // Firestore güvenlik kuralları testleri. Çalıştırma: npm test (emülatörü kendisi açar).
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 import {
   initializeTestEnvironment,
   assertSucceeds,
@@ -194,6 +195,28 @@ test('bütçede aylık toplam sınır isteğe bağlıdır', async () => {
   await assertSucceeds(setDoc(doc(alice(), 'users/alice/budget/current'), body));
   await assertFails(setDoc(doc(alice(), 'users/alice/budget/current'), { ...body, monthlyLimit: -5 }));
   await assertFails(setDoc(doc(alice(), 'users/alice/budget/current'), { ...body, monthlyLimit: 'çok' }));
+});
+
+test('bütçe alan bazında güncellenebilir, limit silinebilir', async () => {
+  const ref = doc(alice(), 'users/alice/budget/current');
+  await assertSucceeds(setDoc(ref, { categoryLimits: { exp_dining: 500, exp_transport: 300 }, savingsTarget: 1000, savingsCurrent: 0, ...meta() }));
+  await assertSucceeds(updateDoc(ref, { 'categoryLimits.exp_dining': 650, ...meta('web') }));
+  await assertSucceeds(updateDoc(ref, { 'categoryLimits.exp_transport': deleteField(), ...meta('ios') }));
+  await assertFails(updateDoc(ref, { 'categoryLimits.exp_dining': 1, savingsTarget: -1, ...meta() }));
+  await assertFails(updateDoc(ref, { savingsTarget: deleteField(), ...meta() }));
+  const snap = await getDoc(ref);
+  assert.deepStrictEqual(snap.data().categoryLimits, { exp_dining: 650 });
+});
+
+test('silinen otomatik tekrar kaydı', async () => {
+  const ref = doc(alice(), 'users/alice/autoRecordDismissals/auto_rent_20261201');
+  await assertSucceeds(setDoc(ref, { id: 'auto_rent_20261201', ...meta() }));
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(deleteDoc(ref));
+  await assertFails(setDoc(doc(alice(), 'users/alice/autoRecordDismissals/rent_20261201'), { id: 'rent_20261201', ...meta() }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/autoRecordDismissals/auto_x'), { id: 'auto_y', ...meta() }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/autoRecordDismissals/auto_x'), { id: 'auto_x', note: 'a', ...meta() }));
+  await assertFails(getDoc(doc(bob(), 'users/alice/autoRecordDismissals/auto_rent_20261201')));
 });
 
 test('birikim katkısı', async () => {

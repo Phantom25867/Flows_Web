@@ -223,3 +223,29 @@ export async function searchStocks(query: string): Promise<SearchResult[]> {
       exchange: String(q.exchDisp ?? q.exchange ?? ''),
     }))
 }
+
+/**
+ * Aynı varlığın (kaynak + sembol + birim) iki cihazda ayrı kimlikle eklenmesi (Android/iOS `AssetDedup`
+ * ile aynı kural): en erken `createdAt`, eşitse en küçük kimlik asıldır. Kopyalar listeden çıkar ve
+ * alım/satımları asıla bağlanır; telefonlar buluttaki kopyayı aynı kuralla birleştirene kadar web aynı
+ * varlığı iki satır göstermez. `aliases` kopya kimlik → asıl kimlik.
+ */
+export function canonicalAssets(assets: Asset[], trades: AssetTrade[]): { assets: Asset[]; trades: AssetTrade[]; aliases: Map<string, string> } {
+  const groups = new Map<string, Asset[]>()
+  for (const a of assets) {
+    const key = `${a.source}\u0000${a.symbol}\u0000${a.currencyCode}`
+    groups.set(key, [...(groups.get(key) ?? []), a])
+  }
+  const aliases = new Map<string, string>()
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    const canonical = group.reduce((best, a) => (a.createdAt < best.createdAt || (a.createdAt === best.createdAt && a.id < best.id) ? a : best))
+    for (const a of group) if (a.id !== canonical.id) aliases.set(a.id, canonical.id)
+  }
+  if (!aliases.size) return { assets, trades, aliases }
+  return {
+    assets: assets.filter((a) => !aliases.has(a.id)),
+    trades: trades.map((t) => (aliases.has(t.assetId) ? { ...t, assetId: aliases.get(t.assetId)! } : t)),
+    aliases,
+  }
+}

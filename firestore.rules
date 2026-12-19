@@ -256,6 +256,19 @@ service cloud.firestore {
           && hasWriteMeta();
       }
 
+      // ---------- Silinen otomatik tekrar kayıtları ----------
+      // Telefonların kendiliğinden işlediği tekrar kaydı (auto_<plan>_<yyyyMMdd>) silinince kimliği burada
+      // tutulur; böylece başka cihaz aynı günü yeniden üretip geri getirmez. Belge yalnızca kimliği taşır.
+      match /autoRecordDismissals/{recordId} {
+        allow read, delete: if signedInAs(uid);
+        allow create, update: if signedInAs(uid)
+          && recordId.matches('^auto_.{1,295}$')
+          && data().keys().hasOnly(['id', 'updatedAt', 'updatedBy'])
+          && data().keys().hasAll(['id', 'updatedAt', 'updatedBy'])
+          && idMatches(recordId)
+          && hasWriteMeta();
+      }
+
       // ---------- Ortak ayarlar ----------
 
       match /settings/{docId} {

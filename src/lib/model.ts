@@ -291,6 +291,41 @@ export function budgetToDoc(b: Budget): Raw {
   return d
 }
 
+/** Telefonların kendiliğinden işlediği tekrar kaydının kimliği (`auto_<plan>_<yyyyMMdd>`); silinince `autoRecordDismissals`'a yazılır. */
+export function isDismissalId(id: string) {
+  return id.startsWith('auto_') && id.length <= 300 && !id.includes('/')
+}
+
+/** Belge alan yolunda güvenle kullanılabilen limit anahtarı (yerleşik kimlik ya da UUID). */
+const FIELD_KEY = /^[A-Za-z0-9_-]{1,128}$/
+
+/**
+ * Bütçede [prev] (bilinen bulut değeri) → [next] arasında değişen alanlar (Android `budgetPatch`).
+ * `set` alan yolu → değer (`categoryLimits.exp_dining`), `remove` silinecek alan yolları. Böylece
+ * çevrimdışıyken yapılan bir değişiklik başka cihazda değişen limitleri ezmez. Güvenle yazılamayan
+ * bir anahtar varsa null (tam belge yazılmalı).
+ */
+export function budgetPatch(prev: Budget, next: Budget): { set: Record<string, number>; remove: string[] } | null {
+  const before = budgetToDoc(prev)
+  const after = budgetToDoc(next)
+  const oldLimits = before.categoryLimits as Record<string, number>
+  const newLimits = after.categoryLimits as Record<string, number>
+  const set: Record<string, number> = {}
+  const remove: string[] = []
+  for (const key of new Set([...Object.keys(oldLimits), ...Object.keys(newLimits)])) {
+    if (oldLimits[key] === newLimits[key]) continue
+    if (!FIELD_KEY.test(key)) return null
+    if (newLimits[key] === undefined) remove.push(`categoryLimits.${key}`)
+    else set[`categoryLimits.${key}`] = newLimits[key]
+  }
+  for (const field of ['savingsTarget', 'savingsCurrent', 'monthlyLimit'] as const) {
+    if (before[field] === after[field]) continue
+    if (after[field] === undefined) remove.push(field)
+    else set[field] = after[field] as number
+  }
+  return { set, remove }
+}
+
 export function budgetFromDoc(d: Raw | undefined): Budget {
   if (!d) return EMPTY_BUDGET
   const limits: Record<string, number> = {}
