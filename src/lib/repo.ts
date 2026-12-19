@@ -1,5 +1,5 @@
 // Firestore yazımları. Her yazım updatedAt (sunucu zamanı) ve updatedBy: 'web' taşır.
-import { collection, deleteDoc, deleteField, doc, getDocsFromServer, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, getDocsFromServer, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
 import { deleteSharedPrices } from './priceRepo'
 import { reportWriteFailure } from './writeErrors'
@@ -13,9 +13,12 @@ import {
   type CustomSubCategory,
   type SharedSettings,
   type Transaction,
+  SOURCE,
   accountToDoc,
   assetToDoc,
+  budgetPatch,
   budgetToDoc,
+  isDismissalId,
   categoryToDoc,
   contributionToDoc,
   settingsPatchToDoc,
@@ -36,6 +39,13 @@ export function saveTransaction(uid: string, t: Transaction) {
 }
 
 export function deleteTransaction(uid: string, id: string) {
+  // Telefonların kendiliğinden işlediği tekrar kaydı silinirse telefonlar onu yeniden üretmesin diye
+  // silme kaydı bırakılır (autoRecordDismissals). Kuralları henüz yayınlanmamış olabilir: hata yalnızca günlüğe yazılır.
+  if (isDismissalId(id)) {
+    setDoc(doc(userCol(uid, 'autoRecordDismissals'), id), meta({ id, updatedBy: SOURCE })).catch((e) =>
+      console.warn('[Flows] silinen otomatik kayıt yazılamadı', e),
+    )
+  }
   return fireAndLog(deleteDoc(doc(userCol(uid, 'transactions'), id)), 'İşlem silme')
 }
 
@@ -79,8 +89,23 @@ export async function deleteCustomSubCategory(uid: string, subId: string, transa
   await fireAndLog(deleteDoc(doc(userCol(uid, 'subcategories'), subId)), 'Alt kategori silme')
 }
 
-export function saveBudget(uid: string, b: Budget) {
-  return fireAndLog(setDoc(doc(db, 'users', uid, 'budget', 'current'), meta(budgetToDoc(b))), 'Bütçe')
+/**
+ * Bütçe: yalnızca [prev] (ekrandaki bulut değeri) ile [next] arasında değişen alanlar yazılır. Böylece
+ * çevrimdışıyken yapılan değişiklik bağlantı gelince başka cihazda değişen limitleri ezmez. Belge
+ * yoksa (ilk yazım) tam belge yazılır.
+ */
+export function saveBudget(uid: string, prev: Budget, next: Budget) {
+  const ref = doc(db, 'users', uid, 'budget', 'current')
+  const full = () => fireAndLog(setDoc(ref, meta(budgetToDoc(next))), 'Bütçe')
+  const patch = budgetPatch(prev, next)
+  if (!patch) return full()
+  if (!Object.keys(patch.set).length && !patch.remove.length) return Promise.resolve()
+  const data: Record<string, unknown> = { ...patch.set, updatedBy: SOURCE, updatedAt: serverTimestamp() }
+  for (const path of patch.remove) data[path] = deleteField()
+  return updateDoc(ref, data).catch((e: unknown) => {
+    if ((e as { code?: string })?.code === 'not-found') return full()
+    return reportWriteFailure('Bütçe', e)
+  })
 }
 
 export function saveContribution(uid: string, c: Contribution) {
@@ -174,6 +199,17 @@ export async function deleteAllUserData(uid: string) {
       for (const d of snap.docs.slice(i, i + 400)) batch.delete(d.ref)
       await batch.commit()
     }
+  }
+  // Kuralları henüz yayınlanmamış olabilecek yeni koleksiyon: hata hesap silmeyi durdurmaz.
+  try {
+    const snap = await getDocsFromServer(userCol(uid, 'autoRecordDismissals'))
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = writeBatch(db)
+      for (const d of snap.docs.slice(i, i + 400)) batch.delete(d.ref)
+      await batch.commit()
+    }
+  } catch (e) {
+    console.warn('[Flows] silinen otomatik kayıtlar silinemedi', e)
   }
   await deleteDoc(doc(db, 'users', uid))
 }

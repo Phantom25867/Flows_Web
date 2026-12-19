@@ -37,7 +37,7 @@ export function Savings() {
     if (target <= 0) return setNote({ text: t('web_set_target_first'), error: true })
     const amount = round2(Math.min(value, remaining))
     if (amount <= 0) return setNote({ text: t('web_target_already_reached'), error: true })
-    void saveBudget(uid, { ...budget, savingsCurrent: round2(Math.min(target, current + amount)) })
+    void saveBudget(uid, budget, { ...budget, savingsCurrent: round2(Math.min(target, current + amount)) })
     void saveContribution(uid, { id: newId(), amount, timestamp: Date.now() })
     setAddDraft('')
     setNote({ text: t('birikim_kumbarasina_eklendi', money(amount)) + (amount < value ? ' ' + t('web_amount_capped') : '') })
@@ -47,7 +47,7 @@ export function Savings() {
     e.preventDefault()
     const v = targetDraft?.trim() ? parseAmount(targetDraft, settings.country) : 0
     if (!Number.isFinite(v) || v < 0) return
-    void saveBudget(uid, { ...budget, savingsTarget: round2(v) })
+    void saveBudget(uid, budget, { ...budget, savingsTarget: round2(v) })
     setTargetDraft(null)
   }
 
@@ -55,13 +55,13 @@ export function Savings() {
     e.preventDefault()
     const v = currentDraft?.trim() ? parseAmount(currentDraft, settings.country) : 0
     if (!Number.isFinite(v) || v < 0) return
-    void saveBudget(uid, { ...budget, savingsCurrent: round2(v) })
+    void saveBudget(uid, budget, { ...budget, savingsCurrent: round2(v) })
     setCurrentDraft(null)
   }
 
   function remove(id: string, amount: number) {
     void deleteContribution(uid, id)
-    void saveBudget(uid, { ...budget, savingsCurrent: round2(Math.max(0, current - amount)) })
+    void saveBudget(uid, budget, { ...budget, savingsCurrent: round2(Math.max(0, current - amount)) })
   }
 
   const asInput = (v: number) => (v ? amountInput(v, settings.country) : '')

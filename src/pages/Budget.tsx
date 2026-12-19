@@ -51,7 +51,7 @@ export function Budget({ period }: { period: Period }) {
     e.preventDefault()
     const value = totalDraft.trim() ? parseAmount(totalDraft, settings.country) : 0
     if (!Number.isFinite(value) || value < 0) return
-    void saveBudget(uid, { ...budget, monthlyLimit: Math.round(value * 100) / 100 })
+    void saveBudget(uid, budget, { ...budget, monthlyLimit: Math.round(value * 100) / 100 })
     setEditingTotal(false)
   }
 
@@ -69,7 +69,7 @@ export function Budget({ period }: { period: Period }) {
     const limits = { ...budget.categoryLimits }
     if (value > 0) limits[editingId] = Math.round(value * 100) / 100
     else delete limits[editingId]
-    void saveBudget(uid, { ...budget, categoryLimits: limits })
+    void saveBudget(uid, budget, { ...budget, categoryLimits: limits })
     setEditingId(null)
   }
 

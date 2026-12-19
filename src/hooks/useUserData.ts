@@ -2,6 +2,7 @@ import { collection, doc, onSnapshot } from 'firebase/firestore'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { categoryIdByName, mergeCategories } from '../lib/categories'
 import { db } from '../lib/firebase'
+import { canonicalAssets } from '../lib/investments'
 import {
   type Account,
   type Asset,
@@ -155,6 +156,8 @@ export function useUserData(uid: string) {
   }, [uid, defaults])
 
   const categories = useMemo(() => mergeCategories(customCategories, customSubs), [customCategories, customSubs])
+  // Aynı varlığın iki cihazda ayrı kimlikle eklenmiş kopyası tek varlık olarak gösterilir (asıla bağlanır).
+  const investments = useMemo(() => canonicalAssets(assets, trades), [assets, trades])
 
   // Eski web sürümünün kayıtları yeni biçime bir kez dönüştürülür (aynı kimlikle üzerine yazılır).
   useEffect(() => {
@@ -165,7 +168,7 @@ export function useUserData(uid: string) {
     if (converted.length) void saveTransactions(uid, converted)
   }, [legacyCount, uid, categories, legacyCurrency])
 
-  return { transactions, categories, customCategories, customSubs, budget, contributions, accounts, assets, trades, settings, settingsDocExists, profile, loaded, sync, error }
+  return { transactions, categories, customCategories, customSubs, budget, contributions, accounts, assets: investments.assets, trades: investments.trades, settings, settingsDocExists, profile, loaded, sync, error }
 }
 
 export type UserData = ReturnType<typeof useUserData>

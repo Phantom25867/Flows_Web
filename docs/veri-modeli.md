@@ -16,7 +16,7 @@ Firebase projesi: `flowsbudget` (iki istemci de aynı projeyi kullanır).
 - Tarih/saat alanları **epoch milisaniye (number)** olarak tutulur. Android'deki `Long` ile birebir aynıdır, web'de `new Date(ms)` ile kullanılır.
 - Tutarlar `number` (double) olarak tutulur.
 - Her yazımda `updatedAt` (sunucu zaman damgası, `serverTimestamp()`) ve `updatedBy` (`"android"`, `"ios"` ya da `"web"`) yazılır.
-- Çakışma politikası: **belge bazında son yazan kazanır.** Aynı işlem iki cihazda aynı anda düzenlenirse sonraki kayıt geçerli olur.
+- Çakışma politikası: **belge bazında son yazan kazanır.** Aynı işlem iki cihazda aynı anda düzenlenirse sonraki kayıt geçerli olur. İstisna `budget/current` ve `settings/preferences`: bu tek belgeler **alan bazında** yazılır (bütçede limit başına, `updateDoc` ile `categoryLimits.<kimlik>`; ayarlarda `merge` ile yalnızca değişen ayarlar). Böylece bir cihazın (örneğin çevrimdışıyken yaptığı) değişikliği başka cihazda değişen alanları ezmez. Mobil istemciler henüz yazılmamış yerel düzenlemeyi gelen bulut değeriyle alan bazında birleştirir.
 - Silme gerçek silmedir (`deleteDoc`). Dinleyiciler `REMOVED` değişikliğini alıp yerel kopyadan siler.
 
 ## Ağaç
@@ -32,6 +32,7 @@ users/{uid}/settings/preferences         cihazlar arasında ortak ayarlar
 users/{uid}/accounts/{accountId}         hesaplar (nakit, banka, kredi kartı, birikim)
 users/{uid}/assets/{assetId}             yatırım varlıkları (altın, gümüş, hisse, kripto)
 users/{uid}/assetTrades/{tradeId}        yatırım alım/satımları
+users/{uid}/autoRecordDismissals/{id}    silinen otomatik tekrar kayıtları
 
 households/{hid}                         aile (ortak bütçe alanı)
 households/{hid}/transactions/{txId}     aile işlemleri
@@ -202,7 +203,7 @@ Android `AccountEntity`, iOS `Account` ile aynı alanlar. `default` kimlikli hes
 | `createdAt` | number | epoch ms |
 | `updatedAt`, `updatedBy` | | |
 
-Aynı `source` + `symbol` + `currencyCode` için tek varlık olmalıdır. İki cihaz aynı varlığı farklı kimlikle eklerse telefon ikincisini yerelde atlar.
+Aynı `source` + `symbol` + `currencyCode` için tek varlık olmalıdır. İki cihaz aynı varlığı farklı kimlikle eklerse bütün istemciler aynı **asılı** seçer: en erken `createdAt`, eşitse en küçük kimlik (Android/iOS `AssetDedup`, web `canonicalAssets`). Kopyayı yerelde tutan telefon, kopyanın alım/satımlarını asıla taşır (`assetId` güncellenir) ve kopya belgesini siler; diğer cihazlar kopyayı atlar, ona bağlı gelen alım/satımı asıla bağlar. Silinen bir varlığın yerinde aynı anahtarlı başka varlık varsa istemci alım/satımları silmez, ona taşır. Web kopyayı ayrı satır göstermez.
 
 `assetTrades`:
 
@@ -220,6 +221,17 @@ Aynı `source` + `symbol` + `currencyCode` için tek varlık olmalıdır. İki c
 | `updatedAt`, `updatedBy` | | |
 
 Alım/satımlar gelir ya da gider sayılmaz.
+
+### `autoRecordDismissals/{id}`
+
+Telefonlar günü gelen tekrar eden ödemeyi kendiliğinden kaydeder (Ayarlar → Bütçe ayarları). Bu kayıtların kimliği gün bazında sabittir: `auto_<plan>_<yyyyMMdd>`. Kullanıcı böyle bir kaydı silince (hangi istemcide olursa olsun) aynı kimlikle bir belge yazılır; bütün telefonlar bu listeyi okur ve o günü bir daha üretmez. Telefonlar otomatik kaydı ancak işlemlerin sunucu görüntüsü ve bu liste geldikten sonra çalıştırır.
+
+| Alan | Tür | Not |
+|---|---|---|
+| `id` | string | belge kimliğiyle aynı, `auto_` ile başlar |
+| `updatedAt`, `updatedBy` | | |
+
+Otomatik kayıtlar yalnızca içinde bulunulan bütçe döneminde üretildiği için gün damgası 70 günden eski kayıtları telefonlar siler. Hesap silinirken bu koleksiyon da silinir.
 
 ## Aile bütçesi
 
@@ -420,7 +432,7 @@ Uygulama mağazaları uygulama içinden hesap silmeyi zorunlu tutar. Her istemci
 1. Kullanıcı yeniden kimlik doğrular (Firebase son girişin yakın zamanda olmasını ister).
 2. `users/{uid}` belgesine `deletingAt: serverTimestamp()` yazılır. Kurallar varsayılan hesabı, `budget/current`, `settings/preferences` ve fiyat kayıtlarını (`priceClaims`, `labelKeys`, `scanCredits`) ancak bundan sonra sildirir.
 3. Kullanıcının paylaştığı fiyatlar silinir: `priceClaims` listesindeki her `prices/{id}` (hatalar yutulur).
-4. Bütün alt koleksiyonlar (`transactions`, `categories`, `subcategories`, `budget`, `savingsContributions`, `settings`, `accounts`, `assets`, `assetTrades`, `priceClaims`, `labelKeys`, `scanCredits`) 400'lük toplu silmelerle silinir.
+4. Bütün alt koleksiyonlar (`transactions`, `categories`, `subcategories`, `budget`, `savingsContributions`, `settings`, `accounts`, `assets`, `assetTrades`, `priceClaims`, `labelKeys`, `scanCredits`, `autoRecordDismissals`) 400'lük toplu silmelerle silinir.
 5. `users/{uid}` silinir, ardından Firebase Auth kullanıcısı silinir ve cihazdaki yerel veri temizlenir.
 
 Yarıda kesilirse aynı adımlar baştan çalıştırılabilir.
