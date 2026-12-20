@@ -5,6 +5,7 @@ import {
   Check,
   PiggyBank,
   Plus,
+  SlidersHorizontal,
   Smartphone,
   TrendingDown,
   TrendingUp,
@@ -21,6 +22,7 @@ import { SpendingChart } from '../components/SpendingChart'
 import { SpendingSuggestionCard } from '../components/SpendingSuggestionCard'
 import { TransactionRow } from '../components/TransactionRow'
 import { CardChevron, TapCard } from '../components/ui'
+import { Modal } from '../components/Modal'
 import { useFamily } from '../hooks/useFamily'
 import { budgetSnapshot, periodLengthDays, upcomingPayments } from '../lib/budget'
 import { convert } from '../lib/currency'
@@ -30,6 +32,7 @@ import { iconFor } from '../lib/icons'
 import { periodLabel, periodOf, periodRange, samePeriod, shift, type Period } from '../lib/period'
 import { cumulativeSpending, summarize } from '../lib/stats'
 import { dueText } from './Upcoming'
+import { DASHBOARD_CARDS, type DashboardCardId, hiddenDashboardCards, saveHiddenDashboardCards } from '../lib/dashboardCards'
 
 interface Props {
   period: Period
@@ -84,6 +87,9 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
   const recent = display.slice(0, 6)
   const savingsPct = budget.savingsTarget > 0 ? Math.min(100, (budget.savingsCurrent / budget.savingsTarget) * 100) : 0
 
+  const [hiddenCards, setHiddenCards] = useState(hiddenDashboardCards)
+  const [managingCards, setManagingCards] = useState(false)
+  const shown = (id: DashboardCardId) => !hiddenCards.has(id)
   const [onboardHidden, setOnboardHidden] = useState(() => localStorage.getItem(ONBOARD_KEY) === '1')
   const steps = [
     { done: display.length > 0, title: t('web_onboard_tx_title'), text: t('web_onboard_tx_text'), action: () => onAdd('EXPENSE'), icon: <Plus size={16} /> },
@@ -247,7 +253,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
         </TapCard>
       </div>
 
-      <SpendingSuggestionCard snapshot={nowSnap} items={display} />
+      {shown('suggestion') && <SpendingSuggestionCard snapshot={nowSnap} items={display} />}
 
       {unconvertedCount > 0 && (
         <p className="text-xs text-gf-orange bg-gf-orange/10 border border-gf-orange/30 rounded-lg px-3 py-2">
@@ -257,7 +263,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-5 items-start">
         <div className="lg:col-span-3 space-y-4 md:space-y-5">
-          <TapCard label={t('web_open', t('kategori_limitleri'))} onOpen={() => onNavigate('budget')} className="p-5">
+          {shown('limits') && <TapCard label={t('web_open', t('kategori_limitleri'))} onOpen={() => onNavigate('budget')} className="p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold">{t('web_spending_by_category')}</h3>
               <CardChevron text={t('butce')} />
@@ -299,13 +305,13 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
                 })}
               </ul>
             )}
-          </TapCard>
+          </TapCard>}
 
-          <FamilyCard period={period} onOpen={() => onNavigate('family')} />
+          {shown('family') && <FamilyCard period={period} onOpen={() => onNavigate('family')} />}
 
-          <MarketPricesCard onOpen={() => onNavigate('prices')} />
+          {shown('market_prices') && <MarketPricesCard onOpen={() => onNavigate('prices')} />}
 
-          {upcoming.length > 0 && (
+          {shown('payments') && upcoming.length > 0 && (
             <TapCard label={t('web_open', t('yaklasan_odemeler'))} onOpen={() => onNavigate('upcoming')} className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold flex items-center gap-2"><CalendarClock size={17} className="text-gf-orange" /> {t('yaklasan_odemeler')}</h3>
@@ -359,7 +365,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
             </ul>
           )}
 
-          {budget.savingsTarget > 0 && (
+          {shown('savings') && budget.savingsTarget > 0 && (
             <button type="button" onClick={() => onNavigate('savings')} className="mt-auto pt-5 text-left group">
               <div className="flex items-center justify-between text-sm mb-1.5">
                 <span className="flex items-center gap-2 font-semibold"><PiggyBank size={16} className="text-gf-blue" /> {t('birikim')} <span className="text-gf-secondary font-normal">{formatPercent(savingsPct)}</span></span>
@@ -372,9 +378,69 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
           )}
         </section>
       </div>
+
+      <div className="flex justify-center">
+        <button type="button" className="btn-ghost flex items-center gap-1.5" onClick={() => setManagingCards(true)}>
+          <SlidersHorizontal size={15} /> {t('kartlari_duzenle')}
+        </button>
+      </div>
+
+      {managingCards && (
+        <CardManager
+          hidden={hiddenCards}
+          onChange={(next) => {
+            saveHiddenDashboardCards(next)
+            setHiddenCards(next)
+          }}
+          onClose={() => setManagingCards(false)}
+        />
+      )}
     </div>
   )
 }
+
+/** Ana ekran kartlarını aç/kapat (Android: Ana Ekran Kartlarını Yönet). */
+function CardManager({ hidden, onChange, onClose }: { hidden: Set<DashboardCardId>; onChange: (next: Set<DashboardCardId>) => void; onClose: () => void }) {
+  return (
+    <Modal
+      title={t('ana_ekran_kartlarini_yonet')}
+      onClose={onClose}
+      onSubmit={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      footer={<button type="submit" className="btn-primary flex-1">{t('tamam')}</button>}
+    >
+      <ul className="space-y-1">
+        {DASHBOARD_CARDS.map((c) => {
+          const visible = !hidden.has(c.id)
+          return (
+            <li key={c.id}>
+              <label className="flex items-center justify-between gap-3 py-2 cursor-pointer">
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{t(c.title)}</span>
+                  <span className="block text-xs text-gf-secondary">{t(c.description)}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  className="w-5 h-5 shrink-0 accent-[#10B981]"
+                  checked={visible}
+                  onChange={() => {
+                    const next = new Set(hidden)
+                    if (visible) next.add(c.id)
+                    else next.delete(c.id)
+                    onChange(next)
+                  }}
+                />
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+    </Modal>
+  )
+}
+
 
 /** Aile kartı (Android ve iOS ana ekranındaki gibi): dönemin aile gideri, limit ve üye sayısı. */
 function FamilyCard({ period, onOpen }: { period: Period; onOpen: () => void }) {

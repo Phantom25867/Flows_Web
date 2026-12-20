@@ -10,6 +10,8 @@ import { ALL_PAGES, Sidebar, type Page } from './components/Sidebar'
 import { TransactionDialog, newTransaction } from './components/TransactionDialog'
 import { RegionSetupDialog } from './components/RegionSetupDialog'
 import { SyncBanner } from './components/SyncBanner'
+import { Toaster } from './components/Toaster'
+import { useAutoRecord } from './hooks/useAutoRecord'
 import { useAuth } from './hooks/useAuth'
 import type { Transaction } from './lib/model'
 import { needsRegionSetup, saveRegionChoice } from './lib/regionSetup'
@@ -54,7 +56,8 @@ function Splash() {
 }
 
 function Shell() {
-  const { uid, settings, settingsDocExists, loaded, transactions, budget, contributions, hideBalances, setHideBalances, sync } = useApp()
+  const { uid, settings, settingsDocExists, loaded, transactions, budget, contributions, hideBalances, setHideBalances, sync, transactionsFromServer, dismissedAutoRecords } = useApp()
+  useAutoRecord(uid, transactions, settings.budgetStartDay, transactionsFromServer, dismissedAutoRecords)
   // İlk açılışta ülke ve para birimi yalnızca tamamen yeni hesaba sorulur; seçim kaydedilince
   // ayar belgesi oluşur ve soru bir daha gelmez.
   const [regionDone, setRegionDone] = useState(false)
@@ -226,6 +229,8 @@ function Shell() {
         onOpenMenu={() => setMobileOpen(true)}
         onAdd={(type) => setEditing({ t: newTransaction(type, settings.mainCurrency), isNew: true })}
       />
+
+      <Toaster />
 
       {editing && <TransactionDialog initial={editing.t} isNew={editing.isNew} onClose={() => setEditing(null)} />}
       {askRegion && (

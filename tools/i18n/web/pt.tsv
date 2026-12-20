@@ -147,3 +147,7 @@ web_wrong_password	Senha incorreta.
 web_nav_prices_desc	Preços de produtos compartilhados recentemente nos mercados
 web_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
 web_products_phone_hint	Os preços vêm de compartilhamentos anônimos dos usuários. Preços de recibos e etiquetas de prateleira são adicionados pelo app Flows no celular.
+web_select	Selecionar
+web_select_all	Selecionar tudo
+web_card_suggestion	Sugestão de gastos
+web_card_suggestion_desc	Limite seguro de gastos diário, semanal e mensal

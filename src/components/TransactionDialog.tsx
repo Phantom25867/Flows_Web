@@ -6,7 +6,9 @@ import { t, weekdayName } from '../i18n'
 import { CURRENCIES } from '../lib/currency'
 import { fromDateInput, moneyInput, parseAmount, roundToCurrency, toDateInput } from '../lib/format'
 import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType, newId, transferToAmountFor } from '../lib/model'
-import { deleteTransaction, saveTransaction } from '../lib/repo'
+import { deleteTransaction, restoreTransactions, saveTransaction } from '../lib/repo'
+import { showToast } from '../lib/toast'
+import { findCategory } from '../lib/categories'
 import { accountName, withDefaultAccount } from '../lib/accounts'
 import { useFamily } from '../hooks/useFamily'
 import { familyCopyOf } from '../lib/family'
@@ -138,7 +140,10 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
   }
 
   function remove() {
-    void deleteTransaction(uid, tx.id)
+    // Android'deki gibi "Geri al": düzenlenmiş hali değil, açılıştaki özgün kayıt geri yazılır.
+    const original = initial
+    void deleteTransaction(uid, original.id)
+    showToast(t('silindi', original.title || findCategory(categories, original.categoryId).name), { label: t('geri_al'), run: () => void restoreTransactions(uid, [original]) })
     onClose()
   }
 

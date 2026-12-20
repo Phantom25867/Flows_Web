@@ -147,3 +147,7 @@ web_wrong_password	Contraseña incorrecta.
 web_nav_prices_desc	Últimos precios de productos compartidos en tiendas
 web_prices_load_failed	No se pudieron cargar los precios. Comprueba tu conexión e inténtalo de nuevo.
 web_products_phone_hint	Los precios proceden de lo que comparten los usuarios de forma anónima. Los precios de tickets y etiquetas de estantería se añaden desde la app Flows del teléfono.
+web_select	Seleccionar
+web_select_all	Seleccionar todo
+web_card_suggestion	Sugerencia de gasto
+web_card_suggestion_desc	Límite de gasto seguro diario, semanal y mensual

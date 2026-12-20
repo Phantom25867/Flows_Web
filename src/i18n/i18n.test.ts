@@ -32,6 +32,16 @@ describe('çeviriler', () => {
     }
   })
 
+  it('ana ekran kartlarının adları her dilde var', async () => {
+    const { DASHBOARD_CARDS } = await import('../lib/dashboardCards')
+    for (const dict of [tr, en, ko, pl] as Record<string, string>[]) {
+      for (const c of DASHBOARD_CARDS) {
+        expect(dict[c.title]).toBeTruthy()
+        expect(dict[c.description]).toBeTruthy()
+      }
+    }
+  })
+
   it('belirteçleri doldurur', () => {
     expect(format('Kalan: %1$s (limit %2$s).', ['₺5', '₺10'])).toBe('Kalan: ₺5 (limit ₺10).')
     expect(format('Ay %%%1$s tamamlandı', [40])).toBe('Ay %40 tamamlandı')

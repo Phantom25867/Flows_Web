@@ -13,6 +13,7 @@ import {
   type CustomSubCategory,
   type SharedSettings,
   type Transaction,
+  DEFAULT_ACCOUNT_ID,
   SOURCE,
   accountToDoc,
   assetToDoc,
@@ -47,6 +48,32 @@ export function deleteTransaction(uid: string, id: string) {
     )
   }
   return fireAndLog(deleteDoc(doc(userCol(uid, 'transactions'), id)), 'İşlem silme')
+}
+
+/**
+ * Birden çok işlemi siler (İşlemler → Toplu sil). Otomatik tekrar kayıtları için silme kaydı bırakılır,
+ * böylece telefonlar onları yeniden üretmez. Geri almak için [restoreTransactions].
+ */
+export async function deleteTransactions(uid: string, ids: string[]) {
+  const dismissals = ids.filter(isDismissalId)
+  for (let i = 0; i < ids.length; i += 400) {
+    const batch = writeBatch(db)
+    for (const id of ids.slice(i, i + 400)) batch.delete(doc(userCol(uid, 'transactions'), id))
+    await fireAndLog(batch.commit(), 'İşlem silme')
+  }
+  for (const id of dismissals) {
+    setDoc(doc(userCol(uid, 'autoRecordDismissals'), id), meta({ id, updatedBy: SOURCE })).catch((e) =>
+      console.warn('[Flows] silinen otomatik kayıt yazılamadı', e),
+    )
+  }
+}
+
+/** Silinen işlemleri özgün halleriyle geri yazar; otomatik kayıtların silme kaydı da kaldırılır. */
+export async function restoreTransactions(uid: string, list: Transaction[]) {
+  for (const t of list.filter((x) => isDismissalId(x.id))) {
+    deleteDoc(doc(userCol(uid, 'autoRecordDismissals'), t.id)).catch((e) => console.warn('[Flows] silme kaydı kaldırılamadı', e))
+  }
+  await saveTransactions(uid, list)
 }
 
 /** Toplu yazım (en fazla 400'lük parçalar). */
@@ -136,17 +163,51 @@ export function saveSettings(uid: string, patch: Partial<SharedSettings>) {
  * Ana para birimi değişimi: limitler, birikim ve katkılar yeni birime çevrilip ayarla
  * birlikte tek toplu yazımda gider (yarım kalmasın diye).
  */
-export function changeMainCurrency(
+export async function changeMainCurrency(
   uid: string,
   newCurrency: string,
   budget: Budget,
   contributions: Contribution[],
+  records?: { accounts: Account[]; transactions: Transaction[]; trades: AssetTrade[] },
 ) {
   const batch = writeBatch(db)
   batch.set(doc(db, 'users', uid, 'settings', 'preferences'), meta(settingsPatchToDoc({ mainCurrency: newCurrency })), { merge: true })
   batch.set(doc(db, 'users', uid, 'budget', 'current'), meta(budgetToDoc(budget)))
   for (const c of contributions.slice(0, 450)) batch.set(doc(userCol(uid, 'savingsContributions'), c.id), meta(contributionToDoc(c)))
-  return fireAndLog(batch.commit(), 'Para birimi değişimi')
+  await fireAndLog(batch.commit(), 'Para birimi değişimi')
+  // "Tüm kayıtları çevir": dönüştürülen hesaplar, işlemler ve alım/satımlar ayrı toplu yazımlarla.
+  if (!records) return
+  type Op = { col: string; id: string; data: Record<string, unknown> }
+  const ops: Op[] = [
+    ...records.accounts.map((a) => ({ col: 'accounts', id: a.id, data: accountToDoc(a) })),
+    ...records.transactions.map((t) => ({ col: 'transactions', id: t.id, data: transactionToDoc(t) })),
+    ...records.trades.map((t) => ({ col: 'assetTrades', id: t.id, data: tradeToDoc(t) })),
+  ]
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = writeBatch(db)
+    for (const op of ops.slice(i, i + 400)) b.set(doc(userCol(uid, op.col), op.id), meta(op.data))
+    await fireAndLog(b.commit(), 'Kayıtları çevirme')
+  }
+}
+
+/**
+ * Tüm verileri sıfırlar (Android: Ayarlar → Oturum ve veriler → Tüm verileri sıfırla): işlemler, birikim
+ * katkıları, hesaplar, yatırımlar silinir; bütçe boşalır. Varsayılan hesap silinemez, boş ana hesap olarak kalır.
+ * Özel kategoriler, ayarlar ve profil kalır. Hata fırlatır; çağıran kullanıcıya gösterir.
+ */
+export async function resetAllData(uid: string, mainCurrency: string, defaultAccount: Account | null) {
+  await replaceCollection(uid, 'transactions', [])
+  await replaceCollection(uid, 'savingsContributions', [])
+  await replaceCollection(uid, 'assetTrades', [])
+  await replaceCollection(uid, 'assets', [])
+  await replaceCollection(uid, 'accounts', [], [DEFAULT_ACCOUNT_ID])
+  if (defaultAccount) {
+    await setDoc(
+      doc(userCol(uid, 'accounts'), DEFAULT_ACCOUNT_ID),
+      meta(accountToDoc({ ...defaultAccount, name: '', currencyCode: mainCurrency, openingBalance: 0, isArchived: false })),
+    )
+  }
+  await setDoc(doc(db, 'users', uid, 'budget', 'current'), meta(budgetToDoc({ categoryLimits: {}, savingsTarget: 0, savingsCurrent: 0, monthlyLimit: 0 })))
 }
 
 /** Kullanıcı profili (Android'deki AuthUserManager ile aynı alanlar). */

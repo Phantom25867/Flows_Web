@@ -155,3 +155,7 @@ web_wrong_password	Nieprawidłowe hasło.
 web_nav_prices_desc	Najnowsze ceny produktów udostępnione w sklepach
 web_prices_load_failed	Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.
 web_products_phone_hint	Ceny pochodzą z anonimowych zgłoszeń użytkowników. Ceny z paragonów i etykiet półkowych dodaje się w aplikacji Flows na telefonie.
+web_select	Zaznacz
+web_select_all	Zaznacz wszystko
+web_card_suggestion	Sugestia wydatków
+web_card_suggestion_desc	Bezpieczny limit wydatków dzienny, tygodniowy i miesięczny
