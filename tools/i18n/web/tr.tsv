@@ -147,3 +147,7 @@ web_wrong_password	Şifre hatalı.
 web_nav_prices_desc	Marketlerde paylaşılan güncel ürün fiyatları
 web_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 web_products_phone_hint	Fiyatlar kullanıcıların isimsiz paylaşımlarından gelir. Fiş ve raf etiketi fiyatları telefondaki Flows uygulamasından eklenir.
+web_select	Seç
+web_select_all	Tümünü seç
+web_card_suggestion	Harcama önerisi
+web_card_suggestion_desc	Günlük, haftalık ve aylık güvenli harcama sınırı

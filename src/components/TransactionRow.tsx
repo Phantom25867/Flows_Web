@@ -1,11 +1,12 @@
-import { ArrowLeftRight, Repeat, ScanLine } from 'lucide-react'
+import { ArrowLeftRight, Check, Repeat, ScanLine } from 'lucide-react'
 import { t as tr } from '../i18n'
 import { useApp, type DisplayTransaction } from '../AppContext'
 import { findCategory, subCategoryName } from '../lib/categories'
 import { formatDate } from '../lib/format'
 import { iconFor } from '../lib/icons'
 
-export function TransactionRow({ t, onClick }: { t: DisplayTransaction; onClick: () => void }) {
+/** [selected] verilirse satır seçim modundadır: simgenin yerinde onay kutusu görünür. */
+export function TransactionRow({ t, onClick, selected }: { t: DisplayTransaction; onClick: () => void; selected?: boolean }) {
   const { categories, money, settings } = useApp()
   const category = findCategory(categories, t.categoryId)
   const sub = subCategoryName(categories, t.categoryId, t.subCategoryId)
@@ -18,13 +19,24 @@ export function TransactionRow({ t, onClick }: { t: DisplayTransaction; onClick:
 
   return (
     <li>
-      <button type="button" onClick={onClick} className="w-full flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-gf-card text-left">
-        <span
-          className="w-9 h-9 shrink-0 rounded-xl grid place-items-center"
-          style={{ background: `${color.slice(0, 7)}26`, color }}
-        >
-          <Icon size={18} />
-        </span>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={selected}
+        className={`w-full flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-gf-card text-left ${selected ? 'bg-gf-green/10' : ''}`}
+      >
+        {selected === undefined ? (
+          <span
+            className="w-9 h-9 shrink-0 rounded-xl grid place-items-center"
+            style={{ background: `${color.slice(0, 7)}26`, color }}
+          >
+            <Icon size={18} />
+          </span>
+        ) : (
+          <span className={`w-9 h-9 shrink-0 rounded-xl grid place-items-center border-2 ${selected ? 'bg-gf-green border-gf-green text-gf-on-accent' : 'border-gf-divider'}`}>
+            {selected && <Check size={18} strokeWidth={3} />}
+          </span>
+        )}
         <span className="flex-1 min-w-0">
           <span className="flex items-center gap-1.5 text-sm font-semibold truncate">
             {t.title || (isTransfer ? tr('transfer') : category.name)}

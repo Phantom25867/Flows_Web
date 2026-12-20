@@ -147,3 +147,7 @@ web_wrong_password	Mot de passe incorrect.
 web_nav_prices_desc	Derniers prix de produits partagés en magasin
 web_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
 web_products_phone_hint	Les prix proviennent des partages anonymes des utilisateurs. Les prix des tickets et des étiquettes de rayon s'ajoutent depuis l'application Flows sur votre téléphone.
+web_select	Sélectionner
+web_select_all	Tout sélectionner
+web_card_suggestion	Suggestion de dépenses
+web_card_suggestion_desc	Limite de dépenses sûre par jour, semaine et mois

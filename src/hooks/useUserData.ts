@@ -59,6 +59,9 @@ export function useUserData(uid: string) {
   // Ayar belgesi sunucuda var mı (önbellekten gelen yanıt sayılmaz); bilinmiyorsa null.
   const [settingsDocExists, setSettingsDocExists] = useState<boolean | null>(null)
   const [loaded, setLoaded] = useState(false)
+  // Otomatik tekrar kaydı için: işlemlerin sunucu görüntüsü geldi mi, bütün cihazlarda silinen otomatik kayıtlar.
+  const [transactionsFromServer, setTransactionsFromServer] = useState(false)
+  const [dismissedAutoRecords, setDismissedAutoRecords] = useState<Set<string> | null>(null)
   const [sync, setSync] = useState<SyncState>('connecting')
   const [error, setError] = useState<string | null>(null)
   const legacyRaw = useRef<Map<string, Record<string, unknown>>>(new Map())
@@ -91,6 +94,7 @@ export function useUserData(uid: string) {
           legacyRaw.current = legacy
           setLegacyCount(legacy.size)
           setLoaded(true)
+          if (!snap.metadata.fromCache) setTransactionsFromServer(true)
           setSync(snap.metadata.hasPendingWrites ? 'pending' : snap.metadata.fromCache ? 'offline' : 'synced')
           setError(null)
         },
@@ -145,6 +149,15 @@ export function useUserData(uid: string) {
           ),
         onError,
       ),
+      // Kuralları henüz yayınlanmamış olabilir: hata eşitleme durumunu bozmaz, otomatik kayıt yalnızca beklemede kalır.
+      onSnapshot(
+        base('autoRecordDismissals'),
+        { includeMetadataChanges: true },
+        (snap) => {
+          if (!snap.metadata.fromCache) setDismissedAutoRecords(new Set(snap.docs.map((d) => d.id)))
+        },
+        (e) => console.warn('[Flows] silinen otomatik kayıtlar okunamadı', e),
+      ),
       onSnapshot(doc(db, 'users', uid), (snap) => setProfile(profileFromDoc(snap.data())), onError),
       onSnapshot(doc(db, 'users', uid, 'settings', 'preferences'), { includeMetadataChanges: true }, (snap) => {
         if (!snap.metadata.fromCache) setSettingsDocExists(snap.exists())
@@ -168,7 +181,7 @@ export function useUserData(uid: string) {
     if (converted.length) void saveTransactions(uid, converted)
   }, [legacyCount, uid, categories, legacyCurrency])
 
-  return { transactions, categories, customCategories, customSubs, budget, contributions, accounts, assets: investments.assets, trades: investments.trades, settings, settingsDocExists, profile, loaded, sync, error }
+  return { transactions, categories, customCategories, customSubs, budget, contributions, accounts, assets: investments.assets, trades: investments.trades, settings, settingsDocExists, profile, loaded, sync, error, transactionsFromServer, dismissedAutoRecords }
 }
 
 export type UserData = ReturnType<typeof useUserData>

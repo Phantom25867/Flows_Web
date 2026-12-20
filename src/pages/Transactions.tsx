@@ -1,5 +1,5 @@
-import { Download, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { CheckSquare, Download, Search, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { useApp, type DisplayTransaction } from '../AppContext'
 import { t as tr, tp } from '../i18n'
 import { paymentLabel } from '../components/TransactionDialog'
@@ -8,6 +8,8 @@ import { findCategory, subCategoryName } from '../lib/categories'
 import { csvAmount, csvFormat, formatDate, toDateInput } from '../lib/format'
 import { periodOf, samePeriod, type Period } from '../lib/period'
 import { accountName, withDefaultAccount } from '../lib/accounts'
+import { deleteTransactions, restoreTransactions } from '../lib/repo'
+import { showToast } from '../lib/toast'
 
 /** ISO tarih ve saat (2026-12-16 14:30): her dildeki Excel tarih olarak okur (telefondaki CSV ile aynı). */
 function csvDateTime(millis: number): string {
@@ -24,8 +26,10 @@ interface Props {
 type TypeFilter = 'ALL' | 'EXPENSE' | 'INCOME' | 'TRANSFER'
 
 export function Transactions({ period, onEdit }: Props) {
-  const { display, categories, settings, money, accounts } = useApp()
+  const { uid, display, transactions, categories, settings, money, accounts } = useApp()
   const [query, setQuery] = useState('')
+  // Toplu silme (Android: uzun basınca seçim modu). null = seçim modu kapalı.
+  const [selected, setSelected] = useState<Set<string> | null>(null)
   const [type, setType] = useState<TypeFilter>('ALL')
   const [categoryId, setCategoryId] = useState('')
   const [allTime, setAllTime] = useState(false)
@@ -43,6 +47,11 @@ export function Transactions({ period, onEdit }: Props) {
       return true
     })
   }, [display, query, type, categoryId, allTime, period, settings.budgetStartDay, categories])
+
+  // Filtre ya da dönem değişince seçim temizlenir (görünmeyen kayıt yanlışlıkla silinmesin).
+  useEffect(() => {
+    setSelected(null)
+  }, [query, type, categoryId, allTime, period])
 
   const groups = useMemo(() => {
     const map = new Map<string, DisplayTransaction[]>()
@@ -97,6 +106,24 @@ export function Transactions({ period, onEdit }: Props) {
     URL.revokeObjectURL(url)
   }
 
+  function toggle(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev ?? [])
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function deleteSelected() {
+    if (!selected?.size) return
+    // Geri alınca gösterim kopyası değil, özgün kayıtlar geri yazılır.
+    const removed = transactions.filter((t) => selected.has(t.id))
+    void deleteTransactions(uid, removed.map((t) => t.id))
+    setSelected(null)
+    showToast(tp('islem_silindi', removed.length, removed.length), { label: tr('geri_al'), run: () => void restoreTransactions(uid, removed) })
+  }
+
   const typeCategories = categories.filter((c) => type === 'ALL' || c.type === type)
 
   return (
@@ -125,7 +152,25 @@ export function Transactions({ period, onEdit }: Props) {
         <button type="button" onClick={exportCsv} className="btn-ghost flex items-center gap-1.5" disabled={filtered.length === 0}>
           <Download size={15} /> CSV
         </button>
+        <button type="button" onClick={() => setSelected(selected ? null : new Set())} className="btn-ghost flex items-center gap-1.5" disabled={filtered.length === 0} aria-pressed={selected !== null}>
+          <CheckSquare size={15} /> {tr('web_select')}
+        </button>
       </div>
+
+      {selected && (
+        <div className="card p-3 flex flex-wrap items-center gap-2 sticky top-2 z-20 border border-gf-green/40">
+          <span className="text-sm font-semibold mr-auto">{tp('islem_secildi', selected.size, selected.size)}</span>
+          <button type="button" className="btn-ghost py-1.5" onClick={() => setSelected(new Set(filtered.map((t) => t.id)))}>
+            {tr('web_select_all')}
+          </button>
+          <button type="button" className="btn-primary py-1.5 bg-gf-red flex items-center gap-1.5" disabled={selected.size === 0} onClick={deleteSelected}>
+            <Trash2 size={15} /> {tr('toplu_sil')}
+          </button>
+          <button type="button" className="btn-ghost py-1.5 flex items-center gap-1.5" onClick={() => setSelected(null)}>
+            <X size={15} /> {tr('secimi_iptal_et')}
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-4 text-sm px-1">
         <span className="text-gf-secondary">{tp('web_tx_count', filtered.length, filtered.length)}</span>
@@ -142,7 +187,12 @@ export function Transactions({ period, onEdit }: Props) {
               <h4 className="text-xs font-semibold text-gf-secondary px-2 pb-1">{formatDate(items[0].timestamp)}</h4>
               <ul className="divide-y divide-gf-divider">
                 {items.map((t) => (
-                  <TransactionRow key={t.id} t={t} onClick={() => onEdit(t)} />
+                  <TransactionRow
+                    key={t.id}
+                    t={t}
+                    selected={selected ? selected.has(t.id) : undefined}
+                    onClick={() => (selected ? toggle(t.id) : onEdit(t))}
+                  />
                 ))}
               </ul>
             </section>

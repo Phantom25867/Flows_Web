@@ -17,13 +17,19 @@ import { db } from '../lib/firebase'
 import { COUNTRIES, countryName } from '../lib/countries'
 import { CURRENCIES, convert, currencyName } from '../lib/currency'
 import { leaveAllHouseholds } from '../lib/familyRepo'
-import { changeMainCurrency, deleteAllUserData, saveSettings } from '../lib/repo'
+import { changeMainCurrency, deleteAllUserData, resetAllData, saveSettings } from '../lib/repo'
+import { withDefaultAccount } from '../lib/accounts'
+import { autoRecordEnabled, setAutoRecordEnabled } from '../lib/autoRecord'
+import { convertRecordsToCurrency } from '../lib/currencyChange'
+import { DEFAULT_ACCOUNT_ID, type Account } from '../lib/model'
+import { showToast } from '../lib/toast'
 import { loadRegionChoice, pinnedFirst } from '../lib/regionSetup'
 
 export function Settings() {
-  const { uid, settings, budget, contributions, rates, hideBalances, setHideBalances, user } = useApp()
+  const { uid, settings, budget, contributions, rates, hideBalances, setHideBalances, user, accounts, transactions, trades } = useApp()
   const regionChoice = useMemo(() => loadRegionChoice(uid), [uid])
   const [pendingCurrency, setPendingCurrency] = useState<string | null>(null)
+  const [convertRecords, setConvertRecords] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   function confirmCurrencyChange() {
@@ -48,6 +54,9 @@ export function Settings() {
       return
     }
     const newContributions = contributions.map((c) => ({ ...c, amount: Math.round((conv(c.amount) ?? c.amount) * 100) / 100 }))
+    const records = convertRecords
+      ? convertRecordsToCurrency(withDefaultAccount(accounts, from), transactions, trades, from, to, rates)
+      : undefined
     void changeMainCurrency(
       uid,
       to,
@@ -58,8 +67,10 @@ export function Settings() {
         monthlyLimit: Math.round(monthly * 100) / 100,
       },
       newContributions,
+      records,
     )
     setPendingCurrency(null)
+    setConvertRecords(false)
     setError(null)
   }
 
@@ -85,12 +96,33 @@ export function Settings() {
           {pendingCurrency && (
             <div className="mt-3 rounded-xl border border-gf-orange/40 bg-gf-orange/10 p-3 text-xs space-y-2">
               <p className="font-semibold">{t('ana_para_birimi_2', settings.mainCurrency, pendingCurrency)}</p>
-              <p>{t('kategori_limitlerin_ve_birikim', pendingCurrency)}</p>
-              <p>{t('eski_islemlerin_olarak_kalir', settings.mainCurrency, pendingCurrency, pendingCurrency)}</p>
+              {convert(1, pendingCurrency, settings.mainCurrency, rates) !== null && (
+                <p>{t('guncel_kur_1', pendingCurrency, String(Math.round((convert(1, pendingCurrency, settings.mainCurrency, rates) ?? 0) * 10000) / 10000), settings.mainCurrency)}</p>
+              )}
+              {/* Android'deki gibi iki seçenek: kayıtlar olduğu gibi kalır (önerilen) ya da bugünkü kurla kalıcı olarak çevrilir. */}
+              <div className="space-y-2" role="radiogroup">
+                {[
+                  { value: false, title: t('kayitlari_oldugu_gibi_koru'), text: t('eski_islemlerin_olarak_kalir', settings.mainCurrency, pendingCurrency, pendingCurrency) },
+                  { value: true, title: t('tum_kayitlari_ya_cevir', pendingCurrency), text: t('butun_islemler_bugunku_kurla', pendingCurrency) },
+                ].map((o) => (
+                  <button
+                    key={String(o.value)}
+                    type="button"
+                    role="radio"
+                    aria-checked={convertRecords === o.value}
+                    onClick={() => setConvertRecords(o.value)}
+                    className={`w-full text-left rounded-lg border p-2.5 ${convertRecords === o.value ? 'border-gf-green bg-gf-green/10' : 'border-gf-divider'}`}
+                  >
+                    <span className="block font-semibold">{o.title}</span>
+                    <span className="block text-gf-secondary mt-0.5">{o.text}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-gf-secondary">{t('kategori_limitlerin_ve_birikim', pendingCurrency)}</p>
               {error && <p className="text-gf-red">{error}</p>}
               <div className="flex gap-2">
                 <button type="button" className="btn-primary py-1.5" onClick={confirmCurrencyChange}>{t('uygula')}</button>
-                <button type="button" className="btn-ghost py-1.5" onClick={() => { setPendingCurrency(null); setError(null) }}>{t('vazgec')}</button>
+                <button type="button" className="btn-ghost py-1.5" onClick={() => { setPendingCurrency(null); setConvertRecords(false); setError(null) }}>{t('vazgec')}</button>
               </div>
             </div>
           )}
@@ -160,6 +192,7 @@ export function Settings() {
         <LanguagePicker />
         <ThemePicker />
         <Toggle label={t('bakiyeleri_gizle')} checked={hideBalances} onChange={setHideBalances} />
+        <AutoRecordToggle />
         <p className="text-xs text-gf-secondary">
           {t('web_signed_in_as', user.email ?? '')}
           {rates && <> · {t('doviz_kurlari')}: {new Date(rates.updatedAt).toLocaleString(uiLocale())} (ExchangeRate-API)</>}
@@ -167,6 +200,10 @@ export function Settings() {
       </section>
 
       <BackupSection />
+
+      <AboutSection />
+
+      <ResetData uid={uid} mainCurrency={settings.mainCurrency} defaultAccount={accounts.find((a) => a.id === DEFAULT_ACCOUNT_ID) ?? null} />
 
       <DeleteAccount user={user} uid={uid} />
     </div>
@@ -188,6 +225,118 @@ function PrivacySection({ uid, sharePrices }: { uid: string; sharePrices: boolea
         onChange={(v) => void saveSettings(uid, { sharePrices: v })}
       />
       <CityField id="settings-city" />
+    </section>
+  )
+}
+
+/** Tekrarlayan ödemeleri günü gelince kaydetme (Android: Bütçe ayarları). Cihaza özeldir, varsayılan açık. */
+function AutoRecordToggle() {
+  const [on, setOn] = useState(autoRecordEnabled)
+  return (
+    <Toggle
+      label={t('tekrarlayanlari_otomatik_isle')}
+      description={t('tekrarlayanlari_otomatik_isle_aciklama')}
+      checked={on}
+      onChange={(v) => {
+        setAutoRecordEnabled(v)
+        setOn(v)
+      }}
+    />
+  )
+}
+
+const PRIVACY_POLICY_URL = 'https://flowsbudget.app/privacy/'
+// Destek adresi derlemede .env'deki VITE_SUPPORT_EMAIL'den gelir; yoksa geri bildirim satırı gösterilmez.
+const SUPPORT_EMAIL: string = import.meta.env.VITE_SUPPORT_EMAIL ?? ''
+const DATA_SOURCES = [
+  { name: 'Rates By Exchange Rate API', key: 'kaynak_doviz', url: 'https://www.exchangerate-api.com' },
+  { name: 'Powered by CoinGecko', key: 'kaynak_kripto', url: 'https://www.coingecko.com' },
+]
+
+/** Hakkında (Android: Ayarlar → Hakkında): sürüm, veri kaynakları, geri bildirim ve gizlilik politikası. */
+function AboutSection() {
+  // Geri bildirim e-postasına sürüm ve tarayıcı eklenir (Android'deki cihaz bilgisi gibi); kullanıcı gönderirken görür.
+  const body = `\n\n\n---\nFlows Web ${__APP_VERSION__}\n${navigator.userAgent}`
+  const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('geri_bildirim_konu'))}&body=${encodeURIComponent(body)}`
+  const row = 'flex items-center justify-between gap-3 rounded-lg -mx-2 px-2 py-2 hover:bg-gf-card text-sm'
+  return (
+    <section className="card p-5 space-y-1">
+      <h3 className="font-bold mb-2">{t('hakkinda')}</h3>
+      <div className="flex items-center justify-between gap-3 py-2 text-sm">
+        <span>{t('surum')}</span>
+        <span className="text-gf-secondary">{__APP_VERSION__}</span>
+      </div>
+      <p className="text-xs font-semibold text-gf-secondary pt-2">{t('veri_kaynaklari')}</p>
+      {DATA_SOURCES.map((s) => (
+        <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className={row}>
+          <span className="min-w-0">
+            <span className="block">{s.name}</span>
+            <span className="block text-xs text-gf-secondary">{t(s.key)}</span>
+          </span>
+        </a>
+      ))}
+      {SUPPORT_EMAIL && (
+        <a href={mailto} className={row}>
+          <span className="min-w-0">
+            <span className="block">{t('geri_bildirim_gonder')}</span>
+            <span className="block text-xs text-gf-secondary">{t('geri_bildirim_aciklama')}</span>
+          </span>
+        </a>
+      )}
+      <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className={row}>
+        <span className="min-w-0">
+          <span className="block">{t('gizlilik_politikasi')}</span>
+          <span className="block text-xs text-gf-secondary">{t('gizlilik_politikasi_aciklama')}</span>
+        </span>
+      </a>
+    </section>
+  )
+}
+
+/** Tüm verileri sıfırla (Android: iki adımlı onay). Hesap, özel kategoriler ve ayarlar kalır. */
+function ResetData({ uid, mainCurrency, defaultAccount }: { uid: string; mainCurrency: string; defaultAccount: Account | null }) {
+  const [step, setStep] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function run() {
+    setBusy(true)
+    setError(null)
+    try {
+      await resetAllData(uid, mainCurrency, defaultAccount)
+      setStep(0)
+      showToast(t('tum_veriler_sifirlandi'))
+    } catch (e) {
+      console.warn('[Flows] veriler sıfırlanamadı', e)
+      setError(t('web_write_failed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card p-5 space-y-3">
+      <h3 className="font-bold">{t('oturum_ve_veriler')}</h3>
+      {step === 0 ? (
+        <button type="button" className="w-full text-left rounded-lg -mx-2 px-2 py-2 hover:bg-gf-card" onClick={() => setStep(1)}>
+          <span className="block text-sm text-gf-red font-semibold">{t('tum_verileri_sifirla')}</span>
+          <span className="block text-xs text-gf-secondary mt-0.5">{t('tum_islemleri_limitleri_ve')}</span>
+        </button>
+      ) : (
+        <div className="rounded-xl border border-gf-red/40 bg-gf-red/10 p-3 text-sm space-y-2">
+          <p className="font-semibold text-gf-red">{step === 1 ? t('verileri_sifirla') : t('son_onay')}</p>
+          <p className="text-xs">{step === 1 ? t('tum_islemler_birikimler_ve') : t('silme_islemini_onayliyor_musunuz')}</p>
+          {error && <p className="text-xs text-gf-red">{error}</p>}
+          <div className="flex gap-2">
+            <button type="button" className="btn-primary py-1.5 bg-gf-red" disabled={busy} onClick={() => (step === 1 ? setStep(2) : void run())}>
+              {busy ? t('drive_isleniyor') : step === 1 ? t('devam_et') : t('evet_sifirla')}
+            </button>
+            <button type="button" className="btn-ghost py-1.5" disabled={busy} onClick={() => { setStep(0); setError(null) }}>
+              {t('vazgec')}
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
