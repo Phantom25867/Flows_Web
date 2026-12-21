@@ -11,7 +11,7 @@ import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
 import { BackupSection } from '../components/BackupSection'
 import { CityField } from '../components/MarketPrices'
-import { LANGUAGES, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
+import { LANGUAGES, currentLanguage, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
 import { type ThemeMode, setThemeMode, themeMode } from '../lib/theme'
 import { db } from '../lib/firebase'
 import { COUNTRIES, countryName } from '../lib/countries'
@@ -283,7 +283,7 @@ function AboutSection() {
           </span>
         </a>
       )}
-      <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className={row}>
+      <a href={`${PRIVACY_POLICY_URL}?lang=${currentLanguage()}`} target="_blank" rel="noopener noreferrer" className={row}>
         <span className="min-w-0">
           <span className="block">{t('gizlilik_politikasi')}</span>
           <span className="block text-xs text-gf-secondary">{t('gizlilik_politikasi_aciklama')}</span>
