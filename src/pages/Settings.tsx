@@ -246,8 +246,8 @@ function AutoRecordToggle() {
 }
 
 const PRIVACY_POLICY_URL = 'https://flowsbudget.app/privacy/'
-// Destek adresi derlemede .env'deki VITE_SUPPORT_EMAIL'den gelir; yoksa geri bildirim satırı gösterilmez.
-const SUPPORT_EMAIL: string = import.meta.env.VITE_SUPPORT_EMAIL ?? ''
+// Geri bildirim adresi; Android SUPPORT_EMAIL ve iOS supportEmail ile aynı.
+const SUPPORT_EMAIL = 'support@flowsbudget.app'
 const DATA_SOURCES = [
   { name: 'Rates By Exchange Rate API', key: 'kaynak_doviz', url: 'https://www.exchangerate-api.com' },
   { name: 'Powered by CoinGecko', key: 'kaynak_kripto', url: 'https://www.coingecko.com' },
@@ -275,14 +275,12 @@ function AboutSection() {
           </span>
         </a>
       ))}
-      {SUPPORT_EMAIL && (
-        <a href={mailto} className={row}>
-          <span className="min-w-0">
-            <span className="block">{t('geri_bildirim_gonder')}</span>
-            <span className="block text-xs text-gf-secondary">{t('geri_bildirim_aciklama')}</span>
-          </span>
-        </a>
-      )}
+      <a href={mailto} className={row}>
+        <span className="min-w-0">
+          <span className="block">{t('geri_bildirim_gonder')}</span>
+          <span className="block text-xs text-gf-secondary">{t('geri_bildirim_aciklama')}</span>
+        </span>
+      </a>
       <a href={`${PRIVACY_POLICY_URL}?lang=${currentLanguage()}`} target="_blank" rel="noopener noreferrer" className={row}>
         <span className="min-w-0">
           <span className="block">{t('gizlilik_politikasi')}</span>
