@@ -616,7 +616,6 @@ tema_kehribar	앰버
 tema_bakir	코퍼
 tema_grafit	그래파이트
 tema_gece	미드나이트
-butce_ve_gizlilik	예산 및 개인정보
 gizlilik_aciklama	금액 숨기기 및 앱 잠금
 kilit_etkin	잠금 사용
 uygulama_kilidi	앱 잠금
@@ -785,7 +784,6 @@ gunluk_hatirlatici	매일 알림
 gunluk_hatirlatici_aciklama	오늘 아직 기록이 없으면 선택한 시간에 알려줘요
 gonderim_saati	알림 시간
 gunluk_hatirlatici_metin	오늘 아직 기록하지 않았어요. 지출 기록을 잊지 마세요!
-gunluk_hatirlatici_test	지금 알림 테스트
 n_3_acik	%1$s/3 켬
 region_setup_country_hint	앱을 사용하는 국가를 선택하세요. 금액은 해당 국가의 형식으로 표시됩니다.
 region_setup_currency_hint	해당 국가의 통화를 추천했습니다. 원하면 변경하세요. 나중에 설정에서도 변경할 수 있습니다.
@@ -827,6 +825,7 @@ android_label_credit_none	가격을 공유했지만 이 가격표로는 횟수�
 android_label_retake	다시 찍기
 android_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
 products_title	상품
+products_coming_soon	출시 예정
 products_search_hint	상품 검색 (예: 우유)
 products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.
 products_start	상품을 검색해 어느 매장에서 언제 얼마였는지 확인하세요.
@@ -837,3 +836,7 @@ products_all_cities	모든 도시
 products_mine	내 기록
 products_in_city	%1$s
 voice_price_saved	%1$s 가격을 저장했습니다.
+misafir_aciklama	계정이 필요 없습니다. 데이터는 이 기기에만 저장되며 오프라인에서도 사용할 수 있습니다.
+misafir_ad_alani	사용자 이름 또는 이름
+misafir_devam_et	게스트로 계속
+misafir_modunda_kapali	게스트 모드에서는 꺼짐

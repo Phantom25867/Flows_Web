@@ -309,7 +309,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
 
           {shown('family') && <FamilyCard period={period} onOpen={() => onNavigate('family')} />}
 
-          {shown('market_prices') && <MarketPricesCard onOpen={() => onNavigate('prices')} />}
+          {shown('market_prices') && <MarketPricesCard />}
 
           {shown('payments') && upcoming.length > 0 && (
             <TapCard label={t('web_open', t('yaklasan_odemeler'))} onOpen={() => onNavigate('upcoming')} className="p-5">

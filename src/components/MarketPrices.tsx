@@ -9,7 +9,6 @@ import { formatMoney } from '../lib/format'
 import { type PriceReport, chainDisplayName, cityKey, daysAgo } from '../lib/marketPrices'
 import { cleanCity } from '../lib/model'
 import { saveSettings } from '../lib/repo'
-import { TapCard } from './ui'
 
 /** Zincirin görünen adı; bilinmeyen market adı yoksa "Diğer market". */
 export const chainLabel = (e: Pick<PriceReport, 'chain' | 'storeName'>) => chainDisplayName(e.chain, e.storeName) ?? t('label_store_other')
@@ -29,28 +28,40 @@ export function usePriceText() {
 /**
  * Ana sayfa "Ürünler" kartı (Android/iOS ile aynı MARKET_PRICES kartı; adı spec EK 2 ile değişti).
  * Sepet resmi kartı kaplar (sağa hizalı); üstünde soldan sağa siyah %62 → %0 karartma (genişliğin
- * %65'ine kadar), yazılar beyaz; tema ne olursa olsun aynı görünür. Arama kutusu yalnız görünümdür:
- * kartın tamamı Ürünler sayfasını açar, odak oradaki aramadadır.
+ * %65'ine kadar), yazılar beyaz; tema ne olursa olsun aynı görünür.
+ * Özellik henüz etkin değil (Android b7951e9, iOS #21): kart %45 opaklıkla çizilir, ortasında "Yakında"
+ * yazar ve tıklanınca bir şey açılmaz.
  */
-export function MarketPricesCard({ onOpen }: { onOpen: () => void }) {
+export function MarketPricesCard() {
   return (
-    <TapCard label={t('web_open', t('products_title'))} onOpen={onOpen} className="overflow-hidden min-h-44 p-5 text-[#fff]">
-      <img
-        src={basketArt}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="absolute inset-0 h-full w-full object-cover object-right pointer-events-none select-none"
-      />
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(0,0,0,0.62)_0%,rgba(0,0,0,0)_65%)]" />
-      <div className="relative flex flex-col gap-3 w-[60%] min-w-56 max-w-sm [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
-        <h3 className="text-lg font-bold">{t('products_title')}</h3>
-        <div className="flex items-center gap-2 rounded-xl border border-[#fff]/30 bg-black/45 px-3 py-2.5 text-sm text-[#fff]/90 backdrop-blur-sm [text-shadow:none]">
-          <Search size={16} className="shrink-0" aria-hidden="true" />
-          <span className="truncate">{t('products_search_hint')}</span>
+    <section
+      className="card relative overflow-hidden min-h-44 p-5 text-[#fff] grid place-items-center"
+      role="img"
+      aria-label={`${t('products_title')}, ${t('products_coming_soon')}`}
+    >
+      <div aria-hidden="true" className="absolute inset-0 opacity-45 pointer-events-none select-none">
+        <img
+          src={basketArt}
+          alt=""
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover object-right"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.62)_0%,rgba(0,0,0,0)_65%)]" />
+        <div className="relative flex flex-col gap-3 w-[60%] min-w-56 max-w-sm p-5 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
+          <h3 className="text-lg font-bold">{t('products_title')}</h3>
+          <div className="flex items-center gap-2 rounded-xl border border-[#fff]/30 bg-black/45 px-3 py-2.5 text-sm text-[#fff]/90 [text-shadow:none]">
+            <Search size={16} className="shrink-0" />
+            <span className="truncate">{t('products_search_hint')}</span>
+          </div>
         </div>
       </div>
-    </TapCard>
+      <span
+        aria-hidden="true"
+        className="relative rounded-full border border-gf-divider bg-gf-card px-3.5 py-1.5 text-sm font-bold text-white shadow-lg"
+      >
+        {t('products_coming_soon')}
+      </span>
+    </section>
   )
 }
 

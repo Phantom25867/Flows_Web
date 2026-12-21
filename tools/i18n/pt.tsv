@@ -646,7 +646,6 @@ tema_kehribar	Âmbar
 tema_bakir	Cobre
 tema_grafit	Grafite
 tema_gece	Meia-noite
-butce_ve_gizlilik	Orçamento e privacidade
 gizlilik_aciklama	Ocultar valores e bloqueio do app
 kilit_etkin	Bloqueio ativo
 uygulama_kilidi	Bloqueio do app
@@ -817,7 +816,6 @@ gunluk_hatirlatici	Lembrete diário
 gunluk_hatirlatici_aciklama	Avisa no horário escolhido se nada foi registrado hoje
 gonderim_saati	Horário do lembrete
 gunluk_hatirlatici_metin	Você ainda não registrou nada hoje. Não esqueça de adicionar seus gastos!
-gunluk_hatirlatici_test	Testar o lembrete agora
 n_3_acik	%1$s/3 ativados
 region_setup_country_hint	Escolha o país onde você usa o app. Os valores são exibidos no formato desse país.
 region_setup_currency_hint	Sugerimos a moeda do seu país. Altere se quiser; você também pode mudar depois em Configurações.
@@ -861,6 +859,7 @@ android_label_credit_none	Preço compartilhado, mas esta etiqueta não rendeu le
 android_label_retake	Tirar de novo
 android_market_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente novamente.
 products_title	Produtos
+products_coming_soon	Em breve
 products_search_hint	Buscar produto, ex.: leite
 products_empty	Nenhum preço compartilhado para este produto nos últimos 30 dias.
 products_start	Busque um produto: veja em qual mercado, em que data e por quanto.
@@ -871,3 +870,7 @@ products_all_cities	Todas as cidades
 products_mine	Seu
 products_in_city	%1$s
 voice_price_saved	Preço de %1$s salvo.
+misafir_aciklama	Não é preciso conta. Seus dados ficam apenas neste aparelho e funcionam offline.
+misafir_ad_alani	Nome de usuário ou nome
+misafir_devam_et	Continuar como convidado
+misafir_modunda_kapali	Desativado no modo convidado

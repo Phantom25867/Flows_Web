@@ -44,6 +44,8 @@ function usePrefersReducedMotion(): boolean {
  * Günlük / haftalık / aylık harcama önerisi. Her sayfada son dönemlerin değişken harcamaları çubuk
  * grafik olarak, birikim hedefine göre ayarlanmış öneri kesikli çizgi olarak gösterilir. Kart akan
  * yazı gibi birkaç saniyede bir sağdan sola kayar; fareyle üstüne gelince veya sürüklerken durur.
+ * Kart sade ve küçüktür (Android e54fe4b, iOS #24): başlık + tutar, küçük grafik; açıklama yalnızca ekran
+ * okuyucuya, birikim notu ve grafik göstergesi yok. Her sayfa aynı satırlardan oluşur, kart boy değiştirmez.
  */
 export function SpendingSuggestionCard({ snapshot, items }: { snapshot: BudgetSnapshot; items: DisplayTransaction[] }) {
   const { budget, settings, money } = useApp()
@@ -68,7 +70,6 @@ export function SpendingSuggestionCard({ snapshot, items }: { snapshot: BudgetSn
     [items, snapshot, budget.savingsTarget, budget.savingsCurrent, startDay],
   )
   const pages = buildPages(snapshot, suggestion, money)
-  const note = goalNoteText(snapshot, suggestion, money)
 
   const reducedMotion = usePrefersReducedMotion()
   // Sonsuz kayma için ilk sayfanın kopyası sona eklenir; kopyaya varınca animasyonsuz başa dönülür.
@@ -144,7 +145,7 @@ export function SpendingSuggestionCard({ snapshot, items }: { snapshot: BudgetSn
 
   return (
     <section
-      className="card p-5 overflow-hidden"
+      className="card p-4 overflow-hidden"
       aria-roledescription="carousel"
       aria-label={t('gunluk_harcama_onerisi')}
       onMouseEnter={() => setPaused(true)}
@@ -152,37 +153,8 @@ export function SpendingSuggestionCard({ snapshot, items }: { snapshot: BudgetSn
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div
-        ref={trackRef}
-        className="touch-pan-y select-none cursor-grab active:cursor-grabbing"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => setDrag(null)}
-      >
-        <div className="flex" style={{ transform: `translateX(${-index * 100 + dragShift}%)`, transition }}>
-          {[...pages, pages[0]].map((page, i) => (
-            <div
-              key={i}
-              className="w-full shrink-0 flex flex-col md:flex-row md:items-end gap-4 md:gap-8"
-              aria-hidden={i % pages.length !== current || i === pages.length}
-            >
-              <div className="md:w-64 shrink-0">
-                <p className="text-xs font-semibold text-gf-secondary">{page.title}</p>
-                <p className="text-2xl font-extrabold tracking-tight mt-1 break-words">{page.amount}</p>
-                <p className="text-xs text-gf-secondary mt-1 line-clamp-2">{page.description}</p>
-              </div>
-              <div className="flex-1 min-w-0">
-                <SpendingBarChart bars={page.bars} reference={page.reference} label={page.label} money={money} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {note && <p className={`text-[11px] mt-3 ${note.highlight ? 'text-gf-green' : 'text-gf-secondary'}`}>{note.text}</p>}
-
-      <div className="flex justify-center gap-1.5 mt-3">
+      {/* Sayfa noktaları sağ üstte (Android e54fe4b). */}
+      <div className="flex justify-end gap-1.5 -mb-2 relative z-10">
         {pages.map((p, i) => (
           <button
             key={p.title}
@@ -196,6 +168,34 @@ export function SpendingSuggestionCard({ snapshot, items }: { snapshot: BudgetSn
           </button>
         ))}
       </div>
+      <div
+        ref={trackRef}
+        className="touch-pan-y select-none cursor-grab active:cursor-grabbing"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => setDrag(null)}
+      >
+        <div className="flex" style={{ transform: `translateX(${-index * 100 + dragShift}%)`, transition }}>
+          {[...pages, pages[0]].map((page, i) => (
+            <div
+              key={i}
+              className="w-full shrink-0 flex flex-col md:flex-row md:items-end gap-3 md:gap-8"
+              aria-hidden={i % pages.length !== current || i === pages.length}
+            >
+              <div className="md:w-64 shrink-0 min-w-0">
+                <p className="text-xs font-semibold text-gf-secondary truncate">{page.title}</p>
+                <p className="text-xl font-extrabold tracking-tight mt-0.5 truncate">{page.amount}</p>
+                <p className="sr-only">{page.description}</p>
+              </div>
+              <div className="flex-1 min-w-0">
+                <SpendingBarChart bars={page.bars} reference={page.reference} label={page.label} money={money} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
     </section>
   )
 }
@@ -233,21 +233,6 @@ function buildPages(snapshot: BudgetSnapshot, s: SpendingSuggestion, money: Mone
   ]
 }
 
-/** Birikim hedefi satırı ve vurgulanıp vurgulanmayacağı; harcanabilir tutar yoksa gösterilmez. */
-function goalNoteText(snapshot: BudgetSnapshot, s: SpendingSuggestion, money: Money): { text: string; highlight: boolean } | null {
-  if (snapshot.income <= 0 || snapshot.safeToSpend <= 0) return null
-  switch (s.goalNote) {
-    case 'NO_GOAL':
-      return { text: t('oneri_hedef_yok'), highlight: false }
-    case 'GOAL_REACHED':
-      return { text: t('oneri_hedef_tamam'), highlight: false }
-    case 'ALREADY_SAVED':
-      return { text: t('oneri_birikim_ayrildi'), highlight: true }
-    case 'RESERVED':
-      return { text: t('oneri_birikim_payi', money(s.savingsReserve)), highlight: true }
-  }
-}
-
 /**
  * Çubuklar harcananı, kesikli çizgi birikim hedefine göre önerilen limiti gösterir. Öneriyi aşan
  * çubuk kırmızıdır; içinde bulunulan gün/hafta/dönem tam renkte, öncekiler soluk çizilir.
@@ -261,7 +246,7 @@ function SpendingBarChart({ bars, reference, label, money }: { bars: SpendingBar
 
   return (
     <div role="img" aria-label={description}>
-      <div className="relative h-16">
+      <div className="relative h-11">
         <div className="absolute inset-0 flex items-end gap-2">
           {bars.map((b) => {
             const pct = Math.min(100, (b.spent / maxValue) * 100)
@@ -290,16 +275,6 @@ function SpendingBarChart({ bars, reference, label, money }: { bars: SpendingBar
             {label(b)}
           </span>
         ))}
-      </div>
-      <div className="flex items-center gap-3 mt-1.5 text-[10px] text-gf-secondary">
-        <span className="flex items-center gap-1">
-          <span className={`w-2 h-2 rounded-sm ${reference > 0 ? 'bg-gf-green' : 'bg-gf-secondary'}`} /> {t('oneri_harcanan')}
-        </span>
-        {reference > 0 && (
-          <span className="flex items-center gap-1">
-            <span className="w-3.5 border-t-2 border-dashed border-white/70" /> {t('oneri_cizgisi')} {money(reference)}
-          </span>
-        )}
       </div>
     </div>
   )
