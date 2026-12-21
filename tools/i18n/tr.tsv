@@ -631,7 +631,6 @@ tema_kehribar	Kehribar
 tema_bakir	Bakır
 tema_grafit	Grafit
 tema_gece	Gece
-butce_ve_gizlilik	Bütçe ve Gizlilik
 gizlilik_aciklama	Tutarları gizleme ve uygulama kilidi
 kilit_etkin	Kilit etkin
 uygulama_kilidi	Uygulama kilidi
@@ -801,7 +800,6 @@ gunluk_hatirlatici	Günlük hatırlatıcı
 gunluk_hatirlatici_aciklama	Gün içinde kayıt girilmediyse seçtiğin saatte hatırlat
 gonderim_saati	Gönderim saati
 gunluk_hatirlatici_metin	Bugün henüz kayıt girmedin. Harcamalarını eklemeyi unutma!
-gunluk_hatirlatici_test	Hatırlatıcıyı şimdi test et
 n_3_acik	%1$s/3 açık
 region_setup_country_hint	Uygulamayı kullandığın ülkeyi seç. Tutarlar bu ülkenin biçiminde gösterilir.
 region_setup_currency_hint	Seçtiğin ülkenin para birimini önerdik. İstersen değiştir; sonra Ayarlar'dan da değiştirebilirsin.
@@ -844,6 +842,7 @@ android_label_credit_none	Fiyat paylaşıldı ama bu etiket için hak verilmedi.
 android_label_retake	Tekrar çek
 android_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 products_title	Ürünler
+products_coming_soon	Yakında
 products_search_hint	Ürün ara, ör. süt
 products_empty	Son 30 günde bu ürün için paylaşılan fiyat yok.
 products_start	Bir ürün ara: hangi markette, hangi tarihte, kaç para olduğunu gör.
@@ -854,3 +853,7 @@ products_all_cities	Tüm şehirler
 products_mine	Senin
 products_in_city	%1$s
 voice_price_saved	%1$s fiyatı kaydedildi.
+misafir_aciklama	Hesap gerekmez; verileriniz yalnızca bu cihazda tutulur ve internet olmadan çalışır.
+misafir_ad_alani	Kullanıcı adı veya isim
+misafir_devam_et	Misafir olarak devam et
+misafir_modunda_kapali	Misafir modunda kapalı

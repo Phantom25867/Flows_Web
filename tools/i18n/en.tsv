@@ -631,7 +631,6 @@ tema_kehribar	Amber
 tema_bakir	Copper
 tema_grafit	Graphite
 tema_gece	Midnight
-butce_ve_gizlilik	Budget & Privacy
 gizlilik_aciklama	Hide amounts and app lock
 kilit_etkin	Lock on
 uygulama_kilidi	App lock
@@ -801,7 +800,6 @@ gunluk_hatirlatici	Daily reminder
 gunluk_hatirlatici_aciklama	Remind me at the chosen time if nothing was logged today
 gonderim_saati	Reminder time
 gunluk_hatirlatici_metin	You haven't logged anything today. Don't forget to add your spending!
-gunluk_hatirlatici_test	Test the reminder now
 n_3_acik	%1$s/3 on
 region_setup_country_hint	Choose the country where you use the app. Amounts are shown in that country's format.
 region_setup_currency_hint	We suggested your country's currency. Change it if you like; you can also change it later in Settings.
@@ -844,6 +842,7 @@ android_label_credit_none	Price shared, but no scan was earned for this label.
 android_label_retake	Retake
 android_market_prices_load_failed	Couldn't load prices. Check your connection and try again.
 products_title	Products
+products_coming_soon	Coming soon
 products_search_hint	Search products, e.g. milk
 products_empty	No prices have been shared for this product in the last 30 days.
 products_start	Search for a product: see which store had it, when, and for how much.
@@ -854,3 +853,7 @@ products_all_cities	All cities
 products_mine	Yours
 products_in_city	%1$s
 voice_price_saved	%1$s price saved.
+misafir_aciklama	No account needed. Your data stays on this device and works offline.
+misafir_ad_alani	Username or name
+misafir_devam_et	Continue as guest
+misafir_modunda_kapali	Off in guest mode

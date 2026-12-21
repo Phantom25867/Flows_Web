@@ -661,7 +661,6 @@ tema_kehribar	Bursztyn
 tema_bakir	Miedź
 tema_grafit	Grafit
 tema_gece	Północ
-butce_ve_gizlilik	Budżet i prywatność
 gizlilik_aciklama	Ukrywanie kwot i blokada aplikacji
 kilit_etkin	Blokada wł.
 uygulama_kilidi	Blokada aplikacji
@@ -833,7 +832,6 @@ gunluk_hatirlatici	Codzienne przypomnienie
 gunluk_hatirlatici_aciklama	Przypomnij o wybranej porze, jeśli dziś nic nie zapisano
 gonderim_saati	Godzina przypomnienia
 gunluk_hatirlatici_metin	Dzisiaj nic jeszcze nie zapisałeś. Nie zapomnij dodać wydatków!
-gunluk_hatirlatici_test	Przetestuj przypomnienie teraz
 n_3_acik	Włączone: %1$s/3
 region_setup_country_hint	Wybierz kraj, w którym korzystasz z aplikacji. Kwoty będą wyświetlane w formacie tego kraju.
 region_setup_currency_hint	Zaproponowaliśmy walutę Twojego kraju. Zmień ją, jeśli chcesz; możesz to też zrobić później w Ustawieniach.
@@ -878,6 +876,7 @@ android_label_credit_none	Cena udostępniona, ale ta etykieta nie dała skanu.
 android_label_retake	Zrób ponownie
 android_market_prices_load_failed	Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.
 products_title	Produkty
+products_coming_soon	Wkrótce
 products_search_hint	Szukaj produktu, np. mleko
 products_empty	W ciągu ostatnich 30 dni nikt nie udostępnił ceny tego produktu.
 products_start	Wyszukaj produkt: zobacz, w którym sklepie, kiedy i za ile.
@@ -888,3 +887,7 @@ products_all_cities	Wszystkie miasta
 products_mine	Twoje
 products_in_city	%1$s
 voice_price_saved	Zapisano cenę: %1$s.
+misafir_aciklama	Konto nie jest potrzebne. Dane zostają na tym urządzeniu i działają offline.
+misafir_ad_alani	Nazwa użytkownika lub imię
+misafir_devam_et	Kontynuuj jako gość
+misafir_modunda_kapali	Wyłączone w trybie gościa

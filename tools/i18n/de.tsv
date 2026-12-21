@@ -631,7 +631,6 @@ tema_kehribar	Bernstein
 tema_bakir	Kupfer
 tema_grafit	Graphit
 tema_gece	Mitternacht
-butce_ve_gizlilik	Budget & Datenschutz
 gizlilik_aciklama	Beträge ausblenden und App-Sperre
 kilit_etkin	Sperre an
 uygulama_kilidi	App-Sperre
@@ -801,7 +800,6 @@ gunluk_hatirlatici	Tägliche Erinnerung
 gunluk_hatirlatici_aciklama	Zur gewählten Zeit erinnern, wenn heute nichts erfasst wurde
 gonderim_saati	Erinnerungszeit
 gunluk_hatirlatici_metin	Du hast heute noch nichts erfasst. Vergiss nicht, deine Ausgaben einzutragen!
-gunluk_hatirlatici_test	Erinnerung jetzt testen
 n_3_acik	%1$s/3 an
 region_setup_country_hint	Wähle das Land, in dem du die App nutzt. Beträge werden im Format dieses Landes angezeigt.
 region_setup_currency_hint	Wir haben die Währung deines Landes vorgeschlagen. Ändere sie bei Bedarf; das geht auch später in den Einstellungen.
@@ -844,6 +842,7 @@ android_label_credit_none	Preis geteilt, aber für dieses Etikett gab es keinen 
 android_label_retake	Erneut aufnehmen
 android_market_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.
 products_title	Produkte
+products_coming_soon	Demnächst
 products_search_hint	Produkt suchen, z. B. Milch
 products_empty	In den letzten 30 Tagen wurden für dieses Produkt keine Preise geteilt.
 products_start	Suche ein Produkt: Sieh, in welchem Markt, wann und zu welchem Preis.
@@ -854,3 +853,7 @@ products_all_cities	Alle Städte
 products_mine	Deins
 products_in_city	%1$s
 voice_price_saved	Preis für %1$s gespeichert.
+misafir_aciklama	Kein Konto nötig. Deine Daten bleiben auf diesem Gerät und funktionieren offline.
+misafir_ad_alani	Benutzername oder Name
+misafir_devam_et	Als Gast fortfahren
+misafir_modunda_kapali	Im Gastmodus aus
