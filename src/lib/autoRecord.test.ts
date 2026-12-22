@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { pendingRecurringOccurrences } from './autoRecord'
+import { stopRecurringPlan } from './budget'
 import type { Transaction } from './model'
 
 // Android RecurringAutoRecordTest ile aynı durumlar.
@@ -58,5 +59,18 @@ describe('pendingRecurringOccurrences', () => {
   it('bütçe dönemi başlangıç gününe göre bakılır', () => {
     // Dönem 15'inde başlar: 16 Aralık'ta dönem 15 Ara–14 Oca; ayın 5'i bu dönemde henüz gelmedi.
     expect(pendingRecurringOccurrences([rent(at(2026, OCT, 5))], at(2026, DEC, 16), 15)).toEqual([])
+  })
+
+  it('tekrar kapatılınca planın bütün kayıtları sonlanır, otomatik kayıt üretilmez', () => {
+    const list = [rent(at(2026, OCT, 5)), rent(at(2026, NOV, 5), 'nov'), rent(at(2026, NOV, 9), 'other')]
+    list[2] = { ...list[2], recurringId: 'baska' }
+    // Kullanıcı en yeni kaydın tekrarını kapattı; diğer kayıtlar da kapanmalı.
+    const edited = { ...list[1], isRecurring: false, recurringPeriod: null, recurringId: null }
+    const others = stopRecurringPlan(list, 'rent', 'nov')
+    expect(others.map((t) => t.id)).toEqual(['rent'])
+    expect(others[0]).toMatchObject({ isRecurring: false, recurringPeriod: null, recurringId: null })
+    expect(pendingRecurringOccurrences([...others, edited], at(2026, DEC, 16), 1)).toEqual([])
+    // Kapatılmasaydı eski kayıt planı sürdürürdü.
+    expect(pendingRecurringOccurrences([list[0], edited], at(2026, DEC, 16), 1).map((t) => t.id)).toEqual(['auto_rent_20261205'])
   })
 })

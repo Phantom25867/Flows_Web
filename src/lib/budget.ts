@@ -1,7 +1,7 @@
 // Bütçe özeti ve yaklaşan ödemeler. Android'deki computeMonthBudgetSnapshot,
 // expectedOccurrencesInMonth ve UpcomingPayments.compute ile aynı kurallar.
 import { periodOf, periodRange, samePeriod, type Period } from './period'
-import type { Contribution, RecurringPeriod, TxType } from './model'
+import type { Contribution, RecurringPeriod, Transaction, TxType } from './model'
 
 const DAY = 86_400_000
 
@@ -227,6 +227,18 @@ export function upcomingPayments(items: BudgetItem[], horizonDays: number, now =
     }
   }
   return out.sort((a, b) => a.dueMillis - b.dueMillis)
+}
+
+/**
+ * Bir kaydın tekrarı kapatılınca bağlı plan da sonlanır (Android saveTransaction → recurrenceToStop):
+ * aynı plana ([key]) ait diğer kayıtların tekrarı kapatılmış kopyaları; [exceptId] (düzenlenen kayıt) hariç.
+ * Yalnızca bir kayıt kapatılırsa planın eski kayıtları tekrarlı kalır ve telefonlar ile web ödemeyi
+ * üretmeye, "Yaklaşan ödemeler" göstermeye devam ederdi.
+ */
+export function stopRecurringPlan(items: Transaction[], key: string, exceptId: string): Transaction[] {
+  return items
+    .filter((t) => t.id !== exceptId && (t.isRecurring || !!t.recurringId) && recurringKey(t) === key)
+    .map((t) => ({ ...t, isRecurring: false, recurringPeriod: null, recurringId: null }))
 }
 
 /** Tekrar planlarının en güncel şablonu (her plan için bir kayıt). */
