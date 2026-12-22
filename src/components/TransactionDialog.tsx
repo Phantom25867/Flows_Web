@@ -122,8 +122,9 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
       setError(t('web_invalid_amount'))
       return
     }
-    // Tekrar kapatılırsa planın tamamı sonlanır (Android ile aynı); yoksa eski kayıtlar planı sürdürür.
-    const stopsPlan = initial.isRecurring && !tx.isRecurring
+    // Kayıtlı bir kaydın tekrarı kapatılırsa planın tamamı sonlanır (Android ile aynı); yoksa eski kayıtlar
+    // planı sürdürür. Yeni kayıtta (ör. "Ödendi" ile açılan kopya) plana dokunulmaz.
+    const stopsPlan = !isNew && initial.isRecurring && !tx.isRecurring
     const saved: Transaction = {
       ...tx,
       title: tx.title.trim(),
