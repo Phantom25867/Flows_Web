@@ -83,7 +83,10 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
       .sort((a, b) => b.spent - a.spent)
   }, [summary, budget.categoryLimits, categories])
 
-  const upcoming = useMemo(() => upcomingPayments(display, settings.storyHorizonDays).slice(0, 4), [display, settings.storyHorizonDays])
+  const upcoming = useMemo(
+    () => upcomingPayments(display, settings.storyHorizonDays, Date.now(), startDay).slice(0, 4),
+    [display, settings.storyHorizonDays, startDay],
+  )
   const recent = display.slice(0, 6)
   const savingsPct = budget.savingsTarget > 0 ? Math.min(100, (budget.savingsCurrent / budget.savingsTarget) * 100) : 0
 

@@ -179,21 +179,23 @@ function isScheduled(t: BudgetItem, day: number): boolean {
   }
 }
 
-function isPaid(freq: RecurringPeriod | null, due: number, paidDays: number[]): boolean {
+/**
+ * Ödendi sayma (Android UpcomingPayments.isPaid): aylık planda vadenin bütçe döneminde, haftalıkta
+ * vadeden önceki 7 gün içinde, günlükte aynı gün bir kayıt. Dönem bütçe hesabıyla aynı olmalı ki
+ * "Yaklaşan ödemeler" ile bütçedeki ödenmemiş tekrar rezervi çelişmesin.
+ */
+function isPaid(freq: RecurringPeriod | null, due: number, paidDays: number[], startDay: number): boolean {
   if (freq === 'DAILY') return paidDays.includes(due)
   if (freq === 'WEEKLY') {
     const from = addDays(due, -6)
     return paidDays.some((p) => p >= from && p <= due)
   }
-  const d = new Date(due)
-  return paidDays.some((p) => {
-    const x = new Date(p)
-    return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth()
-  })
+  const duePeriod = periodOf(due, startDay)
+  return paidDays.some((p) => samePeriod(periodOf(p, startDay), duePeriod))
 }
 
 /** Bugünden itibaren horizonDays gün içinde vadesi gelen, henüz ödenmemiş tekrarlayan giderler. */
-export function upcomingPayments(items: BudgetItem[], horizonDays: number, now = Date.now()): UpcomingPayment[] {
+export function upcomingPayments(items: BudgetItem[], horizonDays: number, now = Date.now(), startDay = 1): UpcomingPayment[] {
   const today = startOfDay(now)
   const horizon = Math.min(60, Math.max(0, Math.round(horizonDays)))
   const groups = new Map<string, BudgetItem[]>()
@@ -210,7 +212,7 @@ export function upcomingPayments(items: BudgetItem[], horizonDays: number, now =
     for (let offset = 0; offset <= horizon; offset++) {
       const day = addDays(today, offset)
       if (day < firstDay || !isScheduled(template, day)) continue
-      if (isPaid(template.recurringPeriod, day, paidDays)) continue
+      if (isPaid(template.recurringPeriod, day, paidDays, startDay)) continue
       out.push({
         key,
         title: template.title,

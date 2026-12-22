@@ -32,7 +32,7 @@ interface Props {
 export function Upcoming({ onEdit, onNew }: Props) {
   const { uid, display, settings, categories, money, rates } = useApp()
   const [horizon, setHorizon] = useState(settings.storyHorizonDays)
-  const upcoming = useMemo(() => upcomingPayments(display, horizon), [display, horizon])
+  const upcoming = useMemo(() => upcomingPayments(display, horizon, Date.now(), settings.budgetStartDay), [display, horizon, settings.budgetStartDay])
   const plans = useMemo(() => recurringPlans(display), [display])
   const planByKey = useMemo(() => new Map(plans.map((p) => [recurringKey(p), p])), [plans])
   const total = upcoming.reduce((s, u) => s + (convert(u.amount, u.currencyCode, settings.mainCurrency, rates) ?? 0), 0)
