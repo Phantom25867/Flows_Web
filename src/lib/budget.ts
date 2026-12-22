@@ -50,14 +50,17 @@ export function dayIndexInPeriod(ms: number, startDay: number): number {
   return Math.round((startOfDay(ms) - a) / DAY) + 1
 }
 
-/** Bir tekrar şablonunun seçilen dönemde kaç kez planlandığı. */
-export function expectedOccurrences(t: BudgetItem, p: Period, startDay: number): number {
+/**
+ * Bir tekrar şablonunun seçilen dönemde kaç kez planlandığı. [planStart] planın en eski kaydının
+ * zamanıdır (Android expectedOccurrencesInMonth / recurringPlanStarts); verilmezse şablonun zamanı.
+ */
+export function expectedOccurrences(t: BudgetItem, p: Period, startDay: number, planStart: number = t.timestamp): number {
   if (!t.isRecurring) return 0
   const days = periodLengthDays(p, startDay)
-  const start = periodOf(t.timestamp, startDay)
+  const start = periodOf(planStart, startDay)
   if (p.year * 12 + p.month < start.year * 12 + start.month) return 0
   const isStart = samePeriod(p, start)
-  const first = isStart ? Math.min(days, Math.max(1, dayIndexInPeriod(t.timestamp, startDay))) : 1
+  const first = isStart ? Math.min(days, Math.max(1, dayIndexInPeriod(planStart, startDay))) : 1
   const [periodStart] = periodRange(p, startDay)
   switch (t.recurringPeriod) {
     case 'DAILY':
@@ -66,12 +69,24 @@ export function expectedOccurrences(t: BudgetItem, p: Period, startDay: number):
       const dow = Math.min(7, Math.max(1, t.recurringDayOfWeek))
       let n = 0
       for (let i = first; i <= days; i++) if (androidDow(addDays(periodStart, i - 1)) === dow) n++
-      const startIsDay = androidDow(t.timestamp) === dow
+      const startIsDay = androidDow(planStart) === dow
       return Math.max(1, n + (isStart && !startIsDay ? 1 : 0))
     }
     default:
       return 1
   }
+}
+
+/** Her tekrar planının başlangıcı: planın en eski kaydının zamanı (Android recurringPlanStarts). */
+export function recurringPlanStarts(items: Pick<BudgetItem, 'id' | 'recurringId' | 'isRecurring' | 'timestamp'>[]): Map<string, number> {
+  const starts = new Map<string, number>()
+  for (const t of items) {
+    if (!t.isRecurring) continue
+    const key = recurringKey(t)
+    const cur = starts.get(key)
+    if (cur === undefined || t.timestamp < cur) starts.set(key, t.timestamp)
+  }
+  return starts
 }
 
 export interface BudgetSnapshot {
@@ -110,12 +125,15 @@ export function budgetSnapshot(
     const paid = new Map<string, number>()
     for (const t of expenses) if (t.isRecurring) paid.set(recurringKey(t), (paid.get(recurringKey(t)) ?? 0) + 1)
     const seen = new Set<string>()
+    // Beklenen ödeme sayısı planın en eski kaydından sayılır; en yeni kayıttan sayılırsa (ör. bu ay elle
+    // ödenmiş bir kayıt) günlük/haftalık planlarda ödenmemiş tutar eksik ayrılırdı.
+    const planStarts = recurringPlanStarts(items)
     const templates = items.filter((t) => t.type === 'EXPENSE' && t.isRecurring).sort((a, b) => b.timestamp - a.timestamp)
     for (const t of templates) {
       const key = recurringKey(t)
       if (seen.has(key)) continue
       seen.add(key)
-      const unpaid = Math.max(0, expectedOccurrences(t, p, startDay) - (paid.get(key) ?? 0))
+      const unpaid = Math.max(0, expectedOccurrences(t, p, startDay, planStarts.get(key) ?? t.timestamp) - (paid.get(key) ?? 0))
       unpaidCount += unpaid
       unpaidReserve += unpaid * amt(t)
     }
