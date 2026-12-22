@@ -139,8 +139,9 @@ export function budgetSnapshot(
     }
   }
 
+  // Yalnızca bütçeden düşülen birikimler harcanabilir tutarı azaltır (Android computeMonthBudgetSnapshot).
   const savingsAllocated = contributions
-    .filter((c) => samePeriod(periodOf(c.timestamp, startDay), p))
+    .filter((c) => c.fromBudget !== false && samePeriod(periodOf(c.timestamp, startDay), p))
     .reduce((s, c) => s + c.amount, 0)
   const safeToSpend = income - fixedExpense - variableExpense - unpaidReserve - savingsAllocated
   const daysInPeriod = periodLengthDays(p, startDay)

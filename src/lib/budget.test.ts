@@ -43,10 +43,24 @@ describe('bütçe özeti', () => {
       item({ id: 'v', amount: 200, mainAmount: 200, timestamp: at(2026, 11, 3) }),
       item({ id: 'r', isRecurring: true, recurringPeriod: 'MONTHLY', recurringDayOfMonth: 20, amount: 300, mainAmount: 300, timestamp: at(2026, 10, 20) }),
     ]
-    const s = budgetSnapshot(items, [{ id: 'k', amount: 50, timestamp: at(2026, 11, 2) }], p, 1, now)
+    const s = budgetSnapshot(items, [{ id: 'k', amount: 50, timestamp: at(2026, 11, 2), fromBudget: true }], p, 1, now)
     expect(s.unpaidCount).toBe(1)
     expect(s.safeToSpend).toBe(1000 - 200 - 300 - 50)
     expect(s.remainingDays).toBe(19)
+  })
+  it('bütçe dışından eklenen birikim (fromBudget false) harcanabilir tutardan düşmez', () => {
+    const p = { year: 2026, month: 11 }
+    const items = [item({ id: 'i', type: 'INCOME', amount: 1000, mainAmount: 1000, timestamp: at(2026, 11, 1) })]
+    const s = budgetSnapshot(
+      items,
+      [
+        { id: 'a', amount: 100, timestamp: at(2026, 11, 2), fromBudget: true },
+        { id: 'b', amount: 400, timestamp: at(2026, 11, 3), fromBudget: false },
+      ],
+      p, 1, at(2026, 11, 13),
+    )
+    expect(s.savingsAllocated).toBe(100)
+    expect(s.safeToSpend).toBe(900)
   })
   it('beklenen ödeme sayısı planın en eski kaydından sayılır (Android recurringPlanStarts)', () => {
     // Ekim'den beri günlük plan; Aralık'ın 1–10'u ödendi. 13 Aralık'ta 31 − 10 = 21 ödeme ayrılmalı

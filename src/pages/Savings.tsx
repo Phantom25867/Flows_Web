@@ -13,6 +13,8 @@ const round2 = (v: number) => Math.round(v * 100) / 100
 export function Savings() {
   const { uid, budget, contributions, settings, money } = useApp()
   const [addDraft, setAddDraft] = useState('')
+  /** Telefondaki gibi: tutar girildikten sonra bütçeden düşülüp düşülmeyeceği sorulur. */
+  const [pendingAdd, setPendingAdd] = useState<number | null>(null)
   const [targetDraft, setTargetDraft] = useState<string | null>(null)
   const [currentDraft, setCurrentDraft] = useState<string | null>(null)
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null)
@@ -35,10 +37,20 @@ export function Savings() {
     const value = parseAmount(addDraft, settings.country)
     if (!Number.isFinite(value) || value <= 0) return setNote({ text: t('web_invalid_amount'), error: true })
     if (target <= 0) return setNote({ text: t('web_set_target_first'), error: true })
+    if (round2(Math.min(value, remaining)) <= 0) return setNote({ text: t('web_target_already_reached'), error: true })
+    setNote(null)
+    setPendingAdd(value)
+  }
+
+  /** [fromBudget] false ise tutar harcanabilir bütçeden düşmez (Android SavingsSourceDialog). */
+  function confirmAdd(fromBudget: boolean) {
+    const value = pendingAdd
+    setPendingAdd(null)
+    if (value === null) return
     const amount = round2(Math.min(value, remaining))
     if (amount <= 0) return setNote({ text: t('web_target_already_reached'), error: true })
     void saveBudget(uid, budget, { ...budget, savingsCurrent: round2(Math.min(target, current + amount)) })
-    void saveContribution(uid, { id: newId(), amount, timestamp: Date.now() })
+    void saveContribution(uid, { id: newId(), amount, timestamp: Date.now(), fromBudget })
     setAddDraft('')
     setNote({ text: t('birikim_kumbarasina_eklendi', money(amount)) + (amount < value ? ' ' + t('web_amount_capped') : '') })
   }
@@ -103,9 +115,20 @@ export function Savings() {
       <div className="grid md:grid-cols-3 gap-4">
         <form onSubmit={add} className="card p-5 space-y-3">
           <h3 className="font-bold flex items-center gap-2"><Plus size={16} className="text-gf-green" /> {t('web_add_to_savings')}</h3>
-          <input className="input" inputMode="decimal" placeholder={t('tutar')} aria-label={t('tutar')} value={addDraft} onChange={(e) => setAddDraft(e.target.value)} />
-          <button type="submit" className="btn-primary w-full" disabled={target <= 0 || reached}>{t('ekle')}</button>
-          <p className="text-xs text-gf-secondary">{t('web_savings_deducted')}</p>
+          {pendingAdd === null ? (
+            <>
+              <input className="input" inputMode="decimal" placeholder={t('tutar')} aria-label={t('tutar')} value={addDraft} onChange={(e) => setAddDraft(e.target.value)} />
+              <button type="submit" className="btn-primary w-full" disabled={target <= 0 || reached}>{t('ekle')}</button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-semibold">{t('birikim_kaynak_sor')}</p>
+              <p className="text-xs text-gf-secondary">{money(round2(Math.min(pendingAdd, remaining)))}</p>
+              <button type="button" className="btn-primary w-full" onClick={() => confirmAdd(true)}>{t('birikim_kaynak_butce')}</button>
+              <button type="button" className="btn-ghost w-full" onClick={() => confirmAdd(false)}>{t('birikim_kaynak_disari')}</button>
+              <button type="button" className="text-xs text-gf-secondary hover:underline w-full" onClick={() => setPendingAdd(null)}>{t('iptal')}</button>
+            </>
+          )}
         </form>
 
         <form onSubmit={saveTarget} className="card p-5 space-y-3">
@@ -151,6 +174,7 @@ export function Savings() {
               <li key={c.id} className="flex items-center gap-3 py-2.5">
                 <span className="w-8 h-8 rounded-lg bg-gf-blue/15 text-gf-blue grid place-items-center"><Plus size={15} /></span>
                 <span className="flex-1 text-sm text-gf-secondary">{formatDate(c.timestamp)}</span>
+                <span className="text-xs text-gf-secondary">{c.fromBudget ? t('birikim_etiket_butce') : t('birikim_etiket_disari')}</span>
                 <span className="font-bold text-sm">{money(c.amount)}</span>
                 <button type="button" onClick={() => remove(c.id, c.amount)} className="p-1.5 text-gf-secondary hover:text-gf-red" aria-label={t('sil')}>
                   <Trash2 size={14} />
