@@ -18,6 +18,15 @@ describe('yaklaşan ödemeler', () => {
     const paid = item({ ...rent, id: 'y', timestamp: at(2026, 11, 1) })
     expect(upcomingPayments([rent, paid], 7, now)).toHaveLength(0)
   })
+  it('aylık planda ödendi sayma bütçe dönemine göredir (Android UpcomingPayments)', () => {
+    // Dönem 15'inde başlar: 20 Kasım'daki ödeme 15 Kas–14 Ara dönemindedir, 5 Aralık vadesini karşılar.
+    const plan = (id: string, ts: number) =>
+      item({ id, isRecurring: true, recurringPeriod: 'MONTHLY', recurringDayOfMonth: 5, recurringId: 'r1', timestamp: ts })
+    const list = [plan('a', at(2026, 9, 5)), plan('b', at(2026, 10, 20))]
+    expect(upcomingPayments(list, 7, at(2026, 11, 1), 15)).toHaveLength(0)
+    // Takvim ayına göre (başlangıç günü 1) Kasım'daki ödeme Aralık vadesini karşılamaz.
+    expect(upcomingPayments(list, 7, at(2026, 11, 1), 1).map((u) => new Date(u.dueMillis).getDate())).toEqual([5])
+  })
   it('kısa ayda 31 ayın son gününe çekilir; gelirler sayılmaz', () => {
     const t = item({ isRecurring: true, recurringPeriod: 'MONTHLY', recurringDayOfMonth: 31, timestamp: at(2027, 0, 31) })
     const up = upcomingPayments([t, item({ type: 'INCOME', isRecurring: true, recurringPeriod: 'DAILY' })], 10, at(2027, 1, 20))
@@ -38,6 +47,16 @@ describe('bütçe özeti', () => {
     expect(s.unpaidCount).toBe(1)
     expect(s.safeToSpend).toBe(1000 - 200 - 300 - 50)
     expect(s.remainingDays).toBe(19)
+  })
+  it('beklenen ödeme sayısı planın en eski kaydından sayılır (Android recurringPlanStarts)', () => {
+    // Ekim'den beri günlük plan; Aralık'ın 1–10'u ödendi. 13 Aralık'ta 31 − 10 = 21 ödeme ayrılmalı
+    // (en yeni kayıttan, 10 Aralık'tan sayılsaydı 22 − 10 = 12 çıkardı).
+    const daily = (id: string, ts: number) =>
+      item({ id, isRecurring: true, recurringPeriod: 'DAILY', recurringId: 'd1', amount: 10, mainAmount: 10, timestamp: ts })
+    const items = [daily('first', at(2026, 9, 5)), ...Array.from({ length: 10 }, (_, i) => daily(`p${i}`, at(2026, 11, i + 1)))]
+    const s = budgetSnapshot(items, [], { year: 2026, month: 11 }, 1, at(2026, 11, 13))
+    expect(s.unpaidCount).toBe(21)
+    expect(s.unpaidReserve).toBe(210)
   })
   it('haftalık plan dönem içindeki gün sayısı kadar beklenir', () => {
     // Aralık 2026: Pazartesiler 7, 14, 21, 28 → 4 (Android: 2 = Pazartesi)

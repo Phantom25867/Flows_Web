@@ -1,7 +1,7 @@
 // Bütçe özeti ve yaklaşan ödemeler. Android'deki computeMonthBudgetSnapshot,
 // expectedOccurrencesInMonth ve UpcomingPayments.compute ile aynı kurallar.
 import { periodOf, periodRange, samePeriod, type Period } from './period'
-import type { Contribution, RecurringPeriod, TxType } from './model'
+import type { Contribution, RecurringPeriod, Transaction, TxType } from './model'
 
 const DAY = 86_400_000
 
@@ -50,14 +50,17 @@ export function dayIndexInPeriod(ms: number, startDay: number): number {
   return Math.round((startOfDay(ms) - a) / DAY) + 1
 }
 
-/** Bir tekrar şablonunun seçilen dönemde kaç kez planlandığı. */
-export function expectedOccurrences(t: BudgetItem, p: Period, startDay: number): number {
+/**
+ * Bir tekrar şablonunun seçilen dönemde kaç kez planlandığı. [planStart] planın en eski kaydının
+ * zamanıdır (Android expectedOccurrencesInMonth / recurringPlanStarts); verilmezse şablonun zamanı.
+ */
+export function expectedOccurrences(t: BudgetItem, p: Period, startDay: number, planStart: number = t.timestamp): number {
   if (!t.isRecurring) return 0
   const days = periodLengthDays(p, startDay)
-  const start = periodOf(t.timestamp, startDay)
+  const start = periodOf(planStart, startDay)
   if (p.year * 12 + p.month < start.year * 12 + start.month) return 0
   const isStart = samePeriod(p, start)
-  const first = isStart ? Math.min(days, Math.max(1, dayIndexInPeriod(t.timestamp, startDay))) : 1
+  const first = isStart ? Math.min(days, Math.max(1, dayIndexInPeriod(planStart, startDay))) : 1
   const [periodStart] = periodRange(p, startDay)
   switch (t.recurringPeriod) {
     case 'DAILY':
@@ -66,12 +69,24 @@ export function expectedOccurrences(t: BudgetItem, p: Period, startDay: number):
       const dow = Math.min(7, Math.max(1, t.recurringDayOfWeek))
       let n = 0
       for (let i = first; i <= days; i++) if (androidDow(addDays(periodStart, i - 1)) === dow) n++
-      const startIsDay = androidDow(t.timestamp) === dow
+      const startIsDay = androidDow(planStart) === dow
       return Math.max(1, n + (isStart && !startIsDay ? 1 : 0))
     }
     default:
       return 1
   }
+}
+
+/** Her tekrar planının başlangıcı: planın en eski kaydının zamanı (Android recurringPlanStarts). */
+export function recurringPlanStarts(items: Pick<BudgetItem, 'id' | 'recurringId' | 'isRecurring' | 'timestamp'>[]): Map<string, number> {
+  const starts = new Map<string, number>()
+  for (const t of items) {
+    if (!t.isRecurring) continue
+    const key = recurringKey(t)
+    const cur = starts.get(key)
+    if (cur === undefined || t.timestamp < cur) starts.set(key, t.timestamp)
+  }
+  return starts
 }
 
 export interface BudgetSnapshot {
@@ -110,12 +125,15 @@ export function budgetSnapshot(
     const paid = new Map<string, number>()
     for (const t of expenses) if (t.isRecurring) paid.set(recurringKey(t), (paid.get(recurringKey(t)) ?? 0) + 1)
     const seen = new Set<string>()
+    // Beklenen ödeme sayısı planın en eski kaydından sayılır; en yeni kayıttan sayılırsa (ör. bu ay elle
+    // ödenmiş bir kayıt) günlük/haftalık planlarda ödenmemiş tutar eksik ayrılırdı.
+    const planStarts = recurringPlanStarts(items)
     const templates = items.filter((t) => t.type === 'EXPENSE' && t.isRecurring).sort((a, b) => b.timestamp - a.timestamp)
     for (const t of templates) {
       const key = recurringKey(t)
       if (seen.has(key)) continue
       seen.add(key)
-      const unpaid = Math.max(0, expectedOccurrences(t, p, startDay) - (paid.get(key) ?? 0))
+      const unpaid = Math.max(0, expectedOccurrences(t, p, startDay, planStarts.get(key) ?? t.timestamp) - (paid.get(key) ?? 0))
       unpaidCount += unpaid
       unpaidReserve += unpaid * amt(t)
     }
@@ -161,21 +179,23 @@ function isScheduled(t: BudgetItem, day: number): boolean {
   }
 }
 
-function isPaid(freq: RecurringPeriod | null, due: number, paidDays: number[]): boolean {
+/**
+ * Ödendi sayma (Android UpcomingPayments.isPaid): aylık planda vadenin bütçe döneminde, haftalıkta
+ * vadeden önceki 7 gün içinde, günlükte aynı gün bir kayıt. Dönem bütçe hesabıyla aynı olmalı ki
+ * "Yaklaşan ödemeler" ile bütçedeki ödenmemiş tekrar rezervi çelişmesin.
+ */
+function isPaid(freq: RecurringPeriod | null, due: number, paidDays: number[], startDay: number): boolean {
   if (freq === 'DAILY') return paidDays.includes(due)
   if (freq === 'WEEKLY') {
     const from = addDays(due, -6)
     return paidDays.some((p) => p >= from && p <= due)
   }
-  const d = new Date(due)
-  return paidDays.some((p) => {
-    const x = new Date(p)
-    return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth()
-  })
+  const duePeriod = periodOf(due, startDay)
+  return paidDays.some((p) => samePeriod(periodOf(p, startDay), duePeriod))
 }
 
 /** Bugünden itibaren horizonDays gün içinde vadesi gelen, henüz ödenmemiş tekrarlayan giderler. */
-export function upcomingPayments(items: BudgetItem[], horizonDays: number, now = Date.now()): UpcomingPayment[] {
+export function upcomingPayments(items: BudgetItem[], horizonDays: number, now = Date.now(), startDay = 1): UpcomingPayment[] {
   const today = startOfDay(now)
   const horizon = Math.min(60, Math.max(0, Math.round(horizonDays)))
   const groups = new Map<string, BudgetItem[]>()
@@ -192,7 +212,7 @@ export function upcomingPayments(items: BudgetItem[], horizonDays: number, now =
     for (let offset = 0; offset <= horizon; offset++) {
       const day = addDays(today, offset)
       if (day < firstDay || !isScheduled(template, day)) continue
-      if (isPaid(template.recurringPeriod, day, paidDays)) continue
+      if (isPaid(template.recurringPeriod, day, paidDays, startDay)) continue
       out.push({
         key,
         title: template.title,
@@ -207,6 +227,18 @@ export function upcomingPayments(items: BudgetItem[], horizonDays: number, now =
     }
   }
   return out.sort((a, b) => a.dueMillis - b.dueMillis)
+}
+
+/**
+ * Bir kaydın tekrarı kapatılınca bağlı plan da sonlanır (Android saveTransaction → recurrenceToStop):
+ * aynı plana ([key]) ait diğer kayıtların tekrarı kapatılmış kopyaları; [exceptId] (düzenlenen kayıt) hariç.
+ * Yalnızca bir kayıt kapatılırsa planın eski kayıtları tekrarlı kalır ve telefonlar ile web ödemeyi
+ * üretmeye, "Yaklaşan ödemeler" göstermeye devam ederdi.
+ */
+export function stopRecurringPlan(items: Transaction[], key: string, exceptId: string): Transaction[] {
+  return items
+    .filter((t) => t.id !== exceptId && (t.isRecurring || !!t.recurringId) && recurringKey(t) === key)
+    .map((t) => ({ ...t, isRecurring: false, recurringPeriod: null, recurringId: null }))
 }
 
 /** Tekrar planlarının en güncel şablonu (her plan için bir kayıt). */

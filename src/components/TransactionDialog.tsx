@@ -6,7 +6,8 @@ import { t, weekdayName } from '../i18n'
 import { CURRENCIES } from '../lib/currency'
 import { fromDateInput, moneyInput, parseAmount, roundToCurrency, toDateInput } from '../lib/format'
 import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType, newId, transferToAmountFor } from '../lib/model'
-import { deleteTransaction, restoreTransactions, saveTransaction } from '../lib/repo'
+import { deleteTransaction, restoreTransactions, saveTransaction, saveTransactions } from '../lib/repo'
+import { recurringKey, stopRecurringPlan } from '../lib/budget'
 import { showToast } from '../lib/toast'
 import { findCategory } from '../lib/categories'
 import { accountName, withDefaultAccount } from '../lib/accounts'
@@ -56,7 +57,7 @@ interface Props {
 }
 
 export function TransactionDialog({ initial, isNew, onClose }: Props) {
-  const { uid, categories, settings, accounts } = useApp()
+  const { uid, categories, settings, accounts, transactions } = useApp()
   const [tx, setTx] = useState<Transaction>(initial)
   const [amountText, setAmountText] = useState(initial.amount > 0 ? moneyInput(initial.amount, settings.country, initial.currencyCode) : '')
   // Telefonda girilen transfer burada da düzenlenebilir; türü, kategorisi ve para birimi değişmez.
@@ -121,6 +122,9 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
       setError(t('web_invalid_amount'))
       return
     }
+    // Kayıtlı bir kaydın tekrarı kapatılırsa planın tamamı sonlanır (Android ile aynı); yoksa eski kayıtlar
+    // planı sürdürür. Yeni kayıtta (ör. "Ödendi" ile açılan kopya) plana dokunulmaz.
+    const stopsPlan = !isNew && initial.isRecurring && !tx.isRecurring
     const saved: Transaction = {
       ...tx,
       title: tx.title.trim(),
@@ -128,9 +132,13 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
       // Transferde alan hesaba giren tutar da güncellenir: aynı birimde eşit, farklı birimde aynı kurla.
       ...(isTransfer ? { transferToAmount: transferToAmountFor(initial, rounded) } : {}),
       recurringPeriod: tx.isRecurring ? (tx.recurringPeriod ?? 'MONTHLY') : null,
-      recurringId: tx.isRecurring ? (tx.recurringId ?? tx.id) : tx.recurringId,
+      recurringId: tx.isRecurring ? (tx.recurringId ?? tx.id) : stopsPlan ? null : tx.recurringId,
     }
     void saveTransaction(uid, saved)
+    if (stopsPlan) {
+      const others = stopRecurringPlan(transactions, recurringKey(initial), saved.id)
+      if (others.length) void saveTransactions(uid, others)
+    }
     if (canAlsoFamily && alsoFamily && household) {
       // Tekrarlayan kayıtta da aileye yalnızca bu tek kopya gider.
       const copy = familyCopyOf(saved, newId(), uid)

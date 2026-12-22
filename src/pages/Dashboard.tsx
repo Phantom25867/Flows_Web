@@ -24,7 +24,7 @@ import { TransactionRow } from '../components/TransactionRow'
 import { CardChevron, TapCard } from '../components/ui'
 import { Modal } from '../components/Modal'
 import { useFamily } from '../hooks/useFamily'
-import { budgetSnapshot, periodLengthDays, upcomingPayments } from '../lib/budget'
+import { budgetSnapshot, dayIndexInPeriod, periodLengthDays, upcomingPayments } from '../lib/budget'
 import { convert } from '../lib/currency'
 import { MAX_MEMBERS, familyLimitState, familyStartDay, summarizeFamily } from '../lib/family'
 import { findCategory } from '../lib/categories'
@@ -65,7 +65,9 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
     const isCurrent = samePeriod(period, periodOf(now, startDay))
     const range = periodRange(period, startDay)
     const days = periodLengthDays(period, startDay)
-    const today = isCurrent ? Math.min(days, Math.floor((now - range[0]) / 86_400_000) + 1) : days
+    // Gün sırası takvimle sayılır: yaz saatine geçilen dönemde (23 saatlik gün) milisaniye farkını 24 saate
+    // bölmek gece yarısından sonraki ilk saatte bugünü bir gün geride gösteriyordu.
+    const today = isCurrent ? Math.min(days, Math.max(1, dayIndexInPeriod(now, startDay))) : days
     const prevP = shift(period, -1)
     const prevDays = periodLengthDays(prevP, startDay)
     const current = cumulativeSpending(display, range, days, today)
@@ -83,7 +85,10 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
       .sort((a, b) => b.spent - a.spent)
   }, [summary, budget.categoryLimits, categories])
 
-  const upcoming = useMemo(() => upcomingPayments(display, settings.storyHorizonDays).slice(0, 4), [display, settings.storyHorizonDays])
+  const upcoming = useMemo(
+    () => upcomingPayments(display, settings.storyHorizonDays, Date.now(), startDay).slice(0, 4),
+    [display, settings.storyHorizonDays, startDay],
+  )
   const recent = display.slice(0, 6)
   const savingsPct = budget.savingsTarget > 0 ? Math.min(100, (budget.savingsCurrent / budget.savingsTarget) * 100) : 0
 

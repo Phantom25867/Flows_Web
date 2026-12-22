@@ -93,7 +93,7 @@ export function Sidebar({ page, onNavigate, collapsed, onToggleCollapsed, mobile
 
   // Rozetler: yaklaşan ödeme sayısı ve bu dönem limiti aşılan kategori sayısı.
   const badges = useMemo(() => {
-    const upcoming = upcomingPayments(display, settings.storyHorizonDays).length
+    const upcoming = upcomingPayments(display, settings.storyHorizonDays, Date.now(), settings.budgetStartDay).length
     const s = summarize(display, periodOf(Date.now(), settings.budgetStartDay), settings.budgetStartDay)
     const over = Object.entries(budget.categoryLimits).filter(([id, limit]) => limit > 0 && (s.expenseByCategory[id] ?? 0) > limit).length
     return { upcoming, over } as const

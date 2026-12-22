@@ -57,7 +57,9 @@ function Splash() {
 
 function Shell() {
   const { uid, settings, settingsDocExists, loaded, transactions, budget, contributions, hideBalances, setHideBalances, sync, transactionsFromServer, dismissedAutoRecords } = useApp()
-  useAutoRecord(uid, transactions, settings.budgetStartDay, transactionsFromServer, dismissedAutoRecords)
+  // Bütçe dönemi de sunucudan gelmeden (yeni tarayıcıda önbellek boşken varsayılan gün 1) otomatik kayıt
+  // üretilmez; yoksa yanlış dönemle bakılıp elle ödenmiş bir tekrar ikinci kez kaydedilebilirdi.
+  useAutoRecord(uid, transactions, settings.budgetStartDay, transactionsFromServer && settingsDocExists !== null, dismissedAutoRecords)
   // İlk açılışta ülke ve para birimi yalnızca tamamen yeni hesaba sorulur; seçim kaydedilince
   // ayar belgesi oluşur ve soru bir daha gelmez.
   const [regionDone, setRegionDone] = useState(false)
