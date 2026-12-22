@@ -407,6 +407,20 @@ test('aile: geçerli davet koduyla katılma', async () => {
   await assertSucceeds(getDoc(ref));
 });
 
+test('aile: kurarken ve katılırken üye adı en çok 100 karakterlik metin', async () => {
+  // Kurarken.
+  await assertFails(setDoc(doc(alice(), 'households/h2'), household({ id: 'h2', memberNames: { alice: 'x'.repeat(101) } })));
+  await assertFails(setDoc(doc(alice(), 'households/h3'), household({ id: 'h3', memberNames: { alice: { ad: 'A' } } })));
+  await assertSucceeds(setDoc(doc(alice(), 'households/h4'), household({ id: 'h4', memberNames: { alice: 'x'.repeat(100) } })));
+  // Katılırken.
+  await seedHousehold();
+  await seedInvite();
+  const ref = doc(bob(), 'households/h1');
+  await assertFails(updateDoc(ref, { memberUids: arrayUnion('bob'), 'memberNames.bob': 'x'.repeat(101), joinCode: 'ABC234', ...meta('web') }));
+  await assertFails(updateDoc(ref, { memberUids: arrayUnion('bob'), 'memberNames.bob': 42, joinCode: 'ABC234', ...meta('web') }));
+  await assertSucceeds(updateDoc(ref, { memberUids: arrayUnion('bob'), 'memberNames.bob': '', joinCode: 'ABC234', ...meta('ios') }));
+});
+
 test('aile: süresi dolmuş ya da başka aileye ait davet geçmez', async () => {
   await seedHousehold();
   await seedInvite({ expiresAt: Date.now() - 1000 });

@@ -597,6 +597,7 @@ service cloud.firestore {
         && data().ownerUid == request.auth.uid
         && data().memberUids == [request.auth.uid]
         && data().memberNames.keys().hasOnly([request.auth.uid])
+        && isShortString(data().memberNames.get(request.auth.uid, ''), 100)
         && data().get('joinCode', null) == null
         && data().get('formerNames', {}).size() == 0;
 
@@ -610,6 +611,8 @@ service cloud.firestore {
             && data().diff(resource.data).affectedKeys().hasOnly(['memberUids', 'memberNames', 'joinCode', 'updatedAt', 'updatedBy'])
             && data().memberUids.toSet() == resource.data.memberUids.toSet().union([request.auth.uid].toSet())
             && data().memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([request.auth.uid])
+            // Katılanın adı da diğer üye adları gibi en çok 100 karakterlik metin olmalı.
+            && isShortString(data().memberNames.get(request.auth.uid, ''), 100)
             && validInviteFor(data().joinCode, hid)
             && inviteCreatorOk(data().joinCode)
           )
