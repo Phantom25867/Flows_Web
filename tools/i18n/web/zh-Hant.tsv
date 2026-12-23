@@ -1,0 +1,149 @@
+web_add_to_savings	存入儲蓄
+web_all_time	全部時間
+web_amount_capped	金額已被限制，以免超出你的目標。
+web_auth_subtitle	使用手機上的 Flows 帳戶登入，資料即時同步。
+web_back_to_current	返回當前週期
+web_backup_hint	備份檔案與手機版 Flows 格式相同，因此也可以在 Android 或 iPhone 上恢復。
+web_based_on_days#other	基於 %1$s 天
+web_categories	類別
+web_categories_sync_hint	你新增的類別會顯示在你的所有裝置上。
+web_change_password	修改密碼
+web_chart	圖表
+web_chart_aria	本週期目前已花費 %1$s；上一週期同日為 %2$s。
+web_chart_empty	新增第一筆支出後，這裡會顯示你的每日消費曲線，並與上一週期對比。
+web_color	顏色 %1$s
+web_confirm_delete	確認刪除
+web_contribution_history	存入記錄
+web_copied	已複製
+web_copy	複製
+web_current_period_only	僅針對當前週期計算
+web_custom	自定義
+web_custom_categories	自定義類別
+web_daily_avg_spending	日均支出
+web_delete_confirm_word	刪除
+web_edit_category	編輯類別
+web_edit_limit	編輯%1$s限額
+web_edit_subcategory	編輯子類別
+web_enter_title	請輸入標題。
+web_expense_amount	支出 %1$s
+web_expense_breakdown	支出明細
+web_expense_vs_prev	支出與上一週期對比
+web_first_name	名字
+web_first_transaction	第一筆交易
+web_google_popup_closed	Google 視窗已關閉。
+web_greeting_day	下午好
+web_greeting_evening	晚上好
+web_greeting_morning	早上好
+web_greeting_night	晚安
+web_icon	圖示
+web_image_open_failed	無法開啟此圖片。請嘗試 JPG 或 PNG。
+web_income_sources	收入來源
+web_income_spent	已花收入：%1$s
+web_invalid_amount	請輸入有效金額。
+web_invalid_email	請輸入有效的電子郵箱地址。
+web_last_name	姓氏
+web_left_in_period	剩餘（%1$s）
+web_less_amount	少 %1$s
+web_limited_total	有限額類別的合計
+web_limits_desc	限額以你的主貨幣儲存，並在所有裝置間同步。用到 80%% 和超出限額時，手機會通知你。
+web_limits_empty	本週期沒有支出或限額。使用「顯示所有支出類別」為類別設定限額。
+web_loading	正在載入資料
+web_main_menu	主選單
+web_mark_paid	已付
+web_member_since	註冊時間
+web_menu	選單
+web_more_amount	多 %1$s
+web_name_updated	你的姓名已更新。
+web_nav_analysis	分析
+web_nav_budget_desc	可支配金額和類別限額
+web_nav_categories_desc	收入和支出類別
+web_nav_planning	規劃
+web_nav_profile_desc	姓名、照片和帳戶資訊
+web_nav_reports_desc	週期對比和明細
+web_nav_transactions_desc	所有收入和支出
+web_net	淨額
+web_new_expense_category	新支出類別
+web_new_income_category	新收入類別
+web_no_contributions	暫無存入
+web_no_contributions_text	你存入儲蓄的金額會連同日期列在這裡。
+web_no_prev_spending	上一週期沒有支出
+web_no_recurring	沒有週期性交易
+web_no_report_data	沒有報表資料
+web_no_report_data_text	本週期及之前 5 個週期都沒有交易。新增交易後，報表會顯示在這裡。
+web_no_spending_period	本週期尚無支出。
+web_no_target_yet	尚無目標。請在下方設定儲蓄目標。
+web_no_upcoming	沒有即將到期的付款
+web_no_upcoming_text	此範圍內沒有未付的週期性支出。新增支出時開啟「週期性」即可在這裡跟蹤。
+web_onboard_hide	隱藏入門指南
+web_onboard_limit_text	為買菜或交通等類別設定每月限額。
+web_onboard_limit_title	設定類別限額
+web_onboard_progress	只需幾步即可設定好預算。已完成 %1$s/%2$s。
+web_onboard_savings_text	為你的儲蓄輸入目標金額。
+web_onboard_savings_title	設定儲蓄目標
+web_onboard_sync	在手機上的 Flows 應用中用同一帳戶登入，資料會雙向即時同步。
+web_onboard_tx_text	記錄一筆收入或支出。
+web_onboard_tx_title	新增第一筆交易
+web_open	開啟%1$s
+web_over_count#other	%1$s 個類別超出限額
+web_overspent_period	本週期你的支出已超過收入。
+web_percent_done	已完成 %1$s
+web_period	週期
+web_period_closed	此週期已結束。
+web_period_elapsed	週期已過：%1$s
+web_photo_removed	你的頭像已移除。
+web_plans_hint	點選計劃即可編輯，更改也會顯示在你的手機上。
+web_prev_period	上一週期
+web_price_web_hint	部分價格來源無法在瀏覽器中讀取；對於這些資產，手機應用顯示實時價格，網頁使用你的成本價。
+web_profile	個人資料
+web_reminders_phone	付款提醒會以手機應用通知的形式傳送。
+web_remove_photo	移除照片
+web_reserved_payments#other	本週期已預留 %1$s 筆付款
+web_savings_deducted	你存入的金額會從本週期的可支配預算中扣除。
+web_savings_fix_hint	僅修正總額，不會新增記錄。
+web_send_link	傳送連結
+web_set_limit	設定限額
+web_set_target_first	請先設定儲蓄目標。
+web_shared_settings	共享設定
+web_shared_settings_hint	這些設定會在你的所有裝置間同步。
+web_show_all_expense_cats	顯示所有支出類別
+web_show_balances	顯示餘額
+web_signed_in_as	已登入為 %1$s
+web_spendable_this_period	本週期可支配
+web_spending_by_category	按類別支出
+web_spending_flow	支出走勢
+web_spent	已花費
+web_stock_search_blocked	股票搜尋在瀏覽器中無法使用。請輸入完整代碼（例如 AAPL、VOD.L）後新增。
+web_subcategory	子類別
+web_sync_connecting	正在連線…
+web_sync_offline	離線，稍後同步
+web_sync_pending	正在傳送…
+web_sync_synced	已與所有裝置同步
+web_use_symbol	新增代碼「%1$s」
+web_write_failed	你最近的更改無法儲存。請重新整理頁面後重試。
+web_table	表格
+web_target	目標
+web_target_already_reached	你已達成目標。
+web_this_device	此裝置
+web_this_period	本週期
+web_time_range	時間範圍
+web_top5_expenses	前 5 大支出
+web_total	合計
+web_trend_aria	%1$s：收入 %2$s，支出 %3$s
+web_trend_title	最近 %1$s 個週期：收入和支出
+web_tx_count#other	%1$s 筆交易
+web_type_to_confirm	輸入 %1$s 以確認
+web_unknown_category	未知類別
+web_unnamed_user	未命名使用者
+web_unpaid_fixed	未付的週期性付款
+web_upcoming_desc	未來 %1$s 天內到期的未付週期性支出。
+web_vs_prev_same_day	與上一週期同日相比
+web_welcome	歡迎使用 Flows
+web_welcome_name	歡迎使用 Flows，%1$s
+web_wrong_password	密碼不正確。
+web_nav_prices_desc	商店最新分享的商品價格
+web_prices_load_failed	無法載入價格。請檢查網路後重試。
+web_products_phone_hint	價格來自使用者的匿名分享。收據和貨架價籤價格透過手機上的 Flows 應用新增。
+web_select	選擇
+web_select_all	全選
+web_card_suggestion	消費建議
+web_card_suggestion_desc	每日、每週和每月的安全消費額度

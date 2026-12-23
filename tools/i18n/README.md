@@ -1,4 +1,4 @@
-# Web çevirileri (10 dil)
+# Web çevirileri (13 dil: Çince zh-Hans/zh-Hant ve Felemenkçe nl dahil)
 
 Web, Android ve iOS ile **aynı çeviri anahtarlarını** kullanır; böylece üç uygulamada aynı metinler görünür.
 

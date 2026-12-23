@@ -12,7 +12,7 @@ export interface Currency {
 const c = (code: string, symbol: string, name: string, fractionDigits = 2): Currency => ({ code, symbol, name, fractionDigits })
 
 // Seçim listelerindeki sıra: dünyada en çok kullanılandan en aza (BIS Üç Yıllık Anketi, Nisan 2025,
-// döviz işlem hacmi payı). CZK, RON ve AZN ankette ayrı yer almadığı için sondadır.
+// döviz işlem hacmi payı). Ankette ayrı yer almayan ya da payı çok küçük olanlar (CZK, RON, KZT, UAH, MOP, GEL, AZN) sondadır.
 // Android (AppCurrency.byUsage) ve iOS (AppCurrency.byUsage) aynı sırayı kullanır; değiştirirsen üçünü birlikte değiştir.
 export const CURRENCIES: Currency[] = [
   c('USD', '$', 'Amerikan Doları'),
@@ -36,10 +36,25 @@ export const CURRENCIES: Currency[] = [
   c('ZAR', 'R', 'Güney Afrika Randı'),
   c('PLN', 'zł', 'Polonya Zlotisi'),
   c('DKK', 'DKK', 'Danimarka Kronu'),
+  c('THB', '฿', 'Tayland Bahtı'),
+  c('ILS', '₪', 'İsrail Şekeli'),
+  c('IDR', 'Rp', 'Endonezya Rupiahı', 0),
+  c('AED', 'AED', 'BAE Dirhemi'),
   c('TRY', '₺', 'Türk Lirası'),
   c('HUF', 'Ft', 'Macar Forinti'),
+  c('CLP', 'CLP', 'Şili Pesosu', 0),
+  c('SAR', 'SAR', 'Suudi Riyali'),
+  c('PHP', '₱', 'Filipin Pesosu'),
+  c('MYR', 'RM', 'Malezya Ringgiti'),
+  c('COP', 'COP', 'Kolombiya Pesosu', 0),
+  c('PEN', 'S/', 'Peru Solü'),
+  c('ARS', 'ARS', 'Arjantin Pesosu'),
   c('CZK', 'Kč', 'Çek Korunası'),
   c('RON', 'lei', 'Rumen Leyi'),
+  c('KZT', '₸', 'Kazakistan Tengesi'),
+  c('UAH', '₴', 'Ukrayna Grivnası'),
+  c('MOP', 'MOP$', 'Makao Patakası'),
+  c('GEL', '₾', 'Gürcistan Larisi'),
   c('AZN', '₼', 'Azerbaycan Manatı'),
 ]
 

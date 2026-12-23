@@ -6,7 +6,9 @@ describe('para birimi seçim sırası', () => {
     expect(CURRENCIES.map((c) => c.code)).toEqual([
       'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'CHF', 'AUD', 'CAD', 'HKD', 'SGD',
       'INR', 'KRW', 'SEK', 'MXN', 'NZD', 'NOK', 'TWD', 'BRL', 'ZAR', 'PLN',
-      'DKK', 'TRY', 'HUF', 'CZK', 'RON', 'AZN',
+      'DKK', 'THB', 'ILS', 'IDR', 'AED', 'TRY', 'HUF', 'CLP', 'SAR', 'PHP',
+      'MYR', 'COP', 'PEN', 'ARS', 'CZK', 'RON', 'KZT', 'UAH', 'MOP', 'GEL',
+      'AZN',
     ])
   })
 })

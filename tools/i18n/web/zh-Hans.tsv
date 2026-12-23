@@ -1,0 +1,149 @@
+web_add_to_savings	存入储蓄
+web_all_time	全部时间
+web_amount_capped	金额已被限制，以免超出你的目标。
+web_auth_subtitle	使用手机上的 Flows 账户登录，数据即时同步。
+web_back_to_current	返回当前周期
+web_backup_hint	备份文件与手机版 Flows 格式相同，因此也可以在 Android 或 iPhone 上恢复。
+web_based_on_days#other	基于 %1$s 天
+web_categories	类别
+web_categories_sync_hint	你添加的类别会显示在你的所有设备上。
+web_change_password	修改密码
+web_chart	图表
+web_chart_aria	本周期目前已花费 %1$s；上一周期同日为 %2$s。
+web_chart_empty	添加第一笔支出后，这里会显示你的每日消费曲线，并与上一周期对比。
+web_color	颜色 %1$s
+web_confirm_delete	确认删除
+web_contribution_history	存入记录
+web_copied	已复制
+web_copy	复制
+web_current_period_only	仅针对当前周期计算
+web_custom	自定义
+web_custom_categories	自定义类别
+web_daily_avg_spending	日均支出
+web_delete_confirm_word	删除
+web_edit_category	编辑类别
+web_edit_limit	编辑%1$s限额
+web_edit_subcategory	编辑子类别
+web_enter_title	请输入标题。
+web_expense_amount	支出 %1$s
+web_expense_breakdown	支出明细
+web_expense_vs_prev	支出与上一周期对比
+web_first_name	名字
+web_first_transaction	第一笔交易
+web_google_popup_closed	Google 窗口已关闭。
+web_greeting_day	下午好
+web_greeting_evening	晚上好
+web_greeting_morning	早上好
+web_greeting_night	晚安
+web_icon	图标
+web_image_open_failed	无法打开此图片。请尝试 JPG 或 PNG。
+web_income_sources	收入来源
+web_income_spent	已花收入：%1$s
+web_invalid_amount	请输入有效金额。
+web_invalid_email	请输入有效的电子邮箱地址。
+web_last_name	姓氏
+web_left_in_period	剩余（%1$s）
+web_less_amount	少 %1$s
+web_limited_total	有限额类别的合计
+web_limits_desc	限额以你的主货币保存，并在所有设备间同步。用到 80%% 和超出限额时，手机会通知你。
+web_limits_empty	本周期没有支出或限额。使用“显示所有支出类别”为类别设置限额。
+web_loading	正在加载数据
+web_main_menu	主菜单
+web_mark_paid	已付
+web_member_since	注册时间
+web_menu	菜单
+web_more_amount	多 %1$s
+web_name_updated	你的姓名已更新。
+web_nav_analysis	分析
+web_nav_budget_desc	可支配金额和类别限额
+web_nav_categories_desc	收入和支出类别
+web_nav_planning	规划
+web_nav_profile_desc	姓名、照片和账户信息
+web_nav_reports_desc	周期对比和明细
+web_nav_transactions_desc	所有收入和支出
+web_net	净额
+web_new_expense_category	新支出类别
+web_new_income_category	新收入类别
+web_no_contributions	暂无存入
+web_no_contributions_text	你存入储蓄的金额会连同日期列在这里。
+web_no_prev_spending	上一周期没有支出
+web_no_recurring	没有周期性交易
+web_no_report_data	没有报表数据
+web_no_report_data_text	本周期及之前 5 个周期都没有交易。添加交易后，报表会显示在这里。
+web_no_spending_period	本周期尚无支出。
+web_no_target_yet	尚无目标。请在下方设置储蓄目标。
+web_no_upcoming	没有即将到期的付款
+web_no_upcoming_text	此范围内没有未付的周期性支出。添加支出时开启“周期性”即可在这里跟踪。
+web_onboard_hide	隐藏入门指南
+web_onboard_limit_text	为买菜或交通等类别设置每月限额。
+web_onboard_limit_title	设置类别限额
+web_onboard_progress	只需几步即可设置好预算。已完成 %1$s/%2$s。
+web_onboard_savings_text	为你的储蓄输入目标金额。
+web_onboard_savings_title	设置储蓄目标
+web_onboard_sync	在手机上的 Flows 应用中用同一账户登录，数据会双向即时同步。
+web_onboard_tx_text	记录一笔收入或支出。
+web_onboard_tx_title	添加第一笔交易
+web_open	打开%1$s
+web_over_count#other	%1$s 个类别超出限额
+web_overspent_period	本周期你的支出已超过收入。
+web_percent_done	已完成 %1$s
+web_period	周期
+web_period_closed	此周期已结束。
+web_period_elapsed	周期已过：%1$s
+web_photo_removed	你的头像已移除。
+web_plans_hint	点击计划即可编辑，更改也会显示在你的手机上。
+web_prev_period	上一周期
+web_price_web_hint	部分价格来源无法在浏览器中读取；对于这些资产，手机应用显示实时价格，网页使用你的成本价。
+web_profile	个人资料
+web_reminders_phone	付款提醒会以手机应用通知的形式发送。
+web_remove_photo	移除照片
+web_reserved_payments#other	本周期已预留 %1$s 笔付款
+web_savings_deducted	你存入的金额会从本周期的可支配预算中扣除。
+web_savings_fix_hint	仅修正总额，不会添加记录。
+web_send_link	发送链接
+web_set_limit	设置限额
+web_set_target_first	请先设置储蓄目标。
+web_shared_settings	共享设置
+web_shared_settings_hint	这些设置会在你的所有设备间同步。
+web_show_all_expense_cats	显示所有支出类别
+web_show_balances	显示余额
+web_signed_in_as	已登录为 %1$s
+web_spendable_this_period	本周期可支配
+web_spending_by_category	按类别支出
+web_spending_flow	支出走势
+web_spent	已花费
+web_stock_search_blocked	股票搜索在浏览器中无法使用。请输入完整代码（例如 AAPL、VOD.L）后添加。
+web_subcategory	子类别
+web_sync_connecting	正在连接…
+web_sync_offline	离线，稍后同步
+web_sync_pending	正在发送…
+web_sync_synced	已与所有设备同步
+web_use_symbol	添加代码“%1$s”
+web_write_failed	你最近的更改无法保存。请刷新页面后重试。
+web_table	表格
+web_target	目标
+web_target_already_reached	你已达成目标。
+web_this_device	此设备
+web_this_period	本周期
+web_time_range	时间范围
+web_top5_expenses	前 5 大支出
+web_total	合计
+web_trend_aria	%1$s：收入 %2$s，支出 %3$s
+web_trend_title	最近 %1$s 个周期：收入和支出
+web_tx_count#other	%1$s 笔交易
+web_type_to_confirm	输入 %1$s 以确认
+web_unknown_category	未知类别
+web_unnamed_user	未命名用户
+web_unpaid_fixed	未付的周期性付款
+web_upcoming_desc	未来 %1$s 天内到期的未付周期性支出。
+web_vs_prev_same_day	与上一周期同日相比
+web_welcome	欢迎使用 Flows
+web_welcome_name	欢迎使用 Flows，%1$s
+web_wrong_password	密码不正确。
+web_nav_prices_desc	商店最新分享的商品价格
+web_prices_load_failed	无法加载价格。请检查网络后重试。
+web_products_phone_hint	价格来自用户的匿名分享。小票和货架价签价格通过手机上的 Flows 应用添加。
+web_select	选择
+web_select_all	全选
+web_card_suggestion	消费建议
+web_card_suggestion_desc	每日、每周和每月的安全消费额度

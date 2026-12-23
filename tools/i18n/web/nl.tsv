@@ -1,0 +1,153 @@
+web_add_to_savings	Aan spaargeld toevoegen
+web_all_time	Altijd
+web_amount_capped	Het bedrag is begrensd zodat je je doel niet overschrijdt.
+web_auth_subtitle	Log in met het Flows-account van je telefoon; je gegevens worden direct gesynchroniseerd.
+web_back_to_current	Terug naar de huidige periode
+web_backup_hint	Het back-upbestand heeft dezelfde indeling als Flows op je telefoon, dus je kunt het ook op Android of iPhone terugzetten.
+web_based_on_days#one	Op basis van %1$s dag
+web_based_on_days#other	Op basis van %1$s dagen
+web_categories	Categorieën
+web_categories_sync_hint	Categorieën die je toevoegt verschijnen op al je apparaten.
+web_change_password	Wachtwoord wijzigen
+web_chart	Grafiek
+web_chart_aria	%1$s uitgegeven tot nu toe deze periode; %2$s op dezelfde dag vorige periode.
+web_chart_empty	Zodra je je eerste uitgave toevoegt, verschijnt hier je dagelijkse uitgavencurve, vergeleken met de vorige periode.
+web_color	Kleur %1$s
+web_confirm_delete	Verwijderen bevestigen
+web_contribution_history	Stortingsgeschiedenis
+web_copied	Gekopieerd
+web_copy	Kopiëren
+web_current_period_only	Alleen berekend voor de huidige periode
+web_custom	Aangepast
+web_custom_categories	Eigen categorieën
+web_daily_avg_spending	Gemiddelde uitgaven per dag
+web_delete_confirm_word	VERWIJDEREN
+web_edit_category	Categorie bewerken
+web_edit_limit	Limiet voor %1$s bewerken
+web_edit_subcategory	Subcategorie bewerken
+web_enter_title	Voer een titel in.
+web_expense_amount	Uitgave %1$s
+web_expense_breakdown	Verdeling uitgaven
+web_expense_vs_prev	Uitgaven vs. vorige periode
+web_first_name	Voornaam
+web_first_transaction	Eerste transactie
+web_google_popup_closed	Het Google-venster is gesloten.
+web_greeting_day	Goedemiddag
+web_greeting_evening	Goedenavond
+web_greeting_morning	Goedemorgen
+web_greeting_night	Goedenacht
+web_icon	Icoon
+web_image_open_failed	Deze afbeelding kan niet worden geopend. Probeer een JPG of PNG.
+web_income_sources	Inkomstenbronnen
+web_income_spent	Inkomsten uitgegeven: %1$s
+web_invalid_amount	Voer een geldig bedrag in.
+web_invalid_email	Voer een geldig e-mailadres in.
+web_last_name	Achternaam
+web_left_in_period	Resterend (%1$s)
+web_less_amount	%1$s minder
+web_limited_total	Totaal in categorieën met een limiet
+web_limits_desc	Limieten worden in je hoofdvaluta bewaard en op al je apparaten gesynchroniseerd. Je telefoon geeft een melding bij 80%% en wanneer een limiet wordt overschreden.
+web_limits_empty	Geen uitgaven of limieten in deze periode. Gebruik "Alle uitgavencategorieën tonen" om een limiet voor een categorie in te stellen.
+web_loading	Gegevens laden
+web_main_menu	Hoofdmenu
+web_mark_paid	Betaald
+web_member_since	Lid sinds
+web_menu	Menu
+web_more_amount	%1$s meer
+web_name_updated	Je naam is bijgewerkt.
+web_nav_analysis	Analyse
+web_nav_budget_desc	Besteedbaar bedrag en categorielimieten
+web_nav_categories_desc	Inkomsten- en uitgavencategorieën
+web_nav_planning	Planning
+web_nav_profile_desc	Naam, foto en accountgegevens
+web_nav_reports_desc	Periodevergelijkingen en verdelingen
+web_nav_transactions_desc	Alle inkomsten en uitgaven
+web_net	Netto
+web_new_expense_category	Nieuwe uitgavencategorie
+web_new_income_category	Nieuwe inkomstencategorie
+web_no_contributions	Nog geen stortingen
+web_no_contributions_text	Bedragen die je aan je spaargeld toevoegt, worden hier met hun datum getoond.
+web_no_prev_spending	Geen uitgaven in de vorige periode
+web_no_recurring	Geen terugkerende transacties
+web_no_report_data	Geen gegevens voor rapporten
+web_no_report_data_text	Er zijn geen transacties in deze periode of de vorige 5. Rapporten verschijnen hier zodra je transacties toevoegt.
+web_no_spending_period	Nog geen uitgaven in deze periode.
+web_no_target_yet	Nog geen doel. Stel hieronder een spaardoel in.
+web_no_upcoming	Geen komende betalingen
+web_no_upcoming_text	Geen onbetaalde terugkerende uitgaven in deze periode. Zet "Terugkerend" aan als je een uitgave toevoegt om die hier te volgen.
+web_onboard_hide	Aan de slag verbergen
+web_onboard_limit_text	Stel maandlimieten in voor categorieën zoals boodschappen of vervoer.
+web_onboard_limit_title	Een categorielimiet instellen
+web_onboard_progress	Stel je budget in een paar stappen in. %1$s/%2$s klaar.
+web_onboard_savings_text	Voer een doelbedrag in voor je spaargeld.
+web_onboard_savings_title	Een spaardoel instellen
+web_onboard_sync	Log in de Flows-app op je telefoon in met hetzelfde account, dan worden je gegevens direct in beide richtingen gesynchroniseerd.
+web_onboard_tx_text	Leg inkomsten of een uitgave vast.
+web_onboard_tx_title	Je eerste transactie toevoegen
+web_open	%1$s openen
+web_over_count#one	Limiet overschreden in %1$s categorie
+web_over_count#other	Limiet overschreden in %1$s categorieën
+web_overspent_period	Je hebt deze periode meer uitgegeven dan je inkomsten.
+web_percent_done	%1$s voltooid
+web_period	Periode
+web_period_closed	Deze periode is afgelopen.
+web_period_elapsed	Periode verstreken: %1$s
+web_photo_removed	Je profielfoto is verwijderd.
+web_plans_hint	Klik op een plan om het te bewerken; de wijziging verschijnt ook op je telefoon.
+web_prev_period	Vorige periode
+web_price_web_hint	Sommige koersbronnen kunnen niet vanuit de browser worden gelezen; voor die bezittingen toont de telefoonapp de actuele koers en gebruikt het web je kostprijs.
+web_profile	Profiel
+web_reminders_phone	Betalingsherinneringen komen als meldingen van de telefoonapp.
+web_remove_photo	Foto verwijderen
+web_reserved_payments#one	%1$s betaling gereserveerd voor deze periode
+web_reserved_payments#other	%1$s betalingen gereserveerd voor deze periode
+web_savings_deducted	Het bedrag dat je toevoegt wordt afgetrokken van het besteedbare budget van deze periode.
+web_savings_fix_hint	Corrigeert alleen het totaal; er wordt geen record aan de geschiedenis toegevoegd.
+web_send_link	Link sturen
+web_set_limit	Limiet instellen
+web_set_target_first	Stel eerst een spaardoel in.
+web_shared_settings	Gedeelde instellingen
+web_shared_settings_hint	Deze instellingen worden op al je apparaten gesynchroniseerd.
+web_show_all_expense_cats	Alle uitgavencategorieën tonen
+web_show_balances	Saldi tonen
+web_signed_in_as	Ingelogd als %1$s
+web_spendable_this_period	Besteedbaar deze periode
+web_spending_by_category	Uitgaven per categorie
+web_spending_flow	Uitgavenverloop
+web_spent	Uitgegeven
+web_stock_search_blocked	Aandelen zoeken werkt niet in de browser. Typ het volledige symbool (bijv. AAPL, VOD.L) en voeg het toe.
+web_subcategory	Subcategorie
+web_sync_connecting	Verbinden…
+web_sync_offline	Offline, wordt later gesynchroniseerd
+web_sync_pending	Verzenden…
+web_sync_synced	Gesynchroniseerd met alle apparaten
+web_use_symbol	Symbool "%1$s" toevoegen
+web_write_failed	Je laatste wijziging kon niet worden opgeslagen. Vernieuw de pagina en probeer het opnieuw.
+web_table	Tabel
+web_target	Doel
+web_target_already_reached	Je hebt je doel al bereikt.
+web_this_device	Dit apparaat
+web_this_period	Deze periode
+web_time_range	Periode
+web_top5_expenses	Top 5 uitgaven
+web_total	Totaal
+web_trend_aria	%1$s: inkomsten %2$s, uitgaven %3$s
+web_trend_title	Laatste %1$s perioden: inkomsten en uitgaven
+web_tx_count#one	%1$s transactie
+web_tx_count#other	%1$s transacties
+web_type_to_confirm	Typ %1$s om te bevestigen
+web_unknown_category	Onbekende categorie
+web_unnamed_user	Naamloze gebruiker
+web_unpaid_fixed	Onbetaalde vaste betalingen
+web_upcoming_desc	Onbetaalde terugkerende uitgaven die in de komende %1$s dagen vervallen.
+web_vs_prev_same_day	vs. dezelfde dag vorige periode
+web_welcome	Welkom bij Flows
+web_welcome_name	Welkom bij Flows, %1$s
+web_wrong_password	Onjuist wachtwoord.
+web_nav_prices_desc	Laatste productprijzen die bij winkels zijn gedeeld
+web_prices_load_failed	Kan prijzen niet laden. Controleer je verbinding en probeer het opnieuw.
+web_products_phone_hint	Prijzen komen uit anonieme bijdragen van gebruikers. Prijzen van bonnen en schapkaartjes worden toegevoegd via de Flows-app op je telefoon.
+web_select	Selecteren
+web_select_all	Alles selecteren
+web_card_suggestion	Uitgavenadvies
+web_card_suggestion_desc	Veilige uitgavenlimiet per dag, week en maand
