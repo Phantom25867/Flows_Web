@@ -38,6 +38,33 @@ export const COUNTRIES: { tag: string; name: string; currency: string }[] = [
   { tag: 'en-IN', name: 'Hindistan', currency: 'INR' },
   { tag: 'en-ZA', name: 'Güney Afrika', currency: 'ZAR' },
   { tag: 'az-AZ', name: 'Azerbaycan', currency: 'AZN' },
+  // Aralık 2026'da eklenenler (Android AppCountry ile aynı sıra). Bulgaristan 1 Ocak 2026'da avroya geçti;
+  // BAE, Suudi Arabistan ve İsrail'de tutarlar Latin rakamlarıyla kalsın diye İngilizce yerel ayar kullanılır.
+  { tag: 'fr-LU', name: 'Lüksemburg', currency: 'EUR' },
+  { tag: 'sk-SK', name: 'Slovakya', currency: 'EUR' },
+  { tag: 'sl-SI', name: 'Slovenya', currency: 'EUR' },
+  { tag: 'hr-HR', name: 'Hırvatistan', currency: 'EUR' },
+  { tag: 'et-EE', name: 'Estonya', currency: 'EUR' },
+  { tag: 'lv-LV', name: 'Letonya', currency: 'EUR' },
+  { tag: 'lt-LT', name: 'Litvanya', currency: 'EUR' },
+  { tag: 'el-CY', name: 'Kıbrıs', currency: 'EUR' },
+  { tag: 'en-MT', name: 'Malta', currency: 'EUR' },
+  { tag: 'bg-BG', name: 'Bulgaristan', currency: 'EUR' },
+  { tag: 'es-AR', name: 'Arjantin', currency: 'ARS' },
+  { tag: 'es-CL', name: 'Şili', currency: 'CLP' },
+  { tag: 'es-CO', name: 'Kolombiya', currency: 'COP' },
+  { tag: 'es-PE', name: 'Peru', currency: 'PEN' },
+  { tag: 'en-AE', name: 'Birleşik Arap Emirlikleri', currency: 'AED' },
+  { tag: 'en-SA', name: 'Suudi Arabistan', currency: 'SAR' },
+  { tag: 'en-IL', name: 'İsrail', currency: 'ILS' },
+  { tag: 'th-TH', name: 'Tayland', currency: 'THB' },
+  { tag: 'ms-MY', name: 'Malezya', currency: 'MYR' },
+  { tag: 'id-ID', name: 'Endonezya', currency: 'IDR' },
+  { tag: 'en-PH', name: 'Filipinler', currency: 'PHP' },
+  { tag: 'zh-MO', name: 'Makao', currency: 'MOP' },
+  { tag: 'kk-KZ', name: 'Kazakistan', currency: 'KZT' },
+  { tag: 'uk-UA', name: 'Ukrayna', currency: 'UAH' },
+  { tag: 'ka-GE', name: 'Gürcistan', currency: 'GEL' },
 ]
 
 /** Ülke adı arayüz dilinde (Android: Locale.getDisplayCountry). */

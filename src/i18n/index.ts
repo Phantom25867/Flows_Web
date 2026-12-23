@@ -4,12 +4,15 @@
 // böylece modül düzeyindeki metinler (menü, kategori adları) de yeni dille kurulur.
 import { format, pluralKey } from './format'
 
-export const LANGUAGES = ['en', 'tr', 'de', 'fr', 'es', 'pt', 'it', 'pl', 'ja', 'ko'] as const
+export const LANGUAGES = ['en', 'tr', 'de', 'fr', 'es', 'pt', 'it', 'pl', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'nl'] as const
 export type Language = (typeof LANGUAGES)[number]
 
 const STORAGE_KEY = 'flows_language'
 /** Dil kodu → Intl için yerel ayar (Portekizce Brezilya için yazıldı). */
-const LOCALE_TAG: Record<Language, string> = { en: 'en', tr: 'tr', de: 'de', fr: 'fr', es: 'es', pt: 'pt-BR', it: 'it', pl: 'pl', ja: 'ja', ko: 'ko' }
+const LOCALE_TAG: Record<Language, string> = {
+  en: 'en', tr: 'tr', de: 'de', fr: 'fr', es: 'es', pt: 'pt-BR', it: 'it', pl: 'pl', ja: 'ja', ko: 'ko',
+  'zh-Hans': 'zh-Hans', 'zh-Hant': 'zh-Hant', nl: 'nl',
+}
 
 const loaders = import.meta.glob<{ default: Record<string, string> }>('./locales/*.json')
 
@@ -22,10 +25,21 @@ const isLanguage = (v: string | null): v is Language => !!v && (LANGUAGES as rea
 export function deviceLanguage(): Language {
   const list = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]
   for (const tag of list) {
+    const chinese = chineseVariant(tag)
+    if (chinese) return chinese
     const code = tag?.toLowerCase().split('-')[0] ?? ''
     if (isLanguage(code)) return code
   }
   return 'en'
+}
+
+/** Çince etiketin yazı sistemi (Android AppLanguage.fromTag): Hant ya da TW/HK/MO geleneksel, diğerleri basitleştirilmiş. */
+export function chineseVariant(tag: string | undefined): Language | null {
+  const parts = tag?.toLowerCase().split(/[-_]/) ?? []
+  if (parts[0] !== 'zh') return null
+  if (parts.includes('hant')) return 'zh-Hant'
+  if (parts.includes('hans')) return 'zh-Hans'
+  return parts.some((p) => p === 'tw' || p === 'hk' || p === 'mo') ? 'zh-Hant' : 'zh-Hans'
 }
 
 /** Kayıtlı seçim: bir dil kodu ya da null (cihaz dili). */

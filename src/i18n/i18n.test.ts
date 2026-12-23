@@ -55,3 +55,16 @@ describe('çeviriler', () => {
     expect(pluralKey(ko, 'islem_secildi', 1, 'ko')).toBe('islem_secildi#other')
   })
 })
+
+describe('Çince dil seçimi', () => {
+  it('yazı sistemine, yoksa bölgeye göre ayrılır', async () => {
+    const { chineseVariant } = await import('./index')
+    expect(chineseVariant('zh-CN')).toBe('zh-Hans')
+    expect(chineseVariant('zh')).toBe('zh-Hans')
+    expect(chineseVariant('zh-TW')).toBe('zh-Hant')
+    expect(chineseVariant('zh-HK')).toBe('zh-Hant')
+    expect(chineseVariant('zh-Hans-HK')).toBe('zh-Hans')
+    expect(chineseVariant('zh-Hant-MO')).toBe('zh-Hant')
+    expect(chineseVariant('nl-NL')).toBeNull()
+  })
+})

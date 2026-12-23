@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OUT = join(HERE, '..', '..', 'src', 'i18n', 'locales')
-export const LANGS = ['en', 'tr', 'de', 'fr', 'es', 'pt', 'it', 'pl', 'ja', 'ko']
+export const LANGS = ['en', 'tr', 'de', 'fr', 'es', 'pt', 'it', 'pl', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'nl']
 const PLACEHOLDER = /%(\d+)\$([sdf])/g
 
 function readTsv(path) {
