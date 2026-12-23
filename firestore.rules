@@ -245,14 +245,16 @@ service cloud.firestore {
           && validBudget();
       }
 
+      // fromBudget isteğe bağlı: false ise katkı harcanabilir bütçeden düşmez; yoksa true sayılır (eski sürümler).
       match /savingsContributions/{contributionId} {
         allow read, delete: if signedInAs(uid);
         allow create, update: if signedInAs(uid)
-          && data().keys().hasOnly(['id', 'amount', 'timestamp', 'updatedAt', 'updatedBy'])
+          && data().keys().hasOnly(['id', 'amount', 'timestamp', 'fromBudget', 'updatedAt', 'updatedBy'])
           && data().keys().hasAll(['id', 'amount', 'timestamp', 'updatedAt', 'updatedBy'])
           && idMatches(contributionId)
           && isMoney(data().amount)
           && isMillis(data().timestamp)
+          && (!('fromBudget' in data()) || data().fromBudget is bool)
           && hasWriteMeta();
       }
 

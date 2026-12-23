@@ -75,7 +75,7 @@ export function encodeBackup(p: BackupPayload): string {
     root.category_limits_json = JSON.stringify(limits)
   }
   if (p.contributions) {
-    root.savings_contributions_json = JSON.stringify(p.contributions.map((c) => ({ id: c.id, amount: c.amount, timestampMillis: c.timestamp })))
+    root.savings_contributions_json = JSON.stringify(p.contributions.map((c) => ({ id: c.id, amount: c.amount, timestampMillis: c.timestamp, fromBudget: c.fromBudget !== false })))
   }
   if (p.savingsTarget !== undefined) root.savings_target = p.savingsTarget
   if (p.savingsCurrent !== undefined) root.savings_current = p.savingsCurrent
@@ -295,7 +295,8 @@ function decodeContributions(list: unknown[]): Contribution[] {
     const id = str(el.id) ?? crypto.randomUUID()
     if (seen.has(id)) continue
     seen.add(id)
-    out.push({ id, amount: round2(amount), timestamp: num(el.timestampMillis) ?? Date.now() })
+    // Android yedeği gibi: alan yoksa (eski yedek) tutar bütçeden düşülmüş sayılır.
+    out.push({ id, amount: round2(amount), timestamp: num(el.timestampMillis) ?? Date.now(), fromBudget: el.fromBudget !== false })
   }
   return out
 }

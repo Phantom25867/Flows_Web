@@ -228,6 +228,27 @@ test('birikim katkısı', async () => {
   }));
 });
 
+test('birikim katkısı: isteğe bağlı fromBudget yalnız bool olabilir', async () => {
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/savingsContributions/k3'), {
+    id: 'k3', amount: 200, timestamp: 1765650000000, fromBudget: false, ...meta(),
+  }));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/savingsContributions/k4'), {
+    id: 'k4', amount: 200, timestamp: 1765650000000, fromBudget: true, ...meta('web'),
+  }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/savingsContributions/k5'), {
+    id: 'k5', amount: 200, timestamp: 1765650000000, fromBudget: 'false', ...meta(),
+  }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/savingsContributions/k6'), {
+    id: 'k6', amount: 200, timestamp: 1765650000000, fromBudget: 0, ...meta(),
+  }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/savingsContributions/k7'), {
+    id: 'k7', amount: 200, timestamp: 1765650000000, fromBudget: null, ...meta(),
+  }));
+  await assertFails(setDoc(doc(bob(), 'users/alice/savingsContributions/k8'), {
+    id: 'k8', amount: 200, timestamp: 1765650000000, fromBudget: true, ...meta(),
+  }));
+});
+
 // ---------- Ayarlar ----------
 
 test('ortak ayarlar merge ile kısmen yazılabilir', async () => {

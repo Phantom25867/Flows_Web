@@ -146,6 +146,7 @@ Not: Android şu an limitleri SharedPreferences'ta enum adıyla (`DINING`) tutuy
 | `id` | string | belge kimliğiyle aynı |
 | `amount` | number | ana para biriminde, ≥ 0 |
 | `timestamp` | number | epoch ms |
+| `fromBudget` | bool | isteğe bağlı; `false` ise katkı harcanabilir bütçeden düşmez. Alan yoksa `true` sayılır (eski veriler ve eski sürümler). Her platform yazarken alanı yazar. |
 | `updatedAt`, `updatedBy` | | |
 
 ### `settings/preferences`

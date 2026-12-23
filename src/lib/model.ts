@@ -61,6 +61,11 @@ export interface Contribution {
   id: string
   amount: number
   timestamp: number
+  /**
+   * true: tutar harcanabilir bütçeden düşer; false: bütçe dışından (ör. birikimden) eklendi.
+   * Bulutta isteğe bağlı alan; yoksa true sayılır (eski veriler ve eski sürümler).
+   */
+  fromBudget: boolean
 }
 
 export interface SharedSettings {
@@ -345,14 +350,14 @@ export function budgetFromDoc(d: Raw | undefined): Budget {
 }
 
 export function contributionToDoc(c: Contribution): Raw {
-  return { id: c.id, amount: money(c.amount), timestamp: int(Math.max(0, c.timestamp)), updatedBy: SOURCE }
+  return { id: c.id, amount: money(c.amount), timestamp: int(Math.max(0, c.timestamp)), fromBudget: c.fromBudget !== false, updatedBy: SOURCE }
 }
 
 export function contributionFromDoc(id: string, d: Raw): Contribution | null {
   const amount = num(d.amount)
   const timestamp = num(d.timestamp)
   if (amount === undefined || amount < 0 || timestamp === undefined) return null
-  return { id, amount, timestamp }
+  return { id, amount, timestamp, fromBudget: d.fromBudget !== false }
 }
 
 // ---------- Profil (users/{uid}) ----------

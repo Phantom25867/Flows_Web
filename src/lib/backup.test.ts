@@ -32,7 +32,7 @@ describe('JSON yedek', () => {
           { id: 'custom_sub_a', parentCategoryId: 'custom_expense_x', name: 'Mama', iconName: 'category', sortOrder: 0 },
           { id: 'custom_sub_b', parentCategoryId: 'exp_dining', name: 'Fırın', iconName: 'category', sortOrder: 1 },
         ],
-        contributions: [{ id: 'c1', amount: 50, timestamp: 1 }],
+        contributions: [{ id: 'c1', amount: 50, timestamp: 1, fromBudget: true }, { id: 'c2', amount: 20, timestamp: 2, fromBudget: false }],
         savingsTarget: 1000,
         savingsCurrent: 50,
       }),
@@ -40,9 +40,17 @@ describe('JSON yedek', () => {
     expect(back.transactions).toEqual([tx(), transfer, recurring])
     expect(back.customCategories).toHaveLength(1)
     expect(back.customSubs?.map((s) => s.parentCategoryId)).toEqual(['custom_expense_x', 'exp_dining'])
-    expect(back.contributions).toEqual([{ id: 'c1', amount: 50, timestamp: 1 }])
+    expect(back.contributions).toEqual([
+      { id: 'c1', amount: 50, timestamp: 1, fromBudget: true },
+      { id: 'c2', amount: 20, timestamp: 2, fromBudget: false },
+    ])
     expect(back.savingsTarget).toBe(1000)
     expect(back.accounts).toBeUndefined()
+  })
+
+  it('eski yedekte fromBudget yoksa birikim bütçeden düşülmüş sayılır', () => {
+    const back = decodeBackup(JSON.stringify({ savings_contributions_json: JSON.stringify([{ id: 'c1', amount: 10, timestampMillis: 5 }]) }))!
+    expect(back.contributions).toEqual([{ id: 'c1', amount: 10, timestamp: 5, fromBudget: true }])
   })
 
   it('eski yedekte yalnızca enum adı varsa kimliği ondan bulur, tür uymuyorsa Diğer’e düşer', () => {
