@@ -7,10 +7,12 @@ import {
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth'
+import { Eye, EyeOff } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { t } from '../i18n'
 import { auth } from '../lib/firebase'
 import { touchProfile } from '../lib/repo'
+import { LanguagePicker } from './LanguagePicker'
 import { Logo } from './Logo'
 
 type Mode = 'login' | 'register' | 'reset'
@@ -43,6 +45,7 @@ export function AuthScreen() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
@@ -78,7 +81,11 @@ export function AuthScreen() {
       const isNew = getAdditionalUserInfo(cred)?.isNewUser ?? false
       void touchProfile(cred.user.uid, cred.user.email ?? '', cred.user.displayName ?? '', isNew)
     } catch (err) {
-      setError(authMessage((err as { code?: string }).code ?? ''))
+      const code = (err as { code?: string }).code ?? ''
+      // Kullanıcı pencereyi kendisi kapattıysa sessiz kalınır (Android #54: iptal sessiz, gerçek hata mesajla).
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return
+      console.warn('Google ile giriş başarısız', err)
+      setError(authMessage(code))
     }
   }
 
@@ -87,6 +94,10 @@ export function AuthScreen() {
   return (
     <div className="min-h-screen flex flex-col items-center px-6 pt-10 pb-10 relative overflow-hidden">
       <div className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-gf-green/10 blur-3xl" />
+      {/* Dil seçimi: varsayılan tarayıcı dili; seçim Ayarlar'daki "Uygulama Dili" ile aynı kayıttır. */}
+      <div className="absolute top-4 right-4 z-20">
+        <LanguagePicker compact />
+      </div>
       <div className="flex items-center gap-5 mb-8 z-10 select-none">
         <Logo className="w-24 h-24 drop-shadow-[0_12px_32px_rgba(16,185,129,0.25)]" />
         <span className="text-6xl font-black tracking-tight">Flows</span>
@@ -95,7 +106,7 @@ export function AuthScreen() {
 
       <div className="card w-full max-w-md p-7 z-10 shadow-2xl">
         <h1 className="text-2xl font-bold text-center">{title}</h1>
-        <p className="text-xs text-gf-secondary text-center mt-1.5 mb-5">{t('web_auth_subtitle')}</p>
+        <p className="text-xs text-gf-secondary text-center mt-1.5 mb-5">{t('bulut_finans_panelinize_erismek')}</p>
 
         {mode !== 'reset' && (
           <div className="grid grid-cols-2 bg-gf-bg p-1 rounded-xl border border-gf-divider mb-5">
@@ -126,16 +137,26 @@ export function AuthScreen() {
           {mode !== 'reset' && (
             <div>
               <label className="label" htmlFor="password">{t('sifre')}</label>
-              <input
-                id="password"
-                type="password"
-                required
-                minLength={6}
-                className="input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  className="input pr-10"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                />
+                <button
+                  type="button"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gf-secondary hover:text-white"
+                  aria-label={showPassword ? t('sifreyi_gizle') : t('sifreyi_goster')}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
           )}
 

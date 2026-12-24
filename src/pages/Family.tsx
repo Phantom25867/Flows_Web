@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import { Empty, Progress, StatCard } from '../components/ui'
 import { useFamily } from '../hooks/useFamily'
 import { BUILT_IN_CATEGORIES } from '../lib/builtInCategories'
+import { editableTitle, shownTitle } from '../lib/categories'
 import { convert } from '../lib/currency'
 import {
   type FamilyTransaction,
@@ -300,7 +301,7 @@ function FamilyRow({ t, h, locked, onClick }: { t: FamilyTransaction; h: Househo
           <Icon size={18} />
         </span>
         <span className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold truncate">{t.title || c.name}</span>
+          <span className="block text-sm font-semibold truncate">{shownTitle(t.title, c.name)}</span>
           <span className="block text-xs text-gf-secondary truncate">
             {locked && <Lock size={11} className="inline mr-1 -mt-0.5" aria-label={tr('fam_only_owner_edits')} />}
             {tr('fam_added_by', memberName(h, t.createdBy))} · {formatDate(t.timestamp)}
@@ -326,6 +327,8 @@ function Members({ h, transactions }: { h: Household; transactions: FamilyTransa
   const [copied, setCopied] = useState(false)
   // Ayrılma ya da silme onayı: önce dışa aktarmayı teklif eder.
   const [confirm, setConfirm] = useState<{ title: string; text: string; action: () => Promise<unknown> } | null>(null)
+  // Yönetici yapma / aileden çıkarma onayı (tarayıcının kendi penceresi yerine uygulamanın penceresi, Android gibi).
+  const [ask, setAsk] = useState<{ title: string; text: string; action: () => Promise<unknown> } | null>(null)
   const exportCsv = () => downloadFamilyCsv(h, transactions)
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -371,7 +374,7 @@ function Members({ h, transactions }: { h: Household; transactions: FamilyTransa
                   type="button"
                   className="btn-ghost text-xs"
                   disabled={busy}
-                  onClick={() => window.confirm(t('fam_make_admin_confirm', memberName(h, m))) && void run(() => transferOwnership(h, m))}
+                  onClick={() => setAsk({ title: t('fam_make_admin'), text: t('fam_make_admin_confirm', memberName(h, m)), action: () => transferOwnership(h, m) })}
                 >
                   <Crown size={13} /> {t('fam_make_admin')}
                 </button>
@@ -379,7 +382,7 @@ function Members({ h, transactions }: { h: Household; transactions: FamilyTransa
                   type="button"
                   className="btn-ghost text-xs text-gf-red"
                   disabled={busy}
-                  onClick={() => window.confirm(t('fam_remove_confirm', memberName(h, m))) && void run(() => removeMember(h, m))}
+                  onClick={() => setAsk({ title: t('fam_remove_member'), text: t('fam_remove_confirm', memberName(h, m)), action: () => removeMember(h, m) })}
                 >
                   <UserMinus size={13} /> {t('fam_remove_member')}
                 </button>
@@ -502,6 +505,18 @@ function Members({ h, transactions }: { h: Household; transactions: FamilyTransa
         )}
       </div>
       {msg && <p className="text-sm text-gf-red" role="alert">{msg}</p>}
+      {ask && (
+        <ConfirmModal
+          title={ask.title}
+          text={ask.text}
+          onCancel={() => setAsk(null)}
+          onConfirm={() => {
+            const action = ask.action
+            setAsk(null)
+            void run(action)
+          }}
+        />
+      )}
       {confirm && (
         <Modal title={confirm.title} onClose={() => setConfirm(null)}>
           <div className="space-y-3">
@@ -566,12 +581,26 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   )
 }
 
+/** Uygulama içi onay penceresi (window.confirm yerine). */
+function ConfirmModal({ title, text, onConfirm, onCancel }: { title: string; text: string; onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <Modal title={title} onClose={onCancel}>
+      <p className="text-sm">{text}</p>
+      <div className="flex justify-end gap-2 mt-5">
+        <button type="button" className="btn-ghost" onClick={onCancel}>{t('iptal')}</button>
+        <button type="button" className="btn-primary bg-gf-red" onClick={onConfirm}>{title}</button>
+      </div>
+    </Modal>
+  )
+}
+
 function FamilyTxDialog({ hid, initial, isNew, readOnly, currency, onClose }: { hid: string; initial: FamilyTransaction; isNew: boolean; readOnly: boolean; currency: string; onClose: () => void }) {
   const { settings } = useApp()
-  const [tx, setTx] = useState(initial)
+  const [tx, setTx] = useState(() => ({ ...initial, title: editableTitle(initial.title) }))
   const txCurrency = isNew ? currency : initial.currencyCode
   const [amount, setAmount] = useState(isNew ? '' : moneyInput(initial.amount, settings.country, txCurrency))
   const [err, setErr] = useState<string | null>(null)
+  const [askDelete, setAskDelete] = useState(false)
   const cats = BUILT_IN_CATEGORIES.filter((c) => c.type === tx.type)
 
   function save(e: FormEvent) {
@@ -581,7 +610,7 @@ function FamilyTxDialog({ hid, initial, isNew, readOnly, currency, onClose }: { 
     // Telefonlardaki gibi para biriminin basamağına yuvarlanır (eskiden 12,345 olduğu gibi kaydediliyordu).
     const v = Number.isFinite(parsed) ? roundToCurrency(parsed, txCurrency) : NaN
     if (!Number.isFinite(v) || v <= 0) return setErr(t('web_invalid_amount'))
-    void saveFamilyTransaction(hid, { ...tx, amount: v, currencyCode: txCurrency })
+    void saveFamilyTransaction(hid, { ...tx, title: tx.title.trim(), amount: v, currencyCode: txCurrency })
     onClose()
   }
 
@@ -635,11 +664,7 @@ function FamilyTxDialog({ hid, initial, isNew, readOnly, currency, onClose }: { 
             <button
               type="button"
               className="btn-ghost text-gf-red"
-              onClick={() => {
-                if (!window.confirm(t('fam_tx_delete_confirm'))) return
-                void deleteFamilyTransaction(hid, tx.id)
-                onClose()
-              }}
+              onClick={() => setAskDelete(true)}
             >
               <Trash2 size={14} /> {t('fam_tx_delete')}
             </button>
@@ -647,6 +672,17 @@ function FamilyTxDialog({ hid, initial, isNew, readOnly, currency, onClose }: { 
           <button type="submit" className="btn-primary flex-1">{readOnly ? t('kapat') : t('kaydet')}</button>
         </div>
       </form>
+      {askDelete && (
+        <ConfirmModal
+          title={t('fam_tx_delete')}
+          text={t('fam_tx_delete_confirm')}
+          onCancel={() => setAskDelete(false)}
+          onConfirm={() => {
+            void deleteFamilyTransaction(hid, tx.id)
+            onClose()
+          }}
+        />
+      )}
     </Modal>
   )
 }

@@ -2,6 +2,7 @@
 // Veri modeli: docs/veri-modeli.md → "Aile bütçesi".
 import { t } from '../i18n'
 import { BUILT_IN_CATEGORIES } from './builtInCategories'
+import { shownTitle } from './categories'
 import { type Budget, type Transaction, transactionFromDoc } from './model'
 
 export const MAX_MEMBERS = 6
@@ -94,7 +95,7 @@ export function familyCsv(h: Household, txs: FamilyTransaction[]): string {
     rows.push([
       csvDate(x.timestamp),
       x.type === 'INCOME' ? t('gelir') : t('gider'),
-      x.title,
+      shownTitle(x.title, t(x.categoryId)),
       t(x.categoryId),
       x.subCategoryId ? t(x.subCategoryId) : '',
       String(x.amount).replace('.', ','),

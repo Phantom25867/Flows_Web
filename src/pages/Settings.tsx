@@ -11,7 +11,8 @@ import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
 import { BackupSection } from '../components/BackupSection'
 import { CityField } from '../components/MarketPrices'
-import { LANGUAGES, currentLanguage, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
+import { currentLanguage, t, tp, uiLocale } from '../i18n'
+import { LanguagePicker } from '../components/LanguagePicker'
 import { type ThemeMode, setThemeMode, themeMode } from '../lib/theme'
 import { db } from '../lib/firebase'
 import { COUNTRIES, countryName } from '../lib/countries'
@@ -367,27 +368,6 @@ function ThemePicker() {
           </button>
         ))}
       </div>
-    </div>
-  )
-}
-
-/** Arayüz dili (Android: Ayarlar → Uygulama Dili). Cihaza özeldir; seçince sayfa yeni dille yeniden yüklenir. */
-function LanguagePicker() {
-  const current = languageSetting()
-  return (
-    <div>
-      <label className="label" htmlFor="language">{t('uygulama_dili')}</label>
-      <select
-        id="language"
-        className="input"
-        value={current ?? ''}
-        onChange={(e) => setLanguageSetting((e.target.value || null) as Language | null)}
-      >
-        <option value="">{t('cihaz_dili', languageName(deviceLanguage()))}</option>
-        {LANGUAGES.map((code) => (
-          <option key={code} value={code}>{languageName(code)}</option>
-        ))}
-      </select>
     </div>
   )
 }

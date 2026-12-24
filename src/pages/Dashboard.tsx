@@ -27,7 +27,7 @@ import { useFamily } from '../hooks/useFamily'
 import { budgetSnapshot, dayIndexInPeriod, periodLengthDays, upcomingPayments } from '../lib/budget'
 import { convert } from '../lib/currency'
 import { MAX_MEMBERS, familyLimitState, familyStartDay, summarizeFamily } from '../lib/family'
-import { findCategory } from '../lib/categories'
+import { findCategory, shownTitle } from '../lib/categories'
 import { iconFor } from '../lib/icons'
 import { periodLabel, periodOf, periodRange, samePeriod, shift, type Period } from '../lib/period'
 import { cumulativeSpending, summarize } from '../lib/stats'
@@ -209,7 +209,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
           <div className="grid grid-cols-3 gap-2 mt-auto pt-5">
             <MiniStat label={t('gelir')} value={money(summary.income)} icon={<ArrowUpRight size={14} />} tone="text-gf-green" />
             <MiniStat label={t('gider')} value={money(summary.expense)} icon={<ArrowDownRight size={14} />} tone="text-gf-red" />
-            <MiniStat label={t('web_net')} value={money(summary.net)} tone={summary.net >= 0 ? 'text-gf-green' : 'text-gf-red'} />
+            <MiniStat label={t('net_akis')} value={money(summary.net)} tone={summary.net >= 0 ? 'text-gf-green' : 'text-gf-red'} />
           </div>
         </TapCard>
 
@@ -332,7 +332,7 @@ export function Dashboard({ period, onEdit, onShowAll, onNavigate, onAdd }: Prop
                         <Icon size={17} />
                       </span>
                       <span className="flex-1 min-w-0">
-                        <span className="block text-sm font-semibold truncate">{u.title || c.name}</span>
+                        <span className="block text-sm font-semibold truncate">{shownTitle(u.title, c.name)}</span>
                         <span className={`block text-xs ${u.daysLeft <= 1 ? 'text-gf-orange font-semibold' : 'text-gf-secondary'}`}>{dueText(u.daysLeft)}</span>
                       </span>
                       <span className="text-sm font-bold shrink-0">{money(u.amount, u.currencyCode)}</span>

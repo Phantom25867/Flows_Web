@@ -1,4 +1,4 @@
-import { LayoutDashboard, ListOrdered, Menu, Minus, Plus, WalletCards, X } from 'lucide-react'
+import { ChartColumn, House, Plus, ReceiptText, TrendingDown, TrendingUp, Wallet, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { t } from '../i18n'
 import type { TxType } from '../lib/model'
@@ -7,21 +7,24 @@ import type { Page } from './Sidebar'
 interface Props {
   page: Page
   onNavigate: (p: Page) => void
-  onOpenMenu: () => void
   onAdd: (type: Extract<TxType, 'INCOME' | 'EXPENSE'>) => void
 }
 
-const TABS: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'dashboard', label: t('genel_bakis'), icon: LayoutDashboard },
-  { id: 'transactions', label: t('islemler'), icon: ListOrdered },
+// Android alt çubuğuyla aynı: Genel Bakış, İşlemler, [+], Bütçe, Raporlar.
+const TABS: { id: Page; label: string; icon: typeof House }[] = [
+  { id: 'dashboard', label: t('genel_bakis'), icon: House },
+  { id: 'transactions', label: t('islemler'), icon: ReceiptText },
 ]
-const TABS_RIGHT: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [{ id: 'budget', label: t('butce'), icon: WalletCards }]
+const TABS_RIGHT: { id: Page; label: string; icon: typeof House }[] = [
+  { id: 'budget', label: t('butce'), icon: Wallet },
+  { id: 'reports', label: t('raporlar'), icon: ChartColumn },
+]
 
 /**
- * Telefon için alt menü: en sık kullanılan sayfalar başparmakla erişilecek yerde,
- * ortada işlem ekleme butonu. Diğer sayfalar "Menü"deki çekmecede.
+ * Telefon için alt menü (Android ile aynı sekmeler), ortada işlem ekleme butonu.
+ * Diğer sayfalar üst çubuktaki menü düğmesinin açtığı çekmecede.
  */
-export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
+export function BottomNav({ page, onNavigate, onAdd }: Props) {
   const [sheet, setSheet] = useState(false)
 
   useEffect(() => {
@@ -30,9 +33,6 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [sheet])
-
-  // Alt menüde olmayan bir sayfadaysak "Menü" sekmesi seçili görünür.
-  const inMenu = ![...TABS, ...TABS_RIGHT].some((t) => t.id === page)
 
   const add = (type: 'INCOME' | 'EXPENSE') => {
     setSheet(false)
@@ -61,23 +61,27 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
         <div className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setSheet(false)} aria-hidden="true" />
       )}
       {sheet && (
-        <div role="dialog" aria-label={t('hizli_islem_ekle')} className="fixed z-50 md:hidden inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => add('INCOME')}
-            className="card flex flex-col items-center gap-2 py-5 font-bold text-gf-green border-gf-green/40 active:scale-[0.98] transition-transform"
-          >
-            <span className="w-11 h-11 rounded-2xl grid place-items-center bg-gf-green/15"><Plus size={22} /></span>
-            {t('gelir_ekle')}
-          </button>
-          <button
-            type="button"
-            onClick={() => add('EXPENSE')}
-            className="card flex flex-col items-center gap-2 py-5 font-bold text-gf-red border-gf-red/40 active:scale-[0.98] transition-transform"
-          >
-            <span className="w-11 h-11 rounded-2xl grid place-items-center bg-gf-red/15"><Minus size={22} /></span>
-            {t('gider_ekle')}
-          </button>
+        <div role="dialog" aria-label={t('hizli_islem_ekle')} className="fixed z-50 md:hidden inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] card p-4">
+          <p className="text-sm font-bold text-center mb-3">{t('hizli_islem_ekle')}</p>
+          {/* Android'deki gibi Gider solda, Gelir sağda. */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => add('EXPENSE')}
+              className="rounded-2xl border border-gf-red/40 bg-gf-red/10 flex flex-col items-center gap-2 py-5 font-bold text-gf-red active:scale-[0.98] transition-transform"
+            >
+              <span className="w-11 h-11 rounded-2xl grid place-items-center bg-gf-red/15"><TrendingDown size={22} /></span>
+              {t('gider_ekle')}
+            </button>
+            <button
+              type="button"
+              onClick={() => add('INCOME')}
+              className="rounded-2xl border border-gf-green/40 bg-gf-green/10 flex flex-col items-center gap-2 py-5 font-bold text-gf-green active:scale-[0.98] transition-transform"
+            >
+              <span className="w-11 h-11 rounded-2xl grid place-items-center bg-gf-green/15"><TrendingUp size={22} /></span>
+              {t('gelir_ekle')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -99,14 +103,6 @@ export function BottomNav({ page, onNavigate, onOpenMenu, onAdd }: Props) {
             </button>
           </div>
           {TABS_RIGHT.map(tab)}
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] font-semibold ${inMenu ? 'text-gf-green' : 'text-gf-secondary'}`}
-          >
-            <Menu size={21} />
-            {t('web_menu')}
-          </button>
         </div>
       </nav>
     </>

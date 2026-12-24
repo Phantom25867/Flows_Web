@@ -4,7 +4,7 @@ import { useApp, type DisplayTransaction } from '../AppContext'
 import { capitalize, t, tp, weekdayName } from '../i18n'
 import { Empty } from '../components/ui'
 import { recurringKey, recurringPlans, upcomingPayments, type UpcomingPayment } from '../lib/budget'
-import { findCategory } from '../lib/categories'
+import { findCategory, shownTitle } from '../lib/categories'
 import { convert } from '../lib/currency'
 import { formatDate } from '../lib/format'
 import { iconFor } from '../lib/icons'
@@ -92,7 +92,7 @@ export function Upcoming({ onEdit, onNew }: Props) {
                       <Icon size={18} />
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-semibold truncate">{u.title || category.name}</span>
+                      <span className="block text-sm font-semibold truncate">{shownTitle(u.title, category.name)}</span>
                       <span className="block text-xs text-gf-secondary">
                         <span className={`sm:hidden font-semibold ${urgent ? 'text-gf-orange' : ''}`}>{dueText(u.daysLeft)} · </span>
                         {formatDate(u.dueMillis)}
@@ -134,7 +134,7 @@ export function Upcoming({ onEdit, onNew }: Props) {
                       <Icon size={17} />
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-semibold truncate">{p.title || category.name}</span>
+                      <span className="block text-sm font-semibold truncate">{shownTitle(p.title, category.name)}</span>
                       <span className="block text-xs text-gf-secondary">{frequencyLabel(p)} · {category.name}</span>
                     </span>
                     <span className={`text-sm font-bold ${income ? 'text-gf-green' : ''}`}>

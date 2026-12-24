@@ -1,4 +1,5 @@
 import { t } from '../i18n'
+import builtInCategoryNames from '../i18n/builtInCategoryNames.json'
 import { BUILT_IN_CATEGORIES } from './builtInCategories'
 import { type CustomCategory, type CustomSubCategory, type TxType, cssColor } from './model'
 
@@ -58,4 +59,22 @@ export function categoryIdByName(list: CategoryView[], name: string, type: TxTyp
   const n = name.trim().toLocaleLowerCase('tr-TR')
   const builtIn = BUILT_IN_CATEGORIES.find((c) => c.type === type && c.name.toLocaleLowerCase('tr-TR') === n)
   return builtIn?.id ?? list.find((c) => c.type === type && c.name.toLocaleLowerCase('tr-TR') === n)?.id
+}
+
+const BUILT_IN_NAMES: ReadonlySet<string> = new Set(builtInCategoryNames as string[])
+
+/**
+ * Başlığın gösterilecek hali (Android shownTitle, Flows_Android #56). Açıklama boşsa ya da eski bir kayıtta
+ * yerleşik kategori adının herhangi bir dildeki karşılığıyla birebir aynıysa (eski telefon sürümleri kategori adını
+ * o anki dilde başlığa yazıyordu) güncel dildeki kategori adı gösterilir. Veri değiştirilmez.
+ */
+export function shownTitle(title: string, categoryName: string, builtInNames: ReadonlySet<string> = BUILT_IN_NAMES): string {
+  const trimmed = title.trim()
+  return !trimmed || builtInNames.has(trimmed) ? categoryName : trimmed
+}
+
+/** Düzenleme formunun başlık alanına girecek değer: yerleşik kategori adı kullanıcının yazdığı metin değildir. */
+export function editableTitle(title: string, builtInNames: ReadonlySet<string> = BUILT_IN_NAMES): string {
+  const trimmed = title.trim()
+  return !trimmed || builtInNames.has(trimmed) ? '' : trimmed
 }
