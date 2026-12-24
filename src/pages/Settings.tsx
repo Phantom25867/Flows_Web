@@ -3,8 +3,10 @@ import {
   EmailAuthProvider,
   GoogleAuthProvider,
   deleteUser,
+  OAuthProvider,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  revokeAccessToken,
   type User,
 } from 'firebase/auth'
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
@@ -14,7 +16,8 @@ import { CityField } from '../components/MarketPrices'
 import { currentLanguage, t, tp, uiLocale } from '../i18n'
 import { LanguagePicker } from '../components/LanguagePicker'
 import { type ThemeMode, setThemeMode, themeMode } from '../lib/theme'
-import { db } from '../lib/firebase'
+import { auth, db } from '../lib/firebase'
+import { appleProvider, isPopupCancel } from '../lib/appleAuth'
 import { COUNTRIES, countryName } from '../lib/countries'
 import { CURRENCIES, convert, currencyName } from '../lib/currency'
 import { leaveAllHouseholds } from '../lib/familyRepo'
@@ -384,6 +387,7 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
   const [error, setError] = useState<string | null>(null)
   const usesPassword = user.providerData.some((p) => p.providerId === 'password')
   const usesGoogle = user.providerData.some((p) => p.providerId === 'google.com')
+  const usesApple = user.providerData.some((p) => p.providerId === 'apple.com')
   const confirmWord = t('web_delete_confirm_word')
 
   async function run() {
@@ -394,6 +398,11 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
         await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? '', password))
       } else if (usesGoogle) {
         await reauthenticateWithPopup(user, new GoogleAuthProvider())
+      } else if (usesApple) {
+        // Apple ile açılan hesap silinirken Apple'daki erişim de geri alınır (App Store kuralı).
+        const result = await reauthenticateWithPopup(user, appleProvider())
+        const accessToken = OAuthProvider.credentialFromResult(result)?.accessToken
+        if (accessToken) await revokeAccessToken(auth, accessToken).catch((e) => console.warn('Apple erişimi geri alınamadı', e))
       }
       // Önce aileden çıkılır (tek üyeyse aile silinir), sonra kişisel veri.
       await leaveAllHouseholds(uid)
@@ -408,7 +417,7 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
       setError(
         code === 'auth/invalid-credential' || code === 'auth/wrong-password'
           ? t('web_wrong_password')
-          : code === 'auth/popup-closed-by-user'
+          : isPopupCancel(code)
             ? t('web_google_popup_closed')
             : t('hesap_silinemedi'),
       )
@@ -427,6 +436,7 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
       ) : (
         <div className="space-y-3">
           {!usesPassword && usesGoogle && <p className="text-xs text-gf-secondary">{t('hesap_silme_google')}</p>}
+          {!usesPassword && !usesGoogle && usesApple && <p className="text-xs text-gf-secondary">{t('hesap_silme_apple')}</p>}
           {usesPassword && (
             <input
               type="password"

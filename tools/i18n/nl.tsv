@@ -881,3 +881,6 @@ verify_spam	Is de e-mail niet aangekomen? Kijk dan in je spammap.
 verify_cikis	Inloggen met een ander account
 region_setup_title	Laten we de app instellen
 region_setup_hint	We hebben een land, taal en valuta voorgesteld. Tik om ze te wijzigen; dat kan later ook in Instellingen.
+apple_ile_giris	Inloggen met Apple
+apple_giris_basarisiz	Inloggen met Apple is mislukt. Probeer het opnieuw.
+hesap_silme_apple	Je wordt gevraagd opnieuw in te loggen met je Apple-account om te bevestigen.
