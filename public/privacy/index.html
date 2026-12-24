@@ -34,7 +34,7 @@
 
 <h2>2. Hangi verileri işliyoruz</h2>
 <ul>
-<li><b>Hesap bilgileri:</b> Firebase Authentication ile e-posta/şifre veya Google hesabı ile giriş yaparsınız (Android, iOS ve web). E-posta adresiniz, görünen adınız ve kullanıcı kimliğiniz (uid) tutulur. Şifreniz Firebase tarafından saklanır; biz görmeyiz.</li>
+<li><b>Hesap bilgileri:</b> Firebase Authentication ile e-posta/şifre veya Google hesabı ile (Android, iOS ve web) ya da Apple hesabı ile (iOS) giriş yaparsınız. Apple ile girişte e-postanızı gizlerseniz bize yalnızca Apple'ın aktarma adresi ulaşır. E-posta adresiniz, görünen adınız ve kullanıcı kimliğiniz (uid) tutulur. Şifreniz Firebase tarafından saklanır; biz görmeyiz.</li>
 <li><b>Profil:</b> Firestore'daki <code>users/{uid}</code> belgesine e-posta, ad, uid, son giriş ve oluşturulma zamanı yazılır. Web uygulamasında isterseniz küçültülmüş (256 px) profil fotoğrafı da bu belgede saklanır.</li>
 <li><b>Finansal veriler:</b> İşlemler, kategoriler, hesaplar, bütçe/limit, birikim, yatırım kayıtları ve ortak ayarlar cihazlarınız arasında eşitlenmek için Firestore'da <code>users/{uid}/...</code> altında saklanır; telefonda ayrıca çevrimdışı kullanım için yerel bir kopya tutulur. Güvenlik kuralları bu verilere yalnızca ilgili kullanıcının erişmesine izin verir. Fiş görselleri buluta yüklenmez.</li>
 <li><b>Aile bütçesi (isteğe bağlı):</b> Bir aile bütçesi kurar ya da davet koduyla katılırsanız ailenin adı, üyelerin görünen adları ve aileye eklenen ortak kayıtlar ile limitler Firestore'da <code>households/{id}</code> altında saklanır. Bunları yalnızca o ailenin üyeleri görebilir. Kişisel kayıtlarınız aileyle paylaşılmaz; aileden ayrıldığınızda ortak verilere erişiminiz biter.</li>
@@ -85,7 +85,7 @@
 
 <h2>2. Data we process</h2>
 <ul>
-<li><b>Account data:</b> You sign in with Firebase Authentication using email/password or a Google account (Android, iOS and web). We keep your email address, display name and user ID (uid). Your password is handled by Firebase; we never see it.</li>
+<li><b>Account data:</b> You sign in with Firebase Authentication using email/password, a Google account (Android, iOS and web) or an Apple Account (iOS). If you hide your email with Sign in with Apple, we only receive Apple's relay address. We keep your email address, display name and user ID (uid). Your password is handled by Firebase; we never see it.</li>
 <li><b>Profile:</b> The Firestore document <code>users/{uid}</code> stores your email, name, uid, last sign-in and creation time. On the web app, an optional downsized (256 px) profile photo is stored in the same document.</li>
 <li><b>Financial data:</b> Transactions, categories, accounts, budgets/limits, savings, investment records and shared settings are stored in Firestore under <code>users/{uid}/...</code> so they sync between your devices; the phone apps also keep a local copy for offline use. Security rules allow only the owning user to access them. Receipt images are not uploaded.</li>
 <li><b>Family budget (optional):</b> If you create a family budget or join one with an invite code, the family name, members' display names and the shared records and limits added to the family are stored in Firestore under <code>households/{id}</code>. Only members of that family can see them. Your personal records are not shared with the family; when you leave the family you lose access to the shared data.</li>
@@ -135,7 +135,7 @@
 
 <h2>2. Welche Daten wir verarbeiten</h2>
 <ul>
-<li><b>Kontodaten:</b> Sie melden sich über Firebase Authentication mit E-Mail/Passwort oder einem Google-Konto an (Android, iOS und Web). Wir speichern Ihre E-Mail-Adresse, Ihren Anzeigenamen und Ihre Nutzer-ID (uid). Ihr Passwort wird von Firebase verwaltet; wir sehen es nie.</li>
+<li><b>Kontodaten:</b> Sie melden sich über Firebase Authentication mit E-Mail/Passwort, einem Google-Konto (Android, iOS und Web) oder einem Apple Account (iOS) an. Wenn Sie Ihre E-Mail bei „Mit Apple anmelden“ verbergen, erhalten wir nur die Weiterleitungsadresse von Apple. Wir speichern Ihre E-Mail-Adresse, Ihren Anzeigenamen und Ihre Nutzer-ID (uid). Ihr Passwort wird von Firebase verwaltet; wir sehen es nie.</li>
 <li><b>Profil:</b> Das Firestore-Dokument <code>users/{uid}</code> enthält Ihre E-Mail, Ihren Namen, die uid, die letzte Anmeldung und den Erstellungszeitpunkt. In der Web-App wird optional ein verkleinertes (256 px) Profilfoto im selben Dokument gespeichert.</li>
 <li><b>Finanzdaten:</b> Buchungen, Kategorien, Konten, Budgets/Limits, Sparziele, Anlagedaten und gemeinsame Einstellungen werden zur Synchronisierung zwischen Ihren Geräten in Firestore unter <code>users/{uid}/...</code> gespeichert; die Handy-Apps halten zusätzlich eine lokale Kopie für die Offline-Nutzung. Die Sicherheitsregeln erlauben nur dem jeweiligen Nutzer den Zugriff. Belegbilder werden nicht hochgeladen.</li>
 <li><b>Familienbudget (optional):</b> Wenn Sie ein Familienbudget anlegen oder mit einem Einladungscode beitreten, werden der Familienname, die Anzeigenamen der Mitglieder sowie die gemeinsamen Einträge und Limits in Firestore unter <code>households/{id}</code> gespeichert. Nur Mitglieder dieser Familie können sie sehen. Ihre persönlichen Einträge werden nicht mit der Familie geteilt; wenn Sie die Familie verlassen, verlieren Sie den Zugriff auf die gemeinsamen Daten.</li>
@@ -186,7 +186,7 @@
 
 <h2>2. Données que nous traitons</h2>
 <ul>
-<li><b>Données de compte :</b> vous vous connectez avec Firebase Authentication par e-mail/mot de passe ou avec un compte Google (Android, iOS et web). Nous conservons votre adresse e-mail, votre nom d’affichage et votre identifiant utilisateur (uid). Votre mot de passe est géré par Firebase ; nous ne le voyons jamais.</li>
+<li><b>Données de compte :</b> vous vous connectez avec Firebase Authentication par e-mail/mot de passe, avec un compte Google (Android, iOS et web) ou avec un compte Apple (iOS). Si vous masquez votre e-mail avec « Se connecter avec Apple », nous ne recevons que l’adresse relais d’Apple. Nous conservons votre adresse e-mail, votre nom d’affichage et votre identifiant utilisateur (uid). Votre mot de passe est géré par Firebase ; nous ne le voyons jamais.</li>
 <li><b>Profil :</b> le document Firestore <code>users/{uid}</code> contient votre e-mail, votre nom, l’uid, la dernière connexion et la date de création. Dans l’application web, une photo de profil réduite (256 px) facultative est stockée dans ce même document.</li>
 <li><b>Données financières :</b> les transactions, catégories, comptes, budgets/plafonds, épargne, investissements et réglages communs sont stockés dans Firestore sous <code>users/{uid}/...</code> pour être synchronisés entre vos appareils ; les applications mobiles gardent aussi une copie locale pour l’usage hors ligne. Les règles de sécurité ne laissent accéder à ces données que l’utilisateur concerné. Les images de reçus ne sont pas envoyées dans le cloud.</li>
 <li><b>Budget familial (facultatif) :</b> si vous créez un budget familial ou en rejoignez un avec un code d’invitation, le nom de la famille, les noms d’affichage des membres ainsi que les enregistrements et plafonds partagés sont stockés dans Firestore sous <code>households/{id}</code>. Seuls les membres de cette famille peuvent les voir. Vos enregistrements personnels ne sont pas partagés avec la famille ; en quittant la famille, vous perdez l’accès aux données partagées.</li>
@@ -237,7 +237,7 @@
 
 <h2>2. Qué datos tratamos</h2>
 <ul>
-<li><b>Datos de la cuenta:</b> inicias sesión con Firebase Authentication mediante correo/contraseña o una cuenta de Google (Android, iOS y web). Guardamos tu correo electrónico, tu nombre visible y tu identificador de usuario (uid). Firebase gestiona tu contraseña; nosotros nunca la vemos.</li>
+<li><b>Datos de la cuenta:</b> inicias sesión con Firebase Authentication mediante correo/contraseña, una cuenta de Google (Android, iOS y web) o una cuenta de Apple (iOS). Si ocultas tu correo con «Iniciar sesión con Apple», solo recibimos la dirección de reenvío de Apple. Guardamos tu correo electrónico, tu nombre visible y tu identificador de usuario (uid). Firebase gestiona tu contraseña; nosotros nunca la vemos.</li>
 <li><b>Perfil:</b> el documento de Firestore <code>users/{uid}</code> guarda tu correo, nombre, uid, último inicio de sesión y fecha de creación. En la aplicación web, una foto de perfil reducida (256 px) opcional se guarda en ese mismo documento.</li>
 <li><b>Datos financieros:</b> las transacciones, categorías, cuentas, presupuestos/límites, ahorros, inversiones y ajustes compartidos se guardan en Firestore bajo <code>users/{uid}/...</code> para sincronizarse entre tus dispositivos; las aplicaciones móviles además conservan una copia local para uso sin conexión. Las reglas de seguridad solo permiten el acceso al usuario propietario. Las imágenes de los recibos no se suben.</li>
 <li><b>Presupuesto familiar (opcional):</b> si creas un presupuesto familiar o te unes a uno con un código de invitación, el nombre de la familia, los nombres visibles de los miembros y los registros y límites compartidos se guardan en Firestore bajo <code>households/{id}</code>. Solo los miembros de esa familia pueden verlos. Tus registros personales no se comparten con la familia; al salir de ella pierdes el acceso a los datos compartidos.</li>
@@ -288,7 +288,7 @@
 
 <h2>2. Quais dados tratamos</h2>
 <ul>
-<li><b>Dados da conta:</b> você entra com o Firebase Authentication usando e-mail/senha ou uma conta Google (Android, iOS e web). Guardamos seu e-mail, seu nome de exibição e seu ID de usuário (uid). Sua senha é gerenciada pelo Firebase; nós nunca a vemos.</li>
+<li><b>Dados da conta:</b> você entra com o Firebase Authentication usando e-mail/senha, uma conta Google (Android, iOS e web) ou uma Conta Apple (iOS). Se você ocultar seu e-mail ao iniciar sessão com a Apple, recebemos apenas o endereço de encaminhamento da Apple. Guardamos seu e-mail, seu nome de exibição e seu ID de usuário (uid). Sua senha é gerenciada pelo Firebase; nós nunca a vemos.</li>
 <li><b>Perfil:</b> o documento <code>users/{uid}</code> no Firestore guarda seu e-mail, nome, uid, último acesso e data de criação. No app web, uma foto de perfil reduzida (256 px), opcional, é guardada no mesmo documento.</li>
 <li><b>Dados financeiros:</b> transações, categorias, contas, orçamentos/limites, economias, investimentos e configurações compartilhadas ficam no Firestore em <code>users/{uid}/...</code> para sincronizar entre seus dispositivos; os apps de celular também mantêm uma cópia local para uso offline. As regras de segurança só permitem o acesso ao próprio usuário. As imagens de recibos não são enviadas.</li>
 <li><b>Orçamento familiar (opcional):</b> se você criar um orçamento familiar ou entrar em um com um código de convite, o nome da família, os nomes de exibição dos membros e os registros e limites compartilhados ficam no Firestore em <code>households/{id}</code>. Somente os membros dessa família podem vê-los. Seus registros pessoais não são compartilhados com a família; ao sair dela, você perde o acesso aos dados compartilhados.</li>
@@ -339,7 +339,7 @@
 
 <h2>2. Quali dati trattiamo</h2>
 <ul>
-<li><b>Dati dell’account:</b> accedi con Firebase Authentication tramite e-mail/password o un account Google (Android, iOS e web). Conserviamo il tuo indirizzo e-mail, il nome visualizzato e l’ID utente (uid). La password è gestita da Firebase; noi non la vediamo mai.</li>
+<li><b>Dati dell’account:</b> accedi con Firebase Authentication tramite e-mail/password, un account Google (Android, iOS e web) o un account Apple (iOS). Se nascondi la tua e-mail con “Accedi con Apple”, riceviamo solo l’indirizzo di inoltro di Apple. Conserviamo il tuo indirizzo e-mail, il nome visualizzato e l’ID utente (uid). La password è gestita da Firebase; noi non la vediamo mai.</li>
 <li><b>Profilo:</b> il documento Firestore <code>users/{uid}</code> contiene e-mail, nome, uid, ultimo accesso e data di creazione. Nell’app web, una foto profilo ridotta (256 px) facoltativa è salvata nello stesso documento.</li>
 <li><b>Dati finanziari:</b> transazioni, categorie, conti, budget/limiti, risparmi, investimenti e impostazioni condivise sono salvati in Firestore sotto <code>users/{uid}/...</code> per sincronizzarsi tra i tuoi dispositivi; le app per telefono mantengono anche una copia locale per l’uso offline. Le regole di sicurezza consentono l’accesso solo all’utente proprietario. Le immagini degli scontrini non vengono caricate.</li>
 <li><b>Budget familiare (facoltativo):</b> se crei un budget familiare o ne entri a far parte con un codice d’invito, il nome della famiglia, i nomi visualizzati dei membri e i movimenti e limiti condivisi sono salvati in Firestore sotto <code>households/{id}</code>. Solo i membri di quella famiglia possono vederli. I tuoi movimenti personali non sono condivisi con la famiglia; quando esci dalla famiglia perdi l’accesso ai dati condivisi.</li>
@@ -390,7 +390,7 @@
 
 <h2>2. Jakie dane przetwarzamy</h2>
 <ul>
-<li><b>Dane konta:</b> logujesz się przez Firebase Authentication za pomocą e-maila i hasła lub konta Google (Android, iOS i web). Przechowujemy Twój adres e-mail, nazwę wyświetlaną i identyfikator użytkownika (uid). Hasłem zarządza Firebase; nigdy go nie widzimy.</li>
+<li><b>Dane konta:</b> logujesz się przez Firebase Authentication za pomocą e-maila i hasła, konta Google (Android, iOS i web) lub konta Apple (iOS). Jeśli ukryjesz swój e-mail przy logowaniu przez Apple, otrzymamy tylko adres przekazujący Apple. Przechowujemy Twój adres e-mail, nazwę wyświetlaną i identyfikator użytkownika (uid). Hasłem zarządza Firebase; nigdy go nie widzimy.</li>
 <li><b>Profil:</b> dokument Firestore <code>users/{uid}</code> zawiera Twój e-mail, imię, uid, czas ostatniego logowania i utworzenia konta. W aplikacji webowej opcjonalne, pomniejszone (256 px) zdjęcie profilowe jest zapisywane w tym samym dokumencie.</li>
 <li><b>Dane finansowe:</b> transakcje, kategorie, konta, budżety/limity, oszczędności, inwestycje i wspólne ustawienia są przechowywane w Firestore w <code>users/{uid}/...</code>, aby synchronizować się między Twoimi urządzeniami; aplikacje mobilne trzymają też lokalną kopię do pracy offline. Reguły bezpieczeństwa pozwalają na dostęp tylko właścicielowi danych. Obrazy paragonów nie są przesyłane.</li>
 <li><b>Budżet rodzinny (opcjonalnie):</b> jeśli utworzysz budżet rodzinny lub dołączysz do niego za pomocą kodu zaproszenia, nazwa rodziny, wyświetlane nazwy członków oraz wspólne wpisy i limity są przechowywane w Firestore w <code>households/{id}</code>. Widzą je tylko członkowie tej rodziny. Twoje osobiste wpisy nie są udostępniane rodzinie; po opuszczeniu rodziny tracisz dostęp do wspólnych danych.</li>
@@ -441,7 +441,7 @@
 
 <h2>2. 取り扱うデータ</h2>
 <ul>
-<li><b>アカウント情報：</b>Firebase Authenticationを使い、メール／パスワードまたはGoogleアカウントでログインします（Android、iOS、ウェブ）。メールアドレス、表示名、ユーザーID（uid）を保管します。パスワードはFirebaseが管理し、当方が見ることはありません。</li>
+<li><b>アカウント情報：</b>Firebase Authenticationを使い、メール／パスワード、Googleアカウント（Android、iOS、ウェブ）またはAppleアカウント（iOS）でログインします。「Appleでサインイン」でメールを非公開にした場合、当方に届くのはAppleの転送用アドレスのみです。メールアドレス、表示名、ユーザーID（uid）を保管します。パスワードはFirebaseが管理し、当方が見ることはありません。</li>
 <li><b>プロフィール：</b>Firestoreの<code>users/{uid}</code>ドキュメントに、メール、名前、uid、最終ログイン日時、作成日時を保存します。ウェブアプリでは、任意で縮小した（256 px）プロフィール写真も同じドキュメントに保存されます。</li>
 <li><b>財務データ：</b>取引、カテゴリ、口座、予算／上限、貯蓄、投資記録、共通設定は、端末間で同期するためFirestoreの<code>users/{uid}/...</code>に保存されます。スマートフォンアプリはオフライン利用のためローカルにもコピーを保持します。セキュリティルールにより、本人のみがアクセスできます。レシート画像はアップロードされません。</li>
 <li><b>家族の予算（任意）：</b>家族の予算を作成するか、招待コードで参加すると、家族名、メンバーの表示名、家族に追加した共有の記録と上限がFirestoreの<code>households/{id}</code>に保存されます。その家族のメンバーだけが閲覧できます。個人の記録は家族と共有されません。家族から退出すると、共有データにアクセスできなくなります。</li>
@@ -492,7 +492,7 @@
 
 <h2>2. 처리하는 데이터</h2>
 <ul>
-<li><b>계정 정보:</b> Firebase Authentication으로 이메일/비밀번호 또는 Google 계정을 사용해 로그인합니다(Android, iOS, 웹). 이메일 주소, 표시 이름, 사용자 ID(uid)를 보관합니다. 비밀번호는 Firebase가 관리하며 저희는 볼 수 없습니다.</li>
+<li><b>계정 정보:</b> Firebase Authentication으로 이메일/비밀번호, Google 계정(Android, iOS, 웹) 또는 Apple 계정(iOS)을 사용해 로그인합니다. Apple로 로그인할 때 이메일을 가리면 저희에게는 Apple의 전달용 주소만 전달됩니다. 이메일 주소, 표시 이름, 사용자 ID(uid)를 보관합니다. 비밀번호는 Firebase가 관리하며 저희는 볼 수 없습니다.</li>
 <li><b>프로필:</b> Firestore의 <code>users/{uid}</code> 문서에 이메일, 이름, uid, 마지막 로그인 및 생성 시각이 저장됩니다. 웹 앱에서는 선택적으로 축소한(256 px) 프로필 사진도 같은 문서에 저장됩니다.</li>
 <li><b>금융 데이터:</b> 거래, 카테고리, 계좌, 예산/한도, 저축, 투자 기록, 공통 설정은 기기 간 동기화를 위해 Firestore의 <code>users/{uid}/...</code> 아래에 저장되며, 휴대폰 앱은 오프라인 사용을 위해 로컬 사본도 보관합니다. 보안 규칙에 따라 해당 사용자만 접근할 수 있습니다. 영수증 이미지는 업로드되지 않습니다.</li>
 <li><b>가족 예산(선택):</b> 가족 예산을 만들거나 초대 코드로 참여하면 가족 이름, 구성원의 표시 이름, 가족에 추가한 공동 기록과 한도가 Firestore의 <code>households/{id}</code> 아래에 저장됩니다. 해당 가족의 구성원만 볼 수 있습니다. 개인 기록은 가족과 공유되지 않으며, 가족에서 나가면 공동 데이터에 접근할 수 없게 됩니다.</li>
