@@ -55,8 +55,15 @@ const singles = (d) => new Set(Object.keys(d).filter((k) => !k.includes('#')))
 const roots = (d) => new Set(Object.keys(d).filter((k) => k.includes('#')).map((k) => k.split('#')[0]))
 const diff = (a, b) => [...a].filter((x) => !b.has(x))
 
+// Yerleşik kategori adlarının tüm dillerdeki karşılıkları (src/i18n/builtInCategoryNames.json).
+// Eski sürümler boş açıklamalı işlemlere kategori adını o anki dilde başlık olarak yazıyordu; bu başlıklar
+// gösterilirken güncel dildeki kategori adıyla değiştirilir (Android shownTitle, Flows_Android #56).
+const BUILT_IN_CATEGORY_KEY = /^((exp|inc)_[a-z]+|transfer)$/
+const builtInNames = new Set()
+
 for (const lang of LANGS) {
   const { data, errors: e } = lang === 'tr' ? base : load(lang)
+  for (const [k, v] of Object.entries(data)) if (BUILT_IN_CATEGORY_KEY.test(k) && v.trim()) builtInNames.add(v.trim())
   if (lang !== 'tr') errors.push(...e)
   const s = singles(data)
   const bs = singles(base.data)
@@ -84,6 +91,13 @@ for (const lang of LANGS) {
     const same = Object.keys(current).length === Object.keys(data).length && Object.entries(data).every(([k, v]) => current[k] === v)
     if (!same) errors.push(`${lang}.json tsv dosyalarıyla uyuşmuyor; "npm run i18n" çalıştır`)
   }
+}
+
+const NAMES_PATH = join(HERE, '..', '..', 'src', 'i18n', 'builtInCategoryNames.json')
+const namesJson = JSON.stringify([...builtInNames].sort(), null, 0) + '\n'
+if (!check) writeFileSync(NAMES_PATH, namesJson)
+else if (!existsSync(NAMES_PATH) || readFileSync(NAMES_PATH, 'utf8') !== namesJson) {
+  errors.push('builtInCategoryNames.json tsv dosyalarıyla uyuşmuyor; "npm run i18n" çalıştır')
 }
 
 if (errors.length) {

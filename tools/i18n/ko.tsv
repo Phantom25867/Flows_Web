@@ -864,3 +864,6 @@ verify_spam	이메일이 오지 않으면 스팸 폴더를 확인하세요.
 verify_cikis	다른 계정으로 로그인
 region_setup_title	앱을 설정해요
 region_setup_hint	국가, 언어, 통화를 추천했습니다. 눌러서 바꿀 수 있고, 나중에 설정에서도 바꿀 수 있습니다.
+apple_ile_giris	Apple로 로그인
+apple_giris_basarisiz	Apple로 로그인하지 못했습니다. 다시 시도하세요.
+hesap_silme_apple	확인을 위해 Apple 계정으로 다시 로그인하라는 요청이 표시됩니다.

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Minus, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Menu, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { AppProvider, useApp, type DisplayTransaction } from './AppContext'
 import { t } from './i18n'
@@ -131,6 +131,10 @@ function Shell() {
       {/* Telefonda alt menünün altında içerik kalmasın diye pb-28. */}
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pb-28 md:pb-8">
         <header className="flex flex-wrap items-center gap-2 sm:gap-3 py-3 md:py-4 mb-2">
+          {/* Telefonda alt çubukta olmayan sayfalar (Hesaplar, Aile, Ayarlar …) bu menüdeki çekmecede. */}
+          <button type="button" className="md:hidden p-1.5 -ml-1.5 text-gf-secondary hover:text-white" aria-label={t('web_menu')} onClick={() => setMobileOpen(true)}>
+            <Menu size={22} />
+          </button>
           <Logo className="md:hidden w-8 h-8 shrink-0" />
           <div className="mr-auto min-w-0">
             <h1 className="text-lg font-bold leading-tight truncate">{meta.label}</h1>
@@ -142,18 +146,23 @@ function Shell() {
               <button type="button" aria-label={t('onceki_ay')} className="p-1.5 text-gf-secondary hover:text-white" onClick={() => setPeriod((p) => shift(p, -1))}>
                 <ChevronLeft size={16} />
               </button>
-              <button type="button" className="text-sm font-semibold px-1 min-w-36" onClick={() => setPeriod(current)} title={t('web_back_to_current')}>
+              <span className="text-sm font-semibold px-1 min-w-36 text-center">
                 {periodLabel(period, settings.budgetStartDay)}
-              </button>
+              </span>
+              {/* Android'deki gibi sonraki aya da geçilebilir; güncel dönemde değilken "Bugün" ile dönülür. */}
               <button
                 type="button"
                 aria-label={t('sonraki_ay')}
-                disabled={isCurrent}
-                className="p-1.5 text-gf-secondary hover:text-white disabled:opacity-30"
+                className="p-1.5 text-gf-secondary hover:text-white"
                 onClick={() => setPeriod((p) => shift(p, 1))}
               >
                 <ChevronRight size={16} />
               </button>
+              {!isCurrent && (
+                <button type="button" className="text-xs font-bold text-gf-green px-2 py-1 hover:underline" onClick={() => setPeriod(current)}>
+                  {t('bugun')}
+                </button>
+              )}
             </div>
           )}
 
@@ -228,7 +237,6 @@ function Shell() {
       <BottomNav
         page={page}
         onNavigate={navigate}
-        onOpenMenu={() => setMobileOpen(true)}
         onAdd={(type) => setEditing({ t: newTransaction(type, settings.mainCurrency), isNew: true })}
       />
 

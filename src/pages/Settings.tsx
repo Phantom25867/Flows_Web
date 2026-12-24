@@ -3,17 +3,21 @@ import {
   EmailAuthProvider,
   GoogleAuthProvider,
   deleteUser,
+  OAuthProvider,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  revokeAccessToken,
   type User,
 } from 'firebase/auth'
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { useApp } from '../AppContext'
 import { BackupSection } from '../components/BackupSection'
 import { CityField } from '../components/MarketPrices'
-import { LANGUAGES, currentLanguage, type Language, deviceLanguage, languageName, languageSetting, setLanguageSetting, t, tp, uiLocale } from '../i18n'
+import { currentLanguage, t, tp, uiLocale } from '../i18n'
+import { LanguagePicker } from '../components/LanguagePicker'
 import { type ThemeMode, setThemeMode, themeMode } from '../lib/theme'
-import { db } from '../lib/firebase'
+import { auth, db } from '../lib/firebase'
+import { appleProvider, isPopupCancel } from '../lib/appleAuth'
 import { COUNTRIES, countryName } from '../lib/countries'
 import { CURRENCIES, convert, currencyName } from '../lib/currency'
 import { leaveAllHouseholds } from '../lib/familyRepo'
@@ -371,27 +375,6 @@ function ThemePicker() {
   )
 }
 
-/** Arayüz dili (Android: Ayarlar → Uygulama Dili). Cihaza özeldir; seçince sayfa yeni dille yeniden yüklenir. */
-function LanguagePicker() {
-  const current = languageSetting()
-  return (
-    <div>
-      <label className="label" htmlFor="language">{t('uygulama_dili')}</label>
-      <select
-        id="language"
-        className="input"
-        value={current ?? ''}
-        onChange={(e) => setLanguageSetting((e.target.value || null) as Language | null)}
-      >
-        <option value="">{t('cihaz_dili', languageName(deviceLanguage()))}</option>
-        {LANGUAGES.map((code) => (
-          <option key={code} value={code}>{languageName(code)}</option>
-        ))}
-      </select>
-    </div>
-  )
-}
-
 /**
  * Hesabı ve buluttaki bütün verileri kalıcı olarak siler (uygulama mağazalarının istediği
  * uygulama içi silme). Firebase yakın zamanda giriş istediği için önce yeniden doğrulanır.
@@ -404,6 +387,7 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
   const [error, setError] = useState<string | null>(null)
   const usesPassword = user.providerData.some((p) => p.providerId === 'password')
   const usesGoogle = user.providerData.some((p) => p.providerId === 'google.com')
+  const usesApple = user.providerData.some((p) => p.providerId === 'apple.com')
   const confirmWord = t('web_delete_confirm_word')
 
   async function run() {
@@ -414,6 +398,11 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
         await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? '', password))
       } else if (usesGoogle) {
         await reauthenticateWithPopup(user, new GoogleAuthProvider())
+      } else if (usesApple) {
+        // Apple ile açılan hesap silinirken Apple'daki erişim de geri alınır (App Store kuralı).
+        const result = await reauthenticateWithPopup(user, appleProvider())
+        const accessToken = OAuthProvider.credentialFromResult(result)?.accessToken
+        if (accessToken) await revokeAccessToken(auth, accessToken).catch((e) => console.warn('Apple erişimi geri alınamadı', e))
       }
       // Önce aileden çıkılır (tek üyeyse aile silinir), sonra kişisel veri.
       await leaveAllHouseholds(uid)
@@ -428,7 +417,7 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
       setError(
         code === 'auth/invalid-credential' || code === 'auth/wrong-password'
           ? t('web_wrong_password')
-          : code === 'auth/popup-closed-by-user'
+          : isPopupCancel(code)
             ? t('web_google_popup_closed')
             : t('hesap_silinemedi'),
       )
@@ -447,6 +436,7 @@ function DeleteAccount({ user, uid }: { user: User; uid: string }) {
       ) : (
         <div className="space-y-3">
           {!usesPassword && usesGoogle && <p className="text-xs text-gf-secondary">{t('hesap_silme_google')}</p>}
+          {!usesPassword && !usesGoogle && usesApple && <p className="text-xs text-gf-secondary">{t('hesap_silme_apple')}</p>}
           {usesPassword && (
             <input
               type="password"

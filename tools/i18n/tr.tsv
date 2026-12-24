@@ -881,3 +881,6 @@ verify_spam	Mesaj gelmediyse gereksiz (spam) klasörüne bakın.
 verify_cikis	Başka hesapla giriş yap
 region_setup_title	Uygulamayı ayarlayalım
 region_setup_hint	Ülke, dil ve para birimini önerdik. Dokunarak değiştirebilirsin; Ayarlar'dan sonra da değişir.
+apple_ile_giris	Apple ile Giriş
+apple_giris_basarisiz	Apple ile giriş yapılamadı. Lütfen tekrar dene.
+hesap_silme_apple	Onaylamak için Apple hesabınla yeniden giriş yapman istenecek.

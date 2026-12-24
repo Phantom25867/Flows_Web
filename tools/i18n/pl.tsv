@@ -915,3 +915,6 @@ verify_spam	Jeśli e-mail nie przyszedł, sprawdź folder spam.
 verify_cikis	Zaloguj się na inne konto
 region_setup_title	Skonfigurujmy aplikację
 region_setup_hint	Zaproponowaliśmy kraj, język i walutę. Dotknij, aby zmienić; możesz to zrobić też później w Ustawieniach.
+apple_ile_giris	Zaloguj się przez Apple
+apple_giris_basarisiz	Logowanie przez Apple nie powiodło się. Spróbuj ponownie.
+hesap_silme_apple	Aby potwierdzić, musisz ponownie zalogować się kontem Apple.

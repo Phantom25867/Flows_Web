@@ -1,14 +1,14 @@
 import { signOut } from 'firebase/auth'
 import {
-  BarChart3,
+  ChartColumn,
   CalendarClock,
   ChevronsLeft,
   ChevronsRight,
   CloudCheck,
   CloudOff,
   Landmark,
-  LayoutDashboard,
-  ListOrdered,
+  House,
+  ReceiptText,
   LogOut,
   PiggyBank,
   RefreshCw,
@@ -17,7 +17,7 @@ import {
   UserRound,
   Users,
   TrendingUp,
-  WalletCards,
+  Wallet,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -45,14 +45,14 @@ export const NAV: { title: string | null; items: PageMeta[] }[] = [
   {
     title: null,
     items: [
-      { id: 'dashboard', label: t('genel_bakis'), description: t('aylik_gelir_gider_ve'), icon: LayoutDashboard },
-      { id: 'transactions', label: t('islemler'), description: t('web_nav_transactions_desc'), icon: ListOrdered },
+      { id: 'dashboard', label: t('genel_bakis'), description: t('aylik_gelir_gider_ve'), icon: House },
+      { id: 'transactions', label: t('islemler'), description: t('web_nav_transactions_desc'), icon: ReceiptText },
     ],
   },
   {
     title: t('web_nav_planning'),
     items: [
-      { id: 'budget', label: t('butce'), description: t('web_nav_budget_desc'), icon: WalletCards },
+      { id: 'budget', label: t('butce'), description: t('web_nav_budget_desc'), icon: Wallet },
       { id: 'accounts', label: t('acc_title'), description: t('acc_card_desc'), icon: Landmark },
       { id: 'investments', label: t('inv_title'), description: t('inv_card_desc'), icon: TrendingUp },
       { id: 'savings', label: t('birikim'), description: t('hedeflenen_birikim_ve_kumbara'), icon: PiggyBank },
@@ -63,7 +63,7 @@ export const NAV: { title: string | null; items: PageMeta[] }[] = [
   {
     title: t('web_nav_analysis'),
     items: [
-      { id: 'reports', label: t('raporlar'), description: t('web_nav_reports_desc'), icon: BarChart3 },
+      { id: 'reports', label: t('raporlar'), description: t('web_nav_reports_desc'), icon: ChartColumn },
       { id: 'categories', label: t('web_categories'), description: t('web_nav_categories_desc'), icon: Shapes },
       // Ürünler henüz etkin değil ("Yakında"; Android/iOS'ta da tek giriş olan kart kapalı). Sayfa #prices ile açılabilir.
     ],

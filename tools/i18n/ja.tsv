@@ -864,3 +864,6 @@ verify_spam	メールが届かない場合は迷惑メールフォルダをご�
 verify_cikis	別のアカウントでログイン
 region_setup_title	アプリを設定しましょう
 region_setup_hint	国、言語、通貨を提案しました。タップして変更できます。後から設定でも変更できます。
+apple_ile_giris	Apple でサインイン
+apple_giris_basarisiz	Apple でサインインできませんでした。もう一度お試しください。
+hesap_silme_apple	確認のため、Apple アカウントでもう一度サインインするよう求められます。

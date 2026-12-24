@@ -898,3 +898,6 @@ verify_spam	Se l'email non arriva, controlla la cartella spam.
 verify_cikis	Accedi con un altro account
 region_setup_title	Configuriamo l'app
 region_setup_hint	Abbiamo suggerito paese, lingua e valuta. Tocca per modificarli; puoi cambiarli anche più tardi nelle Impostazioni.
+apple_ile_giris	Accedi con Apple
+apple_giris_basarisiz	Accesso con Apple non riuscito. Riprova.
+hesap_silme_apple	Per confermare ti verrà chiesto di accedere di nuovo con il tuo account Apple.

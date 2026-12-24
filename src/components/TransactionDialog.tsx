@@ -9,7 +9,7 @@ import { type PaymentMethod, type RecurringPeriod, type Transaction, type TxType
 import { deleteTransaction, restoreTransactions, saveTransaction, saveTransactions } from '../lib/repo'
 import { recurringKey, stopRecurringPlan } from '../lib/budget'
 import { showToast } from '../lib/toast'
-import { findCategory } from '../lib/categories'
+import { editableTitle, findCategory, shownTitle } from '../lib/categories'
 import { accountName, withDefaultAccount } from '../lib/accounts'
 import { useFamily } from '../hooks/useFamily'
 import { familyCopyOf } from '../lib/family'
@@ -58,11 +58,13 @@ interface Props {
 
 export function TransactionDialog({ initial, isNew, onClose }: Props) {
   const { uid, categories, settings, accounts, transactions } = useApp()
-  const [tx, setTx] = useState<Transaction>(initial)
+  // Eski kayıtta yerleşik kategori adı başlık alanına doldurulmaz (Android editableTitle); boş başlık boş kaydedilir.
+  const [tx, setTx] = useState<Transaction>(() => (initial.type === 'TRANSFER' ? initial : { ...initial, title: editableTitle(initial.title) }))
   const [amountText, setAmountText] = useState(initial.amount > 0 ? moneyInput(initial.amount, settings.country, initial.currencyCode) : '')
   // Telefonda girilen transfer burada da düzenlenebilir; türü, kategorisi ve para birimi değişmez.
   const isTransfer = initial.type === 'TRANSFER'
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  // Kaydedilmemiş değişiklikle kapatılırken sorulur (Android: "İşlem Kaydedilmedi").
+  const [confirmLeave, setConfirmLeave] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // "Aileye de ekle": yalnızca yeni gelir/gider kaydında ve kullanıcı bir aileye üyeyken.
   const household = useFamily(uid).household
@@ -79,19 +81,33 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
   const typeCategories = useMemo(() => categories.filter((c) => c.type === (tx.type === 'INCOME' ? 'INCOME' : 'EXPENSE')), [categories, tx.type])
   const selectedCategory = categories.find((c) => c.id === tx.categoryId)
 
-  // Esc ile kapanır; pencere açıkken arkadaki sayfa kaymaz (telefonda önemli).
+  // Pencere açıkken arkadaki sayfa kaymaz (telefonda önemli).
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [onClose])
+  }, [])
+
+  // Esc: kaydedilmemiş değişiklik varsa önce sorar; soru açıkken soruyu kapatır.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (confirmLeave) setConfirmLeave(false)
+      else requestClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   const update = (patch: Partial<Transaction>) => setTx((prev) => ({ ...prev, ...patch }))
+
+  const initialAmountText = initial.amount > 0 ? moneyInput(initial.amount, settings.country, initial.currencyCode) : ''
+  const initialTx = useMemo(() => (initial.type === 'TRANSFER' ? initial : { ...initial, title: editableTitle(initial.title) }), [initial])
+  const dirty = amountText !== initialAmountText || alsoFamily || JSON.stringify(tx) !== JSON.stringify(initialTx)
+  /** X, Esc ya da arka plana tıklama: değişiklik varsa önce sorar (Android ile aynı). */
+  const requestClose = () => (dirty ? setConfirmLeave(true) : onClose())
 
   /** Alandan çıkınca ya da birim değişince tutar binlik ayırıcılı yazılır ("60000" → "60.000,00"). */
   function reformatAmount(currency = tx.currencyCode) {
@@ -107,13 +123,14 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    save()
+  }
+
+  function save() {
+    setConfirmLeave(false)
     const amount = parseAmount(amountText, settings.country)
     if (!Number.isFinite(amount) || amount <= 0) {
       setError(t('web_invalid_amount'))
-      return
-    }
-    if (!tx.title.trim()) {
-      setError(t('web_enter_title'))
       return
     }
     // Para biriminin basamağına yuvarlanır: JPY/KRW'de kuruş saklanmaz.
@@ -151,36 +168,45 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
     // Android'deki gibi "Geri al": düzenlenmiş hali değil, açılıştaki özgün kayıt geri yazılır.
     const original = initial
     void deleteTransaction(uid, original.id)
-    showToast(t('silindi', original.title || findCategory(categories, original.categoryId).name), { label: t('geri_al'), run: () => void restoreTransactions(uid, [original]) })
+    showToast(t('silindi', isTransfer ? original.title || t('transfer') : shownTitle(original.title, findCategory(categories, original.categoryId).name)), { label: t('geri_al'), run: () => void restoreTransactions(uid, [original]) })
     onClose()
   }
 
+  const dialogTitle = !isNew ? t('islemi_duzenle') : tx.type === 'INCOME' ? t('gelir_ekle') : tx.type === 'EXPENSE' ? t('gider_ekle') : t('yeni_islem_ekle')
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4" onClick={requestClose}>
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={isNew ? t('yeni_islem_ekle') : t('islemi_duzenle')}
+        aria-label={dialogTitle}
         className="card w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto p-5 sm:p-6 pb-0 sm:pb-0 rounded-b-none sm:rounded-b-2xl"
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold">{isNew ? t('yeni_islem_ekle') : t('islemi_duzenle')}</h2>
-          <button type="button" onClick={onClose} className="text-gf-secondary hover:text-white" aria-label={t('kapat')}><X size={20} /></button>
+          <h2 className="text-lg font-bold mr-auto">{dialogTitle}</h2>
+          {/* Android'deki gibi silme başlıkta, onaysız; "Geri Al" ile geri alınır. */}
+          {!isNew && (
+            <button type="button" onClick={remove} className="p-1.5 mr-1 text-gf-secondary hover:text-gf-red" aria-label={t('sil')} title={t('sil')}>
+              <Trash2 size={19} />
+            </button>
+          )}
+          <button type="button" onClick={requestClose} className="text-gf-secondary hover:text-white" aria-label={t('kapat')}><X size={20} /></button>
         </div>
 
         {isTransfer ? (
           <p className="mb-5 rounded-xl border border-gf-divider bg-gf-bg px-3 py-2 text-sm font-semibold text-gf-blue">{t('transfer')}</p>
-        ) : (
+        ) : isNew ? null : (
+        // Tür seçimi yalnızca düzenlemede (yeni kayıtta başlık "Gelir Ekle" / "Gider Ekle"); Gelir solda (Android).
         <div className="grid grid-cols-2 bg-gf-bg p-1 rounded-xl border border-gf-divider mb-5">
-          {(['EXPENSE', 'INCOME'] as const).map((type) => (
+          {(['INCOME', 'EXPENSE'] as const).map((type) => (
             <button
               key={type}
               type="button"
               onClick={() => setType(type)}
               className={`py-2 text-sm font-semibold rounded-lg transition ${
-                tx.type === type ? (type === 'EXPENSE' ? 'bg-gf-red/20 text-gf-red' : 'bg-gf-green/20 text-gf-green') : 'text-gf-secondary hover:text-white'
+                tx.type === type ? (type === 'EXPENSE' ? 'bg-gf-red text-[#fff]' : 'bg-gf-green text-gf-on-accent') : 'text-gf-secondary hover:text-white'
               }`}
             >
               {type === 'EXPENSE' ? t('gider_2') : t('gelir_3')}
@@ -225,7 +251,7 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
           </div>
 
           <div>
-            <label className="label" htmlFor="title">{t('baslik')}</label>
+            <label className="label" htmlFor="title">{t('aciklama_istege_bagli')}</label>
             <input id="title" className="input" maxLength={200} placeholder={t('orn_migros_market_akaryakit')} value={tx.title} onChange={(e) => update({ title: e.target.value })} />
           </div>
 
@@ -277,25 +303,17 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label" htmlFor="date">{t('tarih')}</label>
-              <input
-                id="date"
-                type="date"
-                className="input"
-                value={toDateInput(tx.timestamp)}
-                onChange={(e) => e.target.value && update({ timestamp: fromDateInput(e.target.value, tx.timestamp) })}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="pm">{t('odeme_yontemi')}</label>
-              <select id="pm" className="input" value={tx.paymentMethod} onChange={(e) => update({ paymentMethod: e.target.value as PaymentMethod })}>
-                {PAYMENT_METHODS.map((p) => (
-                  <option key={p} value={p}>{paymentLabel(p)}</option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="label" htmlFor="date">{t('tarih')}</label>
+            <input
+              id="date"
+              type="date"
+              className="input"
+              // İleri tarihli kayıt girilmez (Android: bugün ya da kaydın kendi tarihi en geç).
+              max={toDateInput(Math.max(Date.now(), initial.timestamp))}
+              value={toDateInput(tx.timestamp)}
+              onChange={(e) => e.target.value && update({ timestamp: fromDateInput(e.target.value, tx.timestamp) })}
+            />
           </div>
 
           {showAccount && (
@@ -310,8 +328,27 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
           )}
 
           <div>
-            <label className="label" htmlFor="note">{t('fam_tx_note')}</label>
+            <label className="label" htmlFor="note">{t('transfer_note')}</label>
             <textarea id="note" rows={2} maxLength={2000} className="input resize-none" value={tx.note} onChange={(e) => update({ note: e.target.value })} />
+          </div>
+
+          {/* Ödeme yöntemi Android'deki gibi nottan sonra, üç seçenekli düğme grubu. */}
+          <div>
+            <span className="label">{t('odeme_yontemi')}</span>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('odeme_yontemi')}>
+              {PAYMENT_METHODS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  role="radio"
+                  aria-checked={tx.paymentMethod === p}
+                  onClick={() => update({ paymentMethod: p })}
+                  className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${tx.paymentMethod === p ? 'border-gf-green bg-gf-green/15 text-white' : 'border-gf-divider text-gf-secondary hover:text-white'}`}
+                >
+                  {paymentLabel(p)}
+                </button>
+              ))}
+            </div>
           </div>
 
           {canAlsoFamily && (
@@ -364,19 +401,23 @@ export function TransactionDialog({ initial, isNew, onClose }: Props) {
 
         {/* Kaydet butonu telefonda da hep görünür: pencerenin altına yapışık. */}
         <div className="sticky bottom-0 -mx-5 sm:-mx-6 px-5 sm:px-6 py-4 mt-4 bg-gf-surface border-t border-gf-divider flex items-center gap-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {!isNew &&
-            (confirmDelete ? (
-              <button type="button" onClick={remove} className="btn-ghost text-gf-red border-gf-red/40">{t('web_confirm_delete')}</button>
-            ) : (
-              <button type="button" onClick={() => setConfirmDelete(true)} className="btn-ghost text-gf-red flex items-center gap-1.5">
-                <Trash2 size={16} /> {t('sil')}
-              </button>
-            ))}
           <div className="flex-1" />
           <button type="button" onClick={onClose} className="btn-ghost">{t('vazgec')}</button>
           <button type="submit" className="btn-primary">{t('kaydet')}</button>
         </div>
       </form>
+      {confirmLeave && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-black/60 p-4" onClick={(e) => { e.stopPropagation(); setConfirmLeave(false) }}>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="leave-title" className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
+            <h3 id="leave-title" className="font-bold text-base">{t('islem_kaydedilmedi')}</h3>
+            <p className="text-sm text-gf-secondary mt-2">{t('islemi_kaydetmeden_cikiyorsunuz')}</p>
+            <div className="flex justify-end gap-2 mt-5">
+              <button type="button" className="btn-ghost text-gf-red" onClick={onClose}>{t('kaydi_sil')}</button>
+              <button type="button" className="btn-primary" onClick={save}>{t('kaydet')}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
